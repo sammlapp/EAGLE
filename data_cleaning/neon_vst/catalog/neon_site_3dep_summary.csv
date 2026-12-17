@@ -1,0 +1,48 @@
+site,domain,state,type,nlcd,n_3dep,dep_years,best_grid_share,aop_years,min_gap_aop_vs_3dep,n_aop_years_within3
+BART,D01,NH,Gradient Terrestrial,Deciduous Forest|Evergreen Forest|Mixed Forest,1,2016,1.0,"2014,2016,2017,2018,2019,2022,2024,2025,2026",0.0,5
+HARV,D01,MA,Core Terrestrial,Deciduous Forest|Evergreen Forest|Mixed Forest|Woody Wetlands,1,2013,1.0,"2014,2016,2017,2018,2019,2022,2024,2025",1.0,2
+BLAN,D02,VA,Gradient Terrestrial,Deciduous Forest|Pasture/Hay,3,"2011,2012,2020",1.0,"2016,2017,2019,2021,2022,2025,2026",1.0,4
+SCBI,D02,VA,Core Terrestrial,Deciduous Forest|Evergreen Forest|Pasture/Hay,5,"2011,2012,2014,2020,2022",1.0,"2016,2017,2019,2021,2022,2023,2025,2026",0.0,7
+SERC,D02,MD,Gradient Terrestrial,Cultivated Crops|Deciduous Forest,0,,0.0,"2016,2017,2019,2021,2022,2025,2026",,0
+DSNY,D03,FL,Gradient Terrestrial,Pasture/Hay|Woody Wetlands,2,2018,1.0,"2014,2016,2017,2018,2019,2021,2023,2025,2026",0.0,5
+JERC,D03,GA,Gradient Terrestrial,Cultivated Crops|Deciduous Forest|Evergreen Forest|Mixed Forest,3,"2016,2017,2020",1.0,"2014,2016,2017,2018,2019,2021,2023,2024,2026",0.0,7
+OSBS,D03,FL,Core Terrestrial,Emergent Herbaceous Wetlands|Evergreen Forest|Woody Wetlands,4,"2012,2018,2019",1.0,"2014,2016,2017,2018,2019,2021,2023,2025,2026",0.0,6
+GUAN,D04,PR,Core Terrestrial,Evergreen Forest,3,"2015,2016,2018",1.0,"2018,2022",0.0,1
+LAJA,D04,PR,Gradient Terrestrial,Cultivated Crops|Grassland/Herbaceous|Pasture/Hay,3,"2015,2016,2018",1.0,"2018,2022",0.0,1
+STEI,D05,WI,Gradient Terrestrial,Deciduous Forest|Mixed Forest|Woody Wetlands,1,2015,1.0,"2016,2017,2019,2020,2022,2024,2025",1.0,2
+TREE,D05,WI,Gradient Terrestrial,Deciduous Forest|Evergreen Forest|Mixed Forest|Woody Wetlands,1,2015,1.0,"2016,2017,2019,2020,2022,2024,2025",1.0,2
+UNDE,D05,MI,Core Terrestrial,Deciduous Forest|Mixed Forest|Woody Wetlands,3,"2013,2018,2022",1.0,"2016,2017,2019,2020,2022,2024,2025",0.0,7
+KONA,D06,KS,Gradient Terrestrial,Cultivated Crops,5,"2006,2010,2015,2016,2018",1.0,"2016,2017,2018,2019,2020,2022,2023,2024",0.0,5
+KONZ,D06,KS,Core Terrestrial,Deciduous Forest|Grassland/Herbaceous,5,"2006,2010,2015,2016,2018",1.0,"2016,2017,2018,2019,2020,2022,2023,2024",0.0,5
+UKFS,D06,KS,Gradient Terrestrial,Deciduous Forest|Pasture/Hay,5,"2006,2010,2015,2018",1.0,"2016,2017,2018,2019,2020,2022,2023,2024",0.0,5
+GRSM,D07,TN,Gradient Terrestrial,Deciduous Forest|Evergreen Forest,2,"2011,2016",1.0,"2015,2016,2017,2018,2021,2022,2026",0.0,4
+MLBS,D07,VA,Gradient Terrestrial,Deciduous Forest,1,2016,1.0,"2015,2017,2018,2021,2022,2023,2026",1.0,3
+ORNL,D07,TN,Core Terrestrial,Deciduous Forest|Evergreen Forest|Pasture/Hay,1,2015,1.0,"2015,2016,2018,2021",0.0,3
+DELA,D08,AL,Gradient Terrestrial,Evergreen Forest|Woody Wetlands,3,"2016,2020",1.0,"2015,2016,2017,2018,2019,2021,2023,2024",0.0,7
+LENO,D08,AL,Gradient Terrestrial,Deciduous Forest|Woody Wetlands,2,"2018,2023",0.96,"2015,2016,2017,2018,2019,2021,2023,2024,2026",0.0,9
+TALL,D08,AL,Core Terrestrial,Deciduous Forest|Evergreen Forest|Mixed Forest,1,2016,1.0,"2015,2016,2017,2018,2019,2021,2023,2024,2026",0.0,5
+DCFS,D09,ND,Gradient Terrestrial,Grassland/Herbaceous,1,2020,1.0,"2016,2017,2019,2020,2021,2023,2025,2026",0.0,5
+NOGP,D09,ND,Gradient Terrestrial,Grassland/Herbaceous,0,,0.0,"2016,2017,2019,2020,2021,2023,2025,2026",,0
+WOOD,D09,ND,Core Terrestrial,Emergent Herbaceous Wetlands|Grassland/Herbaceous,1,2020,1.0,"2016,2017,2019,2020,2021,2023,2025,2026",0.0,5
+CPER,D10,CO,Core Terrestrial,Grassland/Herbaceous,1,2018,1.0,"2013,2017,2020,2021,2024,2026",1.0,3
+RMNP,D10,CO,Gradient Terrestrial,Evergreen Forest,4,"2013,2020,2021",0.76,"2017,2018,2020,2022,2023,2024,2025,2026",0.0,6
+STER,D10,CO,Gradient Terrestrial,Cultivated Crops,1,2019,1.0,"2013,2017,2021,2022,2024,2026",2.0,3
+CLBJ,D11,TX,Core Terrestrial,Deciduous Forest|Grassland/Herbaceous,0,,0.0,"2016,2017,2018,2019,2021,2022,2023,2024,2025",,0
+OAES,D11,OK,Gradient Terrestrial,Grassland/Herbaceous|Shrub/Scrub,1,2009,1.0,"2016,2017,2018,2019,2021,2022,2023,2024,2025",7.0,0
+YELL,D12,WY,Core Terrestrial,Evergreen Forest|Grassland/Herbaceous|Shrub/Scrub,2,"2020,2023",1.0,"2018,2019,2020,2022,2023,2025",0.0,6
+MOAB,D13,UT,Gradient Terrestrial,Evergreen Forest|Shrub/Scrub,2,"2020,2022",0.8,"2017,2018,2019,2020,2021,2022,2023",0.0,7
+NIWO,D13,CO,Core Terrestrial,Evergreen Forest|Grassland/Herbaceous,2,2020,0.92,"2017,2018,2019,2020,2023,2024,2026",0.0,5
+JORN,D14,NM,Gradient Terrestrial,Shrub/Scrub,1,2018,1.0,"2017,2018,2019,2021,2022,2025,2026",0.0,4
+SRER,D14,AZ,Core Terrestrial,Shrub/Scrub,2,"2020,2021",0.76,"2017,2018,2019,2021,2022,2024,2025,2026",0.0,6
+ONAQ,D15,UT,Core Terrestrial,Evergreen Forest|Shrub/Scrub,0,,0.0,"2017,2019,2021,2022,2023,2026",,0
+ABBY,D16,WA,Gradient Terrestrial,Evergreen Forest|Grassland/Herbaceous|Shrub/Scrub,0,,0.0,"2017,2018,2019,2021,2022,2023,2025",,0
+WREF,D16,WA,Core Terrestrial,Evergreen Forest,0,,0.0,"2017,2018,2019,2021,2022,2023,2025",,0
+SJER,D17,CA,Core Terrestrial,Evergreen Forest|Grassland/Herbaceous|Shrub/Scrub,2,"2019,2022",1.0,"2013,2017,2018,2019,2021,2023,2024,2026",0.0,6
+SOAP,D17,CA,Gradient Terrestrial,Evergreen Forest|Shrub/Scrub,1,2022,1.0,"2013,2017,2018,2019,2021,2023,2024,2026",1.0,4
+TEAK,D17,CA,Gradient Terrestrial,Evergreen Forest|Shrub/Scrub,1,2022,1.0,"2013,2017,2018,2019,2021,2023,2024,2026",1.0,4
+BARR,D18,AK,Gradient Terrestrial,Emergent Herbaceous Wetlands,2,2018,0.72,"2017,2018,2019,2025",0.0,3
+TOOL,D18,AK,Core Terrestrial,Dwarf Scrub|Shrub/Scrub,0,,0.0,"2017,2018,2019,2022,2025",,0
+BONA,D19,AK,Core Terrestrial,Deciduous Forest|Evergreen Forest|Mixed Forest|Woody Wetlands,1,2017,1.0,"2017,2018,2019,2021,2023,2024,2025",0.0,3
+DEJU,D19,AK,Gradient Terrestrial,Evergreen Forest|Shrub/Scrub|Woody Wetlands,0,,0.0,"2017,2018,2019,2021,2023,2024,2025",,0
+HEAL,D19,AK,Gradient Terrestrial,Dwarf Scrub|Evergreen Forest|Shrub/Scrub,0,,0.0,"2017,2018,2019,2021,2023,2024,2025",,0
+PUUM,D20,HI,Core Terrestrial,Evergreen Forest,2,"2018,2023",1.0,"2019,2020,2025",1.0,3
