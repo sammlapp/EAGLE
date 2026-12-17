@@ -4,4 +4,8 @@ all,stem records,527000,0
 "sampled, not dendrometer-only, with a centroid",plot events,5666,490
 duplicate plot-event records (latest kept),plot events,5662,4
 dataQF filter,stem records,526997,3
+live / snag trees >= 10 cm DBH,stem records,126127,400870
+near-identical repeated stems collapsed (20 differing repeats kept),stem records,125997,130
+height outliers set to NaN (|z| > 5.0): 278,stem records,125997,0
+events set to 0 (no tree >= 10 cm): 1095; left NaN (absence not recorded): 710,plot events,5662,0
 written,plot events,5662,0

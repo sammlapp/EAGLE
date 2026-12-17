@@ -153,9 +153,25 @@ Nothing was pushed to the EAGLE repo.
 
 - 42 of 47 terrestrial sites have VST data; 5,662 usable plot events (after dropping dendrometer-only events and 4
   duplicate plot-event records); 4,530 inside 3DEP EPT coverage, 3,121 within +-3 years; NEON AOP within +-1 year for
-  5,137. 3DEP cookie sites: 1,524 (plot x product).
-- Decision 4 (legacyData): every 2014-2017 stem record has `dataQF = legacyData`, so dropping it removes all pre-2018
-  events. Now an option (`02_plot_metrics.py --drop-legacy`), off by default.
-- Plot events with no stems >= 10 cm DBH get NaN targets; probably 0 for basal area and density (check `treesPresent`).
-- Outliers to check: SJER max height 57 m (oak savanna).
-- 2,173 stem records repeat an individualID within an event (SJER/HARV subset): multi-bole boles or duplicates, unchecked.
+  5,137. 3DEP cookies (job 25430511, 2.6 min): 1,524 sites, 1,397 ok, 126 empty (8%; higher than other tasks, 1.5-3%:
+  plots near collection edges; check with `10_cookie_qc.py`).
+- **legacyData** (user guide rev G, Table 4 and p. 25, in `datasets/raw/neon_vst/docs/`): "Data recorded using a
+  paper-based workflow that did not implement the full suite of front-end quality control features associated with
+  the mobile data entry application workflow." Known issues: missing diameters for small growth forms, measurements
+  inconsistent with shrub shape, out-of-range values (wrong units etc.), missing growthForm, missing mapping data,
+  missing canopyPosition. NEON sets it by eventID year for every 2014-2017 record (validation_10098), so it marks the
+  paper era, not individually bad records. Dropping it removes all pre-2018 events. Kept by default (`--drop-legacy`
+  to drop); the range checks below catch the out-of-range part. Still the user's call.
+- **Zero vs NaN** (user, 2026-12-17: 0 is correct): sampled events without a tree >= 10 cm get 0 basal area and
+  density (1,095 events); QMD and heights stay NaN. 710 events stay NaN because they have no stem record at all and a
+  blank treesPresent (mostly 2014-2015 legacy events at grassland / crop / shrub plots: BLAN, CPER, ONAQ, OSBS ...):
+  absence was not recorded, so 0 is likely but not documented. Decision open.
+- **Height outliers** (user: outlier rejection): per site, robust z (median/MAD) of the residual of log(height) ~
+  log(DBH) of live trees; |z| > 5 -> height NaN, DBH kept; broken boles exempt on the low side. 278 of 126k stems
+  (e.g. SJER 29.8 cm DBH at 57.2 m, z = 6.3; heights of 0.1-0.7 m on 13-38 cm stems). SJER max height now 24.1 m;
+  tallest plot WREF 66 m (plausible Douglas-fir).
+- **Repeated stems**: the unique key is eventID x individualID x tempStemID (readme). The 2,173 "duplicates" seen
+  earlier were boles of multi-stem individuals (distinct tempStemIDs), i.e. real stems. Among trees >= 10 cm, 140 groups
+  repeat the full key (83% legacy, mostly entered on two dates): 130 near-identical (DBH within 5%, height within 1 m)
+  -> one stem kept (latest); 10 differ (e.g. 14 vs 52 cm DBH) -> kept as distinct stems under one tag.
+- Fix that followed: density and heights now count individuals (height = max over boles), basal area and QMD count stems.

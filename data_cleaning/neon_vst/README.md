@@ -31,5 +31,9 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
 
 - In `vst_perplotperyear`, "OK" lives in `samplingImpractical`; `dataCollected` is `allGrowthForms`, `dendrometerOnly`
   (band re-measurement only, no inventory: dropped) or blank (2014-2017 legacy events).
-- Every 2014-2017 stem record carries `dataQF = legacyData`, so `--drop-legacy` removes all pre-2018 events.
+- `legacyData` = paper-based workflow without the mobile app's entry-time QC (user guide rev G, Table 4); NEON sets it on
+  every 2014-2017 record, so `--drop-legacy` removes all pre-2018 events. NEON docs (user guide, protocol, QC ATBD,
+  quick start) are in `datasets/raw/neon_vst/docs/`.
+- Stem key: eventID x individualID x tempStemID. Cleaning rules (repeats, height outliers, zeros) are in the 02 docstring
+  and `PLANNING.md`.
 - A plotID has one fixed centroid across events, so 3DEP cookies are per plot (and product), not per event.
