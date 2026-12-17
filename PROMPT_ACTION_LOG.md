@@ -1167,3 +1167,15 @@ User: remove the PDAL-free `ept_disc.py`; review candidate structural targets; a
 - `02_plot_metrics.py`: survey unit = 20 x 20 m (plots, and measured subplots of 40 x 40 m tower plots at the centroid +-10 m; layout per event), six new targets, small-stem density over the nested sampled area. `03_match_lidar.py`: one event per unit (`units_selected.parquet`, `lidar_set`). New `04_export.py` + `targets.yaml` -> `datasets/NEON_vst_eval/` (1,580 units, site split, exclusion list).
 - Registered table / task `neon_vst` (registry, `eagle_bench.tasks`, `03_lidar_sites.py` priority); global site table rebuilt. Jobs: cookies 25435787, lidR 25435789, ForPT 25435790, NAIP 25435791. AEF failed: Earth Engine credentials need re-auth.
 - Docs: neon_vst README / PLANNING, benchmarking and training working docs, CLAUDE.md.
+
+## 2026-12-17 (PNW CMS)
+
+### Prompt
+
+User added `datasets/raw/PNW_CMS` (RDS-2020-0026; English units, trees < 5 in DBH removed): ingest it following the ingestion guide, convert to metric, run the 3DEP matching, write the dataset README with findings and data quality flags, and summarize candidate plot-level forest targets (mirroring `neon_vst` and `ofo_trees`).
+
+### Actions
+
+- New `data_cleaning/pnw_cms/`: `01_build_plots.py` (metric conversion, FVS tree expansion and plot areas, tree QC, location filters, plot metrics), `02_match_lidar.py` (`match_3dep`, year-gap table, per-project match report, provisional spatial split, cookie site table), `03_figures.py`, `catalog/`, `figures/`, README (provenance, conversions, CRS, filters, match results, quality flags, candidate targets, open decisions).
+- Result: 297 of 2,674 plots within 3 y of a 3DEP collection. Not exported / registered pending the user's choice of targets, radius and gap.
+- Working doc, CLAUDE.md status table updated.

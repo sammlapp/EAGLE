@@ -7,12 +7,18 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
+- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (11.3 m vs 16.1 m vs per-row), year gap (N = 3 -> 297
+  plots, N = 5 -> 533) and whether to ask the authors for the datum. Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
+
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
 - **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
   location); the *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task
   (12,934 rows) and are stale until the final full probes.
 
 ## Next steps
+
+000. **PNW CMS (`pnw_cms`)**: after the user's decisions: `04_export.py` + `targets.yaml` -> `datasets/PNW_CMS_eval/`,
+     registry entry, cookies for the 297 sites (`derived/als_sites.parquet`), features, light probes.
 
 00. **NEON VST (`neon_vst`, 2026-12-17)**: when jobs 25435787/89/90/91 finish and AEF is extracted (after Earth Engine
     re-auth): light probes `--tasks neon_vst` for every feature set (+loc), add to the results tables; check the empty
@@ -338,6 +344,15 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-17 (NCSA Delta): PNW CMS field plots (RDS-2020-0026) profiled and matched to 3DEP
+
+- `data_cleaning/pnw_cms/01-03`: FVS tables converted to metric (DBH cm, heights m, trees per ha, plot areas from the FVS
+  expansion fields), tree QC, 6 plots dropped for coordinate precision, 91 zero-tree plots kept; 16 candidate plot targets
+  (trees >= 12.7 cm; the provider removed smaller trees).
+- 3DEP match: 1,045 of 2,674 plots covered (39%), **297 within 3 y** (8 projects, northern Idaho; 272 on the provider's own
+  2003/2006 acquisitions). CoosBay (890 plots) and most Oregon plots have no 3DEP footprint. Not exported or registered:
+  decisions listed in the README. Datum not stated by the provider (crs unverified).
 
 ### 2026-12-17 (NCSA Delta): NEON vegetation structure (`neon_vst`) ingested and registered
 

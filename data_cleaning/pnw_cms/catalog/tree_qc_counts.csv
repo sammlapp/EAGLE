@@ -1,0 +1,7 @@
+check,n_records
+tree records,62914
+"live heights set to NaN: |robust z| > 5 of log(ht)~log(dbh) residual per variant x species, or > 100 m (HT = 500 ft)",110
+"crown ratio NaN: projects with CRRATIO == HT on > 20% of records (BuncoRoush2017, Homestead2017)",928
+crown ratio NaN: > 100 (other projects),0
+height to top-kill above total height (flag only),145
+tally records: TREE_COUNT > 20 where it is a count (plot flag suspect_tally),5

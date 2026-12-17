@@ -1,0 +1,5 @@
+step,n_plots,dropped
+all plots,2680,0
+1. valid lat/lon inside the metadata bounding box,2680,0
+2. >= 4 decimals on lat and lon,2674,6
+3. (kept) of which without tree records = zero-tree plots,91,0
