@@ -32,6 +32,10 @@ non-federal funding). Documentation: `datasets/raw/PNW_CMS/file_index/_metadata_
 2. `02_match_lidar.py`: `eagle_als.match.match_3dep` on (lat, lon, inventory year), provisional spatial split ->
    `derived/plots_matched.parquet`, `derived/als_sites.parquet` (297 cookie sites), `catalog/{year_gap_counts,match_by_project}.csv`
 3. `03_figures.py` -> `figures/01_map_match.png`, `02_year_gap.png`, `03_targets.png`
+4. `04_lidar_sources.py [--wesm path]` (network: OpenTopography catalog API, DOGAMI layer; WESM.gpkg on disk): public
+   lidar beyond the AWS 3DEP index -> `catalog/lidar_sources_by_plot.csv`, `lidar_best_source.csv`,
+   `lidar_sources_by_project.csv`, `dogami_projects_by_plot.csv`
+5. `05_probe_lidar_sources.py [tmpdir]`: samples points from each source type -> `catalog/lidar_source_probe.csv`
 
 ## Units and conversions (01)
 
@@ -106,6 +110,27 @@ then converted); 6 plots have < 4 decimals and are dropped.
   a small, clustered task: expect noisy scores.
 - Plot radius in the 297: 11.3 m (212), 16.1 m (StJoe 79), 17.9 m (FSVeg 6).
 
+## Lidar beyond the AWS 3DEP index (04, 2026-12-17)
+
+General notes on these sources (catalog, access, streaming, how they differ from 3DEP): `data_cleaning/LIDAR_SOURCES.md`.
+
+**2,027 of 2,674 plots (76%) have public lidar within 3 years, 1,963 of them on the flight the provider paired with
+the plot** (vs 297 on AWS 3DEP). 1,659 are on streamable sources (AWS EPT or NOAA EPT/COPC).
+
+| source (first with gap <= 3 y wins) | plots | format | projects |
+|---|---|---|---|
+| USGS 3DEP AWS EPT (current pipeline) | 297 | EPT | StJoe, MoscowMtn2003, SlateCreek, UpperLolo, CampDawson, BuncoRoush, CFLRA, 6 FSVeg |
+| NOAA Digital Coast | 1,362 | EPT + COPC | CoosBay 886 (DOGAMI South Coast 2008), OchocoNF 141, FSVeg 110, FremontWinema 92, Damon 98, Colville 35 |
+| USGS LPC not on AWS (legacy work units) | 328 | plain LAZ tiles, `.vpc` tile index | PREF 96, PREF_FIA 56, DCEF_NFP 73, ClearCreek 53, OchocoNF 35, FSVeg 11, CoosBay 4 |
+| OpenTopography (Idaho Lidar Consortium) | 40 | plain LAZ tiles | CascadeEastZone (South Fork Salmon 2008) |
+| none found | 647 | | Colville 148, FSVeg 244 (Umatilla 2014 and Upper Rogue 2015 are DOGAMI-only, Tulalip 2013 likely WA DNR), MoscowMtn2009 89, TepeeCreek 39, Fernan 30, Stanley 27, Homestead 21, CFLRA 18, BuncoRoush 28, ... |
+
+Per project: `catalog/lidar_sources_by_project.csv`. Caveats from sampled points (`catalog/lidar_source_probe.csv`):
+the older flights have no noise class (classes 1/2 only) and at most 4 returns, the USGS legacy LAZ tiles carry no CRS,
+and **`USGS_LPC_ID_SaintJoe_2003` (already used for the 79 StJoe plots) is 0.56 pts/m2 with `NumberOfReturns` = 0 on
+every point**. Using these sources needs a reader for per-dataset EPT CRS (`eagle_als.fetch` assumes EPSG:3857), a LAZ
+tile path, and a class-independent noise filter; see LIDAR_SOURCES.md.
+
 ## Data quality flags
 
 | flag | extent | handling |
@@ -165,9 +190,11 @@ enter later; `dominant_species` would be a small 8-class task.
    heights untouched by a model).
 2. **Radius**: one disc per task (registry `radius`). 11.3 m fits 212 of 297; StJoe plots are 16.1 m. Options: 11.3 m
    for all (StJoe discs see 49% of their plot), 16.1 m for all, or per-row radius (would need `eagle_bench` support).
-3. **Year gap**: N = 3 gives 297 plots; N = 5 gives 533 but adds 2019-2022 flights over 2011-2016 inventories (harvest /
+3. **Lidar sources**: stay with AWS 3DEP (297 plots) or add NOAA EPT (+1,362, streamable) and the LAZ-tile sources
+   (+368), as a separate `lidar_source` condition.
+4. **Year gap**: N = 3 gives 297 plots; N = 5 gives 533 but adds 2019-2022 flights over 2011-2016 inventories (harvest /
    fire risk).
-4. **Datum**: accept as unverified, or ask the authors (contact in the metadata).
+5. **Datum**: accept as unverified, or ask the authors (contact in the metadata).
 
 Then: `04_export.py` (targets.yaml, `datasets/PNW_CMS_eval/`, split counts, figures), registry entry, cookie cache
 (`sites_pnw_cms.parquet` -> `lidar_cache_delta.sbatch --sites ...`), features, light probes.

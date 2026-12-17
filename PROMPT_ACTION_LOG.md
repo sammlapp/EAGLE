@@ -1191,3 +1191,15 @@ User: Earth Engine re-authenticated (after the NEON features were submitted).
 - AEF for neon_vst (1,580 points). Feature jobs finished: cookies, lidR r11.3, ForPT r11.3, NAIP. Tuned the light l2 for neon_vst (1.0) and ran light probes (+loc, location) for all feature sets, spliced into `results/light` with the new `scripts/baseline_eval/16_splice_task_results.py`.
 - Found the 2026-11-30 ofo_trees l2 (10) only in a git stash: restored in `light_l2.yaml` (now tracked) and reran ofo_trees light probes.
 - Working doc (results, next steps), CLAUDE.md status updated.
+
+## 2026-12-17 (PNW CMS lidar sources)
+
+### Prompt
+
+User: PNW CMS could be the strongest forest-structure dataset, so check the full USGS 3DEP list and the state portals for lidar beyond AWS 3DEP, and whether it is streamable. Then: summarize the OpenTopography catalog's products and their streaming friendliness, and note how they differ from 3DEP (noise class, cleaning, sensors, density).
+
+### Actions
+
+- Downloaded USGS WESM (`$WORK/datasets_raw/usgs_wesm/`); queried the OpenTopography catalog API (incl. federated NOAA / USGS), NOAA and OpenTopography S3 buckets, DOGAMI project layer, WA DNR and Idaho consortium sites.
+- New `data_cleaning/pnw_cms/04_lidar_sources.py` (sources per plot), `05_probe_lidar_sources.py` (point samples per source type), catalog CSVs; README section; new reference note `data_cleaning/LIDAR_SOURCES.md` (linked from DATASET_INGESTION.md).
+- Result: 2,027 of 2,674 plots within 3 y of public lidar (297 on AWS 3DEP, 1,362 NOAA EPT/COPC, 328 USGS legacy LAZ, 40 OpenTopography LAZ). Working doc and CLAUDE.md updated.

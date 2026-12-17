@@ -8,7 +8,8 @@ open questions, results and the dated log. Newest first in each log.
 ## Open questions for the user
 
 - **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (11.3 m vs 16.1 m vs per-row), year gap (N = 3 -> 297
-  plots, N = 5 -> 533) and whether to ask the authors for the datum. Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
+  plots, N = 5 -> 533) and whether to ask the authors for the datum. New (2026-12-17): non-3DEP public lidar covers 2,027
+  plots (1,659 streamable via NOAA EPT); use it as a separate `lidar_source` condition? (`data_cleaning/LIDAR_SOURCES.md`) Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
 
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
 - **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
@@ -363,6 +364,11 @@ Details and paths in `CLAUDE.md` (Known data issues).
 - 3DEP match: 1,045 of 2,674 plots covered (39%), **297 within 3 y** (8 projects, northern Idaho; 272 on the provider's own
   2003/2006 acquisitions). CoosBay (890 plots) and most Oregon plots have no 3DEP footprint. Not exported or registered:
   decisions listed in the README. Datum not stated by the provider (crs unverified).
+- Lidar beyond the AWS 3DEP index (`04_lidar_sources.py`, `05_probe_lidar_sources.py`): OpenTopography catalog (incl.
+  NOAA Digital Coast), USGS WESM (`$WORK/datasets_raw/usgs_wesm/WESM.gpkg`), DOGAMI. 2,027 plots within 3 y (1,963 on
+  the provider's flight; 1,659 on EPT/COPC). Source notes for future datasets: `data_cleaning/LIDAR_SOURCES.md`. Found on
+  the way: our AWS registry lags the bucket by 25 products; `USGS_LPC_ID_SaintJoe_2003` has NumberOfReturns = 0 and
+  0.56 pts/m2; `eagle_als.fetch` assumes EPSG:3857 EPT storage (NOAA EPTs use per-dataset UTM).
 
 ### 2026-12-17 (NCSA Delta): NEON vegetation structure (`neon_vst`) ingested and registered
 

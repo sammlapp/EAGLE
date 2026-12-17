@@ -1,0 +1,20 @@
+project,n_plots,NOAA Digital Coast EPT+COPC,OpenTopography LAZ tiles,USGS 3DEP AWS EPT,USGS LPC LAZ tiles (not on AWS),any_le_gap
+BuncoRoush2017,35,0,0,7,0,7
+CFLRA,21,0,0,3,0,3
+CampDawson2017,9,0,0,9,0,9
+CascadeEastZone,40,0,40,0,0,40
+ClearCreek,53,0,0,0,53,53
+ColvilleNF2016,103,14,0,0,0,14
+ColvilleNF2017,80,21,0,0,0,21
+CoosBay,890,886,0,0,4,890
+DCEF_NFP,73,0,0,0,73,73
+Damon,98,98,0,0,0,98
+MoscowMtn2003,84,0,0,84,0,84
+PREF_2011,96,0,0,0,96,96
+PREF_FIA2011,56,0,0,0,56,56
+SlateCreek,83,0,0,83,0,83
+StJoe,79,0,0,79,0,79
+USFSR6_FSVeg,371,110,0,6,11,127
+USFSR6_FremontWinemaNF,94,92,0,0,0,92
+USFSR6_OchocoNF,176,141,0,0,35,176
+UpperLolo,26,0,0,26,0,26
