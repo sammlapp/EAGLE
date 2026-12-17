@@ -192,3 +192,12 @@ Nothing was pushed to the EAGLE repo.
   repeat the full key (83% legacy, mostly entered on two dates): 130 near-identical (DBH within 5%, height within 1 m)
   -> one stem kept (latest); 10 differ (e.g. 14 vs 52 cm DBH) -> kept as distinct stems under one tag.
 - Fix that followed: density and heights now count individuals (height = max over boles), basal area and QMD count stems.
+- **Targets added** (user, 2026-12-17; AGB deferred): `lorey_height_m` (basal-area-weighted mean height, >= 3 trees),
+  `height_sd_m` (SD of tree heights, >= 5 trees), `ba_gini` (Gini of tree basal area, >= 5 trees),
+  `large_tree_density_per_ha` (live trees >= 50 cm, diameter = sqrt(sum of squared bole DBH)), `dead_ba_fraction`
+  (snag / (live + snag) basal area), and `small_stem_density_per_ha`: live 'small tree' (DBH < 10 cm) + 'sapling'
+  (DBH < 1 cm, ddh > 1 cm) individuals (protocol rev N, p. 41) per ha of `totalSampledAreaShrubSapling` (nested
+  subplots shared with shrubs; shrubs left out). Small-stem zeros follow the tree rule with `shrubsPresent`. Desert
+  sites (JORN, MOAB, ONAQ, SRER) are 0 (shrubs only). Heavy right tail (up to ~80,000/ha where 8 m2 nested areas hold
+  dense regeneration): probe it on a log scale. Crown-based targets (canopy cover from crowns, mean crown diameter)
+  not added: crown diameters are filled for ~90% of trees only from 2020 (and 2014), i.e. ~750 lidar-matched events.

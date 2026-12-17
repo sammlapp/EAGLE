@@ -1,7 +1,10 @@
 """Download NEON Vegetation structure (DP1.10098.001) with neonutilities, one site at a time; save each table as parquet.
 
 Run on Delta from the repo root (token from $NEON_API_KEY or --token; NEON requires one since June 2026):
-    pixi run python data_cleaning/neon_vst/01_download.py [--sites SJER HARV]
+    pixi run python data_cleaning/neon_vst/01_download.py --provisional [--sites SJER HARV]
+--provisional adds NEON's provisional data (include_provisional=True) and uses by_site_provisional/; it carries
+the fixes from issue 117604 (presence, nested-area and sampled-area fields) before they reach RELEASE-2027.
+The release-only download of 2026-12-17 is kept in datasets/raw/neon_vst/release_only_20261217/.
 One request for all sites lists ~1,100 site-months and hits NEON's rate limit (HTTP 429), so each site is fetched on
 its own with retries and backoff into datasets/raw/neon_vst/by_site/<site>/; sites already there are skipped
 (resumable). Then every table is stacked over the sites into datasets/raw/neon_vst/<table>.parquet; metadata tables
@@ -19,12 +22,13 @@ SITES = Path("data_cleaning/neon_vst/catalog/neon_site_3dep_summary.csv")  # the
 META = ("variables_", "validation_", "categoricalCodes_", "readme_", "issueLog_")
 
 
-def fetch_site(site, token, tries=6):
+def fetch_site(site, token, provisional=False, tries=6):
     """Tables of one site ({name: DataFrame}); {} if NEON has no VST data there. Retries with backoff on errors."""
     for k in range(tries):
         try:
             return nu.load_by_product("DP1.10098.001", site=[site], package="basic", release="current",
-                                      check_size=False, token=token, progress=False) or {}
+                                      check_size=False, token=token, progress=False,
+                                      include_provisional=provisional) or {}
         except ConnectionError as e:
             wait = 30 * 2 ** k
             print(f"[01] {site}: {str(e).strip().splitlines()[0]} -> retry in {wait} s", flush=True)
@@ -42,15 +46,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sites", nargs="*", default=None, help="default: all 47 terrestrial sites")
     ap.add_argument("--token", default=os.environ.get("NEON_API_KEY"))
+    ap.add_argument("--provisional", action="store_true", help="include provisional data (by_site_provisional/)")
     ap.add_argument("--pause", type=float, default=5.0, help="seconds between sites (rate limit)")
     a = ap.parse_args()
     sites = a.sites or pd.read_csv(SITES).site.tolist()
-    by_site = RAW / "by_site"
+    by_site = RAW / ("by_site_provisional" if a.provisional else "by_site")
     for s in sites:
         d = by_site / s
         if (d / "_done").exists():
             continue
-        tabs = fetch_site(s, a.token)
+        tabs = fetch_site(s, a.token, a.provisional)
         d.mkdir(parents=True, exist_ok=True)
         for name, df in tabs.items():
             if isinstance(df, pd.DataFrame):
@@ -71,10 +76,11 @@ def main():
     rel = sorted(set(ppy["release"].astype(str))) if "release" in ppy else ["?"]
     done = sorted(p.parent.name for p in by_site.glob("*/_done"))
     log = Path("data_cleaning/neon_vst/catalog/download_log.csv")
-    pd.DataFrame([dict(product="DP1.10098.001", sites=" ".join(done), releases=";".join(rel),
-                       downloaded_utc=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"))]
-                 ).to_csv(log, mode="a", header=not log.exists(), index=False)
-
+    row = pd.DataFrame([dict(product="DP1.10098.001", provisional=a.provisional, sites=" ".join(done),
+                             releases=";".join(rel),
+                             downloaded_utc=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"))])
+    old = pd.read_csv(log) if log.exists() else None
+    pd.concat([old, row], ignore_index=True).to_csv(log, index=False)
 
 if __name__ == "__main__":
     main()

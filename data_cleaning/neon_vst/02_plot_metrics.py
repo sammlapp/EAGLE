@@ -21,12 +21,22 @@ Filters, in order (counts -> catalog/filter_counts.csv):
   7. height outliers: per site, robust z of the residual of log(height) ~ log(DBH) for live trees (median/MAD);
      |z| > 5 -> height set to NaN (the stem keeps its DBH, so basal area and density are unchanged). "broken bole"
      stems are exempt on the low side (short by damage, not by error).
-Targets: basal area and QMD over stems; density and heights over individuals (height = max over its boles).
+Targets (trees >= 10 cm): basal area and QMD over stems; density and heights over individuals (height = max over its
+boles, basal area = sum over its boles, diameter = sqrt(sum of squared bole DBH)):
+  live_ba_m2ha, snag_ba_m2ha, live_tree_density_per_ha, qmd_cm (>= 3 stems), top_height_m (tallest 100/ha),
+  max_height_m, lorey_height_m (basal-area-weighted mean height, >= 3 trees with a height), height_sd_m (SD of tree
+  heights, >= 5 trees), ba_gini (Gini coefficient of tree basal area, >= 5 trees), large_tree_density_per_ha (live
+  trees >= 50 cm), dead_ba_fraction (snag / (live + snag) basal area; NaN with no tree at all).
+Small stems: small_stem_density_per_ha = live 'small tree' (tree species, DBH < 10 cm) + 'sapling' (tree recruit,
+DBH < 1 cm, ddh > 1 cm) individuals (protocol NEON.DOC.000987 rev N, p. 41) per ha of totalSampledAreaShrubSapling:
+these forms are counted in nested subplots whose area is nestedSubplotAreaShrubSapling (shared with shrubs), scaled
+to the plot in totalSampledAreaShrubSapling (user guide rev G, 6.1). Shrubs are left out.
 Zeros: NEON records absence explicitly in vst_perplotperyear, never by extra rows: "records with targetTaxaPresent = No
 are the mechanism by which NEON documents plots with zero qualifying vegetation" (quick start guide v2), and the
 growth-form fields (treesPresent ...) say whether a growth form is absent from the plot (user guide rev G, 6.1). So an
 event with no qualifying stem gets 0 basal area and 0 density (QMD and heights NaN) when targetTaxaPresent = "N",
-treesPresent is filled in, or the event has any stem record; it stays NaN only when all of these are blank.
+treesPresent is filled in, or the event has any stem record; it stays NaN only when all of these are blank. Small
+stems: likewise with shrubsPresent and totalSampledAreaShrubSapling.
 Caveat: the 2026 release has known errors in the growth-form presence and totalSampledArea fields (issue 117604,
 fixed from paper datasheets in RELEASE-2027 / current provisional data).
 Outputs: datasets/raw/neon_vst/derived/plot_event_metrics.parquet
@@ -37,6 +47,8 @@ import pandas as pd
 
 RAW = Path("datasets/raw/neon_vst")
 TREE_FORMS = {"single bole tree", "multi-bole tree"}
+SMALL_FORMS = {"small tree", "sapling"}
+LARGE_DBH_CM = 50.0
 
 def main(drop_legacy=False):
     """Build the plot-event table with basal area, density, QMD and height targets."""
@@ -61,7 +73,9 @@ def main(drop_legacy=False):
     st = ai.plantStatus.fillna("")
     ai["live"] = st.str.startswith("Live")
     ai["snag"] = st.isin(["Standing dead", "Dead, broken bole"])
+    sm = ai[ai.live & ai.growthForm.isin(SMALL_FORMS)]
     ai = ai[(ai.live | ai.snag) & ai.growthForm.isin(TREE_FORMS) & (ai.stemDiameter >= 10)].copy()
+    small = small_stem_density(sm, ppy)
     counts.append(("live / snag trees >= 10 cm DBH", "stem records", len(ai)))
     ai = dedupe_stems(ai, counts)
     ai = flag_height_outliers(ai, counts)
@@ -71,28 +85,47 @@ def main(drop_legacy=False):
         """Per plot-event targets; area is the sampled tree area in m2."""
         a = area.get((g.name[0], g.name[1]), np.nan)
         L = g[g.live]
-        ind = L.groupby("individualID").height.max()  # one height per individual (max over its boles)
-        h = ind.dropna().sort_values(ascending=False)
+        # one row per individual: height = max over its boles, basal area = sum, diameter = sqrt(sum d^2)
+        ind = L.assign(d2=L.stemDiameter ** 2).groupby("individualID").agg(height=("height", "max"), ba=("ba_m2", "sum"),
+                                                                          d2=("d2", "sum"))
+        h = ind.height.dropna().sort_values(ascending=False)
+        hb = ind.dropna(subset=["height"])
         n_top = max(1, int(round(100 * a / 1e4))) if a == a else 1  # tallest 100 trees/ha, as in ofo_trees
+        live_ba, snag_ba = L.ba_m2.sum(), g[g.snag].ba_m2.sum()
         return pd.Series(dict(
-            live_ba_m2ha=L.ba_m2.sum() / a * 1e4, snag_ba_m2ha=g[g.snag].ba_m2.sum() / a * 1e4,
+            live_ba_m2ha=live_ba / a * 1e4, snag_ba_m2ha=snag_ba / a * 1e4,
             live_tree_density_per_ha=len(ind) / a * 1e4,
             qmd_cm=np.sqrt((L.stemDiameter ** 2).mean()) if len(L) >= 3 else np.nan,
-            top_height_m=h.iloc[:n_top].mean() if len(h) else np.nan, max_height_m=h.max() if len(h) else np.nan))
+            top_height_m=h.iloc[:n_top].mean() if len(h) else np.nan, max_height_m=h.max() if len(h) else np.nan,
+            lorey_height_m=(hb.height * hb.ba).sum() / hb.ba.sum() if len(hb) >= 3 else np.nan,
+            height_sd_m=h.std(ddof=1) if len(h) >= 5 else np.nan,
+            ba_gini=gini(ind.ba.to_numpy()) if len(ind) >= 5 else np.nan,
+            large_tree_density_per_ha=(np.sqrt(ind.d2) >= LARGE_DBH_CM).sum() / a * 1e4,
+            dead_ba_fraction=snag_ba / (live_ba + snag_ba) if live_ba + snag_ba > 0 else np.nan))
     m = ai.groupby(["plotID", "eventID"]).apply(agg, include_groups=False).reset_index()
     keep = ["plotID", "eventID", "siteID", "plotType", "nlcdClass", "decimalLatitude", "decimalLongitude",
             "coordinateUncertainty", "geodeticDatum", "date", "eventType"]
-    keep += ["targetTaxaPresent", "treesPresent", "totalSampledAreaTrees"]
+    keep += ["targetTaxaPresent", "treesPresent", "shrubsPresent", "totalSampledAreaTrees", "totalSampledAreaShrubSapling"]
     out = ppy[[c for c in keep if c in ppy]].merge(m, on=["plotID", "eventID"], how="left")
-    out = out.rename(columns={"totalSampledAreaTrees": "sampled_area_trees_m2"})
+    out = out.rename(columns={"totalSampledAreaTrees": "sampled_area_trees_m2",
+                              "totalSampledAreaShrubSapling": "sampled_area_small_m2"})
     # no qualifying stem: 0 basal area / density if the event was sampled (any stem record, or treesPresent filled in)
     none = out.live_ba_m2ha.isna()
     known = (pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
              | out.treesPresent.fillna("").ne("") | out.targetTaxaPresent.eq("N"))
     zero = none & known & ((out.sampled_area_trees_m2 > 0) | out.targetTaxaPresent.eq("N"))  # absent: area not needed
-    out.loc[zero, ["live_ba_m2ha", "snag_ba_m2ha", "live_tree_density_per_ha"]] = 0.0
+    out.loc[zero, ["live_ba_m2ha", "snag_ba_m2ha", "live_tree_density_per_ha", "large_tree_density_per_ha"]] = 0.0
     counts.append((f"events set to 0 (no tree >= 10 cm): {int(zero.sum())}; left NaN (absence not recorded): "
                    f"{int((none & ~zero).sum())}", "plot events", len(out)))
+    out = out.merge(small, on=["plotID", "eventID"], how="left")
+    # small stems: 0 when none recorded but the nested area was sampled (or no target taxa at all)
+    none = out.small_stem_density_per_ha.isna()
+    known = (pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
+             | out.shrubsPresent.fillna("").ne("") | out.targetTaxaPresent.eq("N"))
+    zero = none & known & ((out.sampled_area_small_m2 > 0) | out.targetTaxaPresent.eq("N"))
+    out.loc[zero, "small_stem_density_per_ha"] = 0.0
+    counts.append((f"small stems: {int(out.small_stem_density_per_ha.gt(0).sum())} events > 0, {int(zero.sum())} set "
+                   f"to 0, {int(out.small_stem_density_per_ha.isna().sum())} NaN", "plot events", len(out)))
     out["year"] = pd.to_datetime(out.date).dt.year
     out = out.rename(columns={"decimalLatitude": "lat", "decimalLongitude": "lon"})
     (RAW / "derived").mkdir(exist_ok=True)
@@ -101,6 +134,23 @@ def main(drop_legacy=False):
     c = pd.DataFrame(counts, columns=["step", "unit", "n"])
     c["dropped"] = -c.groupby("unit").n.diff().fillna(0).astype(int)
     c.to_csv("data_cleaning/neon_vst/catalog/filter_counts.csv", index=False)
+
+
+def gini(x):
+    """Gini coefficient of non-negative values (0 = all equal, -> 1 = one tree holds everything)."""
+    x = np.sort(x)
+    n, s = len(x), x.sum()
+    return float((2 * np.arange(1, n + 1) - n - 1) @ x / (n * s)) if s > 0 else np.nan
+
+
+def small_stem_density(sm, ppy):
+    """Live small-tree + sapling individuals per ha of totalSampledAreaShrubSapling, per plot-event (events with any)."""
+    n = sm.groupby(["plotID", "eventID"]).individualID.nunique().rename("n_small").reset_index()
+    a = ppy[["plotID", "eventID", "totalSampledAreaShrubSapling"]]
+    n = n.merge(a, on=["plotID", "eventID"], how="inner")
+    n["small_stem_density_per_ha"] = n.n_small / n.totalSampledAreaShrubSapling * 1e4
+    n.loc[~(n.totalSampledAreaShrubSapling > 0), "small_stem_density_per_ha"] = np.nan
+    return n[["plotID", "eventID", "small_stem_density_per_ha"]]
 
 
 def dedupe_stems(ai, counts):

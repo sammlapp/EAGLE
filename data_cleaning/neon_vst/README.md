@@ -8,9 +8,11 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
 
 ## Run order (Delta, repo root, `PYTHONPATH=src`, default pixi env)
 
-1. `pixi run python data_cleaning/neon_vst/01_download.py`: all 47 terrestrial sites, one site per request (an
+1. `pixi run python data_cleaning/neon_vst/01_download.py --provisional`: all 47 terrestrial sites, one site per request (an
    all-site request hits NEON's rate limit, HTTP 429), with backoff; resumable (`by_site/<site>/_done`). Needs a NEON API
-   token in `$NEON_API_KEY` (or `--token`), required by NEON since June 2026. ~1 min per site.
+   token in `$NEON_API_KEY` (or `--token`), required by NEON since June 2026. ~1 min per site. `--provisional` adds
+   NEON's provisional data (fixes of issue 117604 to the presence / sampled-area fields, ahead of RELEASE-2027) and uses
+   `by_site_provisional/`; the release-only download of 2026-12-17 is in `release_only_20261217/`.
 2. `02_plot_metrics.py [--drop-legacy]` -> `derived/plot_event_metrics.parquet`, `catalog/filter_counts.csv`.
 3. `03_match_lidar.py` -> `derived/plot_event_paired.parquet` (3DEP + nearest AOP flight),
    `derived/als_sites.parquet` (3DEP cookie site table, |gap| <= 3 y), `catalog/year_gap_counts*.csv`.
