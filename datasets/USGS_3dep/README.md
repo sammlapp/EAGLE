@@ -8,6 +8,10 @@ Polygon registries of USGS 3DEP lidar products, used to match field datasets to 
 | `usgs_3dep_resources_ALL.geojson` | 2,844 | every WESM lidar workunit with its staged-LAZ link (`lpc_link`). Not updated by the date work below |
 | `leaf_on/` | | intermediate tables, logs and notes for collection dates and leaf-on status (see `leaf_on/README.md`) |
 
+**To do (2026-12-17): refresh.** The registry lags the bucket by 25 products (2,302 folders vs 2,278 features; e.g.
+`ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`); see the benchmarking working doc, next step 0000.
+Other EPT source in the pipeline: NOAA Digital Coast, `datasets/NOAA_digital_coast/`.
+
 Code: `src/streaming/3dep/fetch_3dep_metadata.py` builds both registries from hobu's EPT boundary list plus the USGS WESM table. The scripts in `src/streaming/3dep/leaf_on/` then correct the dates and add leaf-on status. **Re-running `fetch_3dep_metadata.py` overwrites the AWS registry, so re-run the `leaf_on` steps afterwards.**
 
 ## Key columns (AWS registry)

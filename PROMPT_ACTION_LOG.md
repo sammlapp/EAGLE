@@ -1215,3 +1215,16 @@ User: try small-stem density on a log scale and launch the NEON AOP fetching.
 - `small_stem_density_log` (ln(1 + stems/ha)) added in `04_export.py` / `targets.yaml` (13 targets); neon_vst light probes rerun and spliced. R2 0.18-0.31 for every set vs location alone 0.28.
 - New `data_cleaning/neon_vst/05_fetch_aop.py` + `fetch_aop_delta.sbatch`: AOP point-cloud discs (3DEP cookie format) for the 2,048 selected units; tile zone from the tiles (BLAN), fallback flight when a flight misses the plots (SOAP 2023); dry run 133 flights, ~110 GB; test cookie checked (YELL). Submitted job 25436493.
 - Docs: neon_vst README, working doc, CLAUDE.md.
+
+## 2026-12-17 (NOAA Digital Coast in the pipeline)
+
+### Prompt
+
+User: note for the future to update the 3DEP index; add the NOAA Digital Coast source to the registration / ingestion / pairing / tile-fetch workflow; for PNW CMS, document that other plots have public lidar only as non-streamable LAZ tiles and drop them from the task.
+
+### Actions
+
+- New NOAA EPT registry `datasets/NOAA_digital_coast/noaa_dc_resources_AWS.geojson` (845 datasets) + README, built by `src/streaming/noaa/fetch_noaa_metadata.py`.
+- `eagle_als.match.match_3dep(..., sources=("AWS", "NOAA"))` (opt-in; adds `lidar_source`); `eagle_als.fetch` resolves `NOAA_DC_*` (`ept_tile`, `noaa_index`), reads in the dataset CRS, drops topobathy classes 40-45. Checked: default matching identical, cached 3DEP cookie refetched identically, 4 NOAA cookies via `python -m eagle_als.cache`.
+- PNW CMS: 02 pairs with 3DEP + NOAA (1,659 plots), 04 writes `dropped_laz_only_plots.csv` (368), README rewritten for the new set.
+- Docs: DATASET_INGESTION step 5, LIDAR_SOURCES.md, eagle_als README, USGS_3dep README (refresh to-do), both working docs, CLAUDE.md.

@@ -7,9 +7,9 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (11.3 m vs 16.1 m vs per-row), year gap (N = 3 -> 297
-  plots, N = 5 -> 533) and whether to ask the authors for the datum. New (2026-12-17): non-3DEP public lidar covers 2,027
-  plots (1,659 streamable via NOAA EPT); use it as a separate `lidar_source` condition? (`data_cleaning/LIDAR_SOURCES.md`) Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
+- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (plots 11.3-17.9 m; 12.7 m for 886 CoosBay plots),
+  split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
+  N = 3 -> 1,659 plots). Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
 
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
 - **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
@@ -18,6 +18,11 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Next steps
 
+0000. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
+      (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
+      Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes
+      3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
+      eval-site exclusion afterwards, and note it in both working docs.
 000. **PNW CMS (`pnw_cms`)**: after the user's decisions: `04_export.py` + `targets.yaml` -> `datasets/PNW_CMS_eval/`,
      registry entry, cookies for the 297 sites (`derived/als_sites.parquet`), features, light probes.
 
@@ -368,6 +373,12 @@ Details and paths in `CLAUDE.md` (Known data issues).
 - 3DEP match: 1,045 of 2,674 plots covered (39%), **297 within 3 y** (8 projects, northern Idaho; 272 on the provider's own
   2003/2006 acquisitions). CoosBay (890 plots) and most Oregon plots have no 3DEP footprint. Not exported or registered:
   decisions listed in the README. Datum not stated by the provider (crs unverified).
+- **NOAA Digital Coast added to the pipeline** (user, 2026-12-17): registry `datasets/NOAA_digital_coast/`
+  (`src/streaming/noaa/fetch_noaa_metadata.py`, 845 EPTs), opt-in pairing `match_3dep(..., sources=("AWS", "NOAA"))`
+  with a `lidar_source` column, `eagle_als.fetch` resolves `NOAA_DC_*` names in their own CRS and drops classes 40-45.
+  Defaults unchanged: 3DEP-only matching reproduces the old PNW table exactly, and a cached 3DEP cookie refetched
+  identically. pnw_cms now pairs 1,659 plots (297 3DEP + 1,362 NOAA); 368 plots with lidar only as plain LAZ tiles are
+  dropped and listed (`catalog/dropped_laz_only_plots.csv`, README).
 - Lidar beyond the AWS 3DEP index (`04_lidar_sources.py`, `05_probe_lidar_sources.py`): OpenTopography catalog (incl.
   NOAA Digital Coast), USGS WESM (`$WORK/datasets_raw/usgs_wesm/WESM.gpkg`), DOGAMI. 2,027 plots within 3 y (1,963 on
   the provider's flight; 1,659 on EPT/COPC). Source notes for future datasets: `data_cleaning/LIDAR_SOURCES.md`. Found on

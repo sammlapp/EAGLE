@@ -1,9 +1,12 @@
 """Public lidar for the PNW CMS plots beyond the AWS 3DEP EPT index: which source, which flight, how it is served.
 
+Since 2026-12-17 02_match_lidar.py pairs plots with 3DEP and NOAA EPTs (sources 1-2, streamable); plots whose only
+lidar within the gap is plain LAZ (3-4) are dropped from the task and listed in catalog/dropped_laz_only_plots.csv.
+
 Sources, in order of preference (the first with a flight within --max-gap years of the inventory wins):
-  1. USGS 3DEP on AWS (EPT, usgs-lidar-public): 02_match_lidar.py's match (current cookie pipeline)
-  2. NOAA Digital Coast (EPT + COPC tiles on s3://noaa-nos-coastal-lidar-pds, entwine/geoid18/<id>/ept.json), found
-     through the OpenTopography catalog API (federated datasets with numeric ids)
+  1. USGS 3DEP on AWS (EPT, usgs-lidar-public): 02_match_lidar.py's pairing, rows with lidar_source usgs_3dep
+  2. NOAA Digital Coast (EPT + COPC tiles on s3://noaa-nos-coastal-lidar-pds): 02's rows with lidar_source noaa_dc,
+     plus other NOAA flights found through the OpenTopography catalog API (federated datasets with numeric ids)
   3. USGS LPC projects that are not on AWS EPT (WESM work units; plain LAZ tiles on rockyweb, tile footprints in the
      project's .vpc file)
   4. OpenTopography-hosted datasets (OTLAS ids; plain LAZ tiles + tile index on opentopography.s3.sdsc.edu/pc-bulk)
@@ -15,7 +18,8 @@ Inputs: derived/plots_metric.parquet (01), derived/plots_matched.parquet (02), W
 3.9 GB, https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WESM.gpkg; --wesm), network access for the
 OpenTopography catalog and the DOGAMI project layer.
 Outputs: catalog/lidar_sources_by_plot.csv (every candidate flight within the gap), catalog/lidar_best_source.csv (one
-row per plot), catalog/lidar_sources_by_project.csv, catalog/dogami_projects_by_plot.csv.
+row per plot), catalog/lidar_sources_by_project.csv, catalog/dogami_projects_by_plot.csv,
+catalog/dropped_laz_only_plots.csv (plots with lidar within the gap only as plain LAZ tiles: not in the task).
 """
 import argparse
 import json
@@ -81,7 +85,8 @@ def main(wesm_path, max_gap=3):
     g = plots_gdf()
     m = pd.read_parquet(RAW / "plots_matched.parquet")
     aws = m.assign(product=m.product_name_AWS, product_id=m.product_name_AWS, cyear=m.collection_year_AWS,
-                   source_rank=1)[["plot_id", "product", "product_id", "cyear", "source_rank"]]
+                   source_rank=np.where(m.lidar_source == "noaa_dc", 2, 1)
+                   )[["plot_id", "product", "product_id", "cyear", "source_rank"]]
     w = wesm(g, wesm_path)
     w = w[~w["product"].isin(m.product_name_AWS.str.replace("USGS_LPC_", "").str.replace(r"_LAS_\d{4}$", "", regex=True))]
     c = pd.concat([aws, opentopography(g), w], ignore_index=True)
@@ -98,6 +103,11 @@ def main(wesm_path, max_gap=3):
     pt.insert(0, "n_plots", g.groupby("project").size())
     pt = pt.fillna(0).astype(int)
     pt.to_csv(CAT / "lidar_sources_by_project.csv")
+    # plots with lidar within the gap only as plain LAZ tiles: dropped from the task (user, 2026-12-17)
+    laz = best[best.source_rank >= 3][["plot_id", "project", "year", "source", "product", "cyear", "gap", "provider_flight"]]
+    laz.to_csv(CAT / "dropped_laz_only_plots.csv", index=False)
+    print(f"[04] {len(laz)} plots dropped: lidar within {max_gap} y only as plain LAZ tiles "
+          f"({laz.groupby('project').size().to_dict()})")
     # DOGAMI project footprints (Oregon only; descriptive, no download path)
     dg = gpd.GeoDataFrame.from_features(get_json(DOGAMI_URL)["features"], crs=4326)
     jd = gpd.sjoin(g[["plot_id", "project", "year", "geometry"]], dg, predicate="within")

@@ -1,4 +1,11 @@
-"""Fetch cylindrical ALS "cookies" from USGS 3DEP EPT tiles with PDAL and store them locally.
+"""Fetch cylindrical ALS "cookies" from EPT tiles (USGS 3DEP, NOAA Digital Coast) with PDAL and store them locally.
+
+Tile names resolve through two registries (`ept_tile`): USGS 3DEP on s3://usgs-lidar-public
+(datasets/USGS_3dep/usgs_3dep_resources_AWS.geojson, stored in EPSG:3857; `tile_index`, also what pre-training samples
+from) and NOAA Digital Coast on s3://noaa-nos-coastal-lidar-pds (datasets/NOAA_digital_coast/noaa_dc_resources_AWS.geojson,
+names NOAA_DC_<id>, each EPT in its own CRS; used only for labeled sites that ask for it, see eagle_als.match).
+NOAA cookies also drop the topobathy classes 40-45. Older NOAA flights often carry no noise class (7/18), so noise is
+not removed there: see data_cleaning/LIDAR_SOURCES.md.
 
 Based on `scripts/3dep/dataset.py::load_als_cookie`. Each cookie is reprojected to local UTM,
 centered on the query location (x=y=0), and saved as an uncompressed `.npz` with:
@@ -22,6 +29,8 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TILE_INDEX = REPO_ROOT / "datasets/USGS_3dep/usgs_3dep_resources_AWS.geojson"
 EPT_STORAGE_CRS = "EPSG:3857"  # USGS public EPT tiles are indexed/stored in Web Mercator
+NOAA_INDEX = REPO_ROOT / "datasets/NOAA_digital_coast/noaa_dc_resources_AWS.geojson"
+NOAA_DROP_CLASSES = (40, 41, 42, 43, 44, 45)  # bathymetric bottom, water surface, derived water surface, ..., water column
 DIMS = ["X", "Y", "Z", "Intensity", "ReturnNumber", "NumberOfReturns", "Classification"]
 GROUND_CLASS = 2
 DROP_CLASSES = (7, 18)  # low noise, high noise
@@ -32,16 +41,34 @@ NOISE_FILTER = {"type": "filters.expression",
                 "expression": " && ".join(f"Classification != {c}" for c in DROP_CLASSES)}
 
 _TILES = None
+_NOAA = None
 
 
 def tile_index():
-    """Lazily loaded 3DEP tile index (GeoDataFrame indexed by tile name)."""
+    """Lazily loaded 3DEP tile index (GeoDataFrame indexed by tile name). 3DEP only: pre-training samples from it."""
     global _TILES
     if _TILES is None:
         import geopandas as gpd
 
         _TILES = gpd.read_file(TILE_INDEX).set_index("name")
     return _TILES
+
+
+def noaa_index():
+    """Lazily loaded NOAA Digital Coast EPT index (GeoDataFrame indexed by NOAA_DC_<id>; storage_crs, z_to_m, ...)."""
+    global _NOAA
+    if _NOAA is None:
+        import geopandas as gpd
+
+        _NOAA = gpd.read_file(NOAA_INDEX).set_index("name")
+    return _NOAA
+
+
+def ept_tile(tile_name):
+    """Registry row of a 3DEP or NOAA EPT tile name (NOAA_DC_*). Raises KeyError if unknown."""
+    if str(tile_name).startswith("NOAA_DC_"):
+        return noaa_index().loc[tile_name]
+    return tile_index().loc[tile_name]
 
 
 def utm_epsg(lon, lat):
@@ -51,7 +78,7 @@ def utm_epsg(lon, lat):
 
 
 def fetch_cookie(tile_name, lat, lon, radius=100.0, timeout=None):
-    """Stream a cylinder of `radius` meters around lat/lon from a 3DEP EPT tile.
+    """Stream a cylinder of `radius` meters around lat/lon from a 3DEP or NOAA EPT tile (see `ept_tile`).
 
     Returns a dict of numpy arrays (see module docstring); raises on PDAL/network errors.
     """
@@ -74,27 +101,42 @@ def _fetch_region(tile_name, lat, lon, size, shape, timeout=None):
     from pyproj import Transformer
     from shapely.geometry import Point
 
-    tile = tile_index().loc[tile_name]
+    tile = ept_tile(tile_name)
     if not tile.geometry.contains(Point(lon, lat)):
         raise ValueError("Query point is outside the tile's footprint.")
+    noaa = str(tile_name).startswith("NOAA_DC_")
+    storage = tile.storage_crs if noaa else EPT_STORAGE_CRS
 
     epsg = utm_epsg(lon, lat)
-    # coarse prefilter in the EPT storage CRS (distorted distances -> pad the radius)
-    sx, sy = Transformer.from_crs("EPSG:4326", EPT_STORAGE_CRS, always_xy=True).transform(lon, lat)
-    # Web Mercator scale factor is 1/cos(lat); pad generously so the exact UTM crop is covered
-    # (a square's corners also need the sqrt(2) half-diagonal, as UTM and Web Mercator axes are rotated)
-    pad = size * (1.2 if shape == "circle" else 1.5) / np.cos(np.radians(lat))
-    bounds = f"([{sx - pad}, {sx + pad}], [{sy - pad}, {sy + pad}])"
     ux, uy = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True).transform(lon, lat)
+    if storage == EPT_STORAGE_CRS:
+        # coarse prefilter in the EPT storage CRS (distorted distances -> pad the radius)
+        sx, sy = Transformer.from_crs("EPSG:4326", EPT_STORAGE_CRS, always_xy=True).transform(lon, lat)
+        # Web Mercator scale factor is 1/cos(lat); pad generously so the exact UTM crop is covered
+        # (a square's corners also need the sqrt(2) half-diagonal, as UTM and Web Mercator axes are rotated)
+        pad = size * (1.2 if shape == "circle" else 1.5) / np.cos(np.radians(lat))
+        bounds = f"([{sx - pad}, {sx + pad}], [{sy - pad}, {sy + pad}])"
+    else:
+        # other storage CRS (NOAA: per-dataset UTM / state plane): padded UTM box corners -> storage CRS, take extent
+        pad = size * 1.5
+        cx = [ux - pad, ux + pad, ux + pad, ux - pad]
+        cy = [uy - pad, uy - pad, uy + pad, uy + pad]
+        bx, by = Transformer.from_crs(f"EPSG:{epsg}", storage, always_xy=True).transform(cx, cy)
+        bounds = f"([{min(bx)}, {max(bx)}], [{min(by)}, {max(by)}])"
     if shape == "circle":
         crop = {"type": "filters.crop", "point": f"POINT({ux} {uy})", "distance": size}
     else:
         crop = {"type": "filters.crop", "bounds": f"([{ux - size}, {ux + size}], [{uy - size}, {uy + size}])"}
 
+    drop = NOISE_FILTER
+    if noaa:
+        drop = {"type": "filters.expression",
+                "expression": " && ".join(f"Classification != {c}" for c in DROP_CLASSES + NOAA_DROP_CLASSES)}
     stages = [
         {"type": "readers.ept", "filename": tile.url, "bounds": bounds},
-        NOISE_FILTER,
-        {"type": "filters.reprojection", "in_srs": EPT_STORAGE_CRS, "out_srs": f"EPSG:{epsg}"},
+        drop,
+        # in_srs: the horizontal CRS only, so Z passes through unchanged (scaled to metres below if needed)
+        {"type": "filters.reprojection", "in_srs": storage, "out_srs": f"EPSG:{epsg}"},
         crop,
     ]
     if timeout is not None:
@@ -110,7 +152,8 @@ def _fetch_region(tile_name, lat, lon, size, shape, timeout=None):
         raise EmptyCookieError("No points returned for this location.")
     pts = arrays[0]
 
-    xyz = np.stack([pts["X"] - ux, pts["Y"] - uy, pts["Z"]], axis=1).astype(np.float32)
+    z_to_m = float(tile.z_to_m) if noaa and tile.z_to_m == tile.z_to_m else 1.0
+    xyz = np.stack([pts["X"] - ux, pts["Y"] - uy, pts["Z"] * z_to_m], axis=1).astype(np.float32)
     cls = pts["Classification"].astype(np.uint8)
     hag, has_ground = height_above_ground(xyz, cls)
     cookie = dict(
@@ -130,7 +173,8 @@ def _fetch_region(tile_name, lat, lon, size, shape, timeout=None):
         n_points=int(len(xyz)),
         has_ground=bool(has_ground),
         collection_year=None if np.isnan(tile.collection_year) else int(tile.collection_year),
-        ql=None if not isinstance(tile.ql, str) else tile.ql,
+        ql=None if not isinstance(tile.get("ql"), str) else tile.ql,
+        source="noaa_dc" if noaa else "usgs_3dep",
     )
     return cookie, meta
 

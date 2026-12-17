@@ -1,5 +1,10 @@
 # Airborne lidar sources beyond the AWS 3DEP index
 
+**In the pipeline since 2026-12-17: NOAA Digital Coast EPTs** (registry `datasets/NOAA_digital_coast/`, opt-in pairing
+`eagle_als.match.match_3dep(..., sources=("AWS", "NOAA"))`, fetched by `eagle_als.fetch` like 3DEP; first used by
+`pnw_cms`). Plain-LAZ sources (USGS legacy projects, OpenTopography, state portals) are not: datasets drop sites whose
+only lidar is there and say so in their README.
+
 Reference notes (2026-12-17), written while looking for lidar for the PNW CMS plots (`data_cleaning/pnw_cms/`). The
 cookie pipeline (`eagle_als.fetch`) only reads USGS 3DEP EPT from `s3://usgs-lidar-public`, through the registry
 `datasets/USGS_3dep/usgs_3dep_resources_AWS.geojson`. Many older, project-funded flights (USFS, BLM, state consortia,
@@ -49,8 +54,9 @@ Practical:
   `CA_NorthernCA_*_B22`). Refresh with `src/streaming/3dep/fetch_3dep_metadata.py` + the `leaf_on` steps
   (`datasets/USGS_3dep/README.md`).
 - Reading NOAA EPT with PDAL works like 3DEP, but **the storage CRS differs per dataset** (e.g. NAD83(NSRS2007) / UTM 10N +
-  NAVD88 for NOAA 519; 3DEP EPT is always EPSG:3857). `eagle_als.fetch` hard-codes `EPT_STORAGE_CRS = EPSG:3857`; read
-  `srs` from `ept.json` instead before using other EPTs. *Measured*: a 30 m disc from NOAA 519 streamed in 1.2 s.
+  NAVD88 for NOAA 519; 3DEP EPT is always EPSG:3857). The NOAA registry stores it per dataset (`storage_crs`, `z_to_m`;
+  on 2026-12-17 all 845 EPTs are metric UTM with Z in metres) and `eagle_als.fetch` uses it. *Measured*: a 30 m disc
+  from NOAA 519 streamed in 1.2 s; 50 m cookies 1-2 s.
 
 ## How these products differ from 3DEP
 

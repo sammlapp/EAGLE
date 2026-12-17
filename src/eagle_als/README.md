@@ -47,7 +47,7 @@ Both produce the same cookie dictionary (below), so the same transforms and mode
 
 | Module | Purpose | Main entry points |
 | --- | --- | --- |
-| `fetch.py` | Read lidar from a 3DEP EPT tile with PDAL: drop noise classes, reproject to local UTM, compute height above ground. Save and load cookies. | `fetch_cookie`, `fetch_square`, `height_above_ground`, `load_cookie`, `save_cookie`, `tile_index` |
+| `fetch.py` | Read lidar from an EPT tile with PDAL (USGS 3DEP, or NOAA Digital Coast for names `NOAA_DC_<id>`): drop noise classes, reproject to local UTM, compute height above ground. Save and load cookies. | `fetch_cookie`, `fetch_square`, `height_above_ground`, `load_cookie`, `save_cookie`, `tile_index` (3DEP only), `noaa_index`, `ept_tile` |
 | `squares.py` | 500 m squares for streamed pre-training: seeded square locations (evaluation sites excluded), the shard format, cutting cookies from a shard, and the fetch-helper process. No torch import, so helpers start quickly. | `SquareSampler`, `fetch_square_shard`, `cut_cookie`, `python -m eagle_als.squares serve` |
 | `stream_pool.py` | Pre-training DataLoader: per-worker pool of squares, crash-isolated fetch helper, and batching across workers. | `build_pool_loader`, `SquarePoolDataset`, `FetchHelper`, `RoundRobinBatches` |
 | `cache.py` | Fetch and cache one cookie per site for a table of sites, in parallel and resumable, with a status manifest. | `python -m eagle_als.cache`, `build_cache`, `read_manifest`, `cookie_path`, `imap_isolated` |
@@ -362,7 +362,7 @@ column). The per-cell features from step 2 can also be used directly for maps at
 ## Dataset ingestion helpers
 
 Used by `data_cleaning/` (protocol: `data_cleaning/DATASET_INGESTION.md`): `crs.py` (read the source CRS, convert to
-WGS84, coordinate sanity checks), `match.py` (`match_3dep`: closest-in-time 3DEP product, year-gap table, cookie id),
+WGS84, coordinate sanity checks), `match.py` (`match_3dep`: closest-in-time 3DEP product, optionally NOAA Digital Coast with `sources=("AWS", "NOAA")`, year-gap table, cookie id),
 `splits.py` (`spatial_split`: stable hash-of-block train/test split), `registry.py` (reads `datasets/registry.yaml`:
 table paths and column names, shared by `squares.EVAL_SITES` and `eagle_bench.tasks`). Health report:
 `python scripts/validate_datasets.py`.

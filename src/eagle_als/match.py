@@ -14,6 +14,12 @@ footprints are coarser than the point clouds, so at collection edges the cookie 
 (benchmark eval cache: 436 of 82,160 cookies have no point within 50 m, 1,702 have < 50% of the 3DEP minimum density).
 Such sites are not rematched; eagle_als.cookie_qc flags them (scripts/baseline_eval/10_cookie_qc.py).
 
+Other EPT sources (opt-in, `sources=("AWS", "NOAA")`): NOAA Digital Coast EPTs (datasets/NOAA_digital_coast/,
+names NOAA_DC_<id>; many older state / USFS / BLM flights that never reached 3DEP; also on AWS S3, so the column names
+stay `*_AWS`). The nearest year over all sources wins; on a tie the earlier source in `sources` wins (3DEP first).
+`lidar_source` records which ("usgs_3dep" or "noaa_dc"); eagle_als.fetch reads both. Source differences (noise classes,
+density, returns): data_cleaning/LIDAR_SOURCES.md. Default stays 3DEP only, so existing tables do not change.
+
 Pooled labels (eBird encounter rates, long-term counts) have no single survey year; compute the gap to the pooled
 period yourself, as in data_cleaning/satbird/02_filter_and_match_als.py, and document the rule.
 """
@@ -39,9 +45,32 @@ def _lookup():
     return get_nearest_year_product
 
 
-def match_3dep(df, lat_col="lat", lon_col="lon", year_col="year", source="AWS", split_col=None):
+def _noaa_nearest(keys, lat_col, lon_col, year_col, source="AWS"):
+    """Nearest-year NOAA Digital Coast EPT per (lat, lon, year) key. Returns a DataFrame aligned to `keys`
+    (product_name_<source>, collection_year_<source>, year_diff_<source>; NaN where no NOAA footprint has a year)."""
+    import geopandas as gpd
+
+    from eagle_als.fetch import noaa_index
+
+    idx = noaa_index().reset_index()
+    idx = idx[idx.collection_year.notna()]  # topobathy collections stay: they cover land too (fetch drops classes 40-45)
+    k = keys.reset_index(drop=True)
+    g = gpd.GeoDataFrame(k, geometry=gpd.points_from_xy(k[lon_col], k[lat_col]), crs=4326)
+    j = gpd.sjoin(g, idx[["name", "collection_year", "geometry"]], predicate="within")
+    j["gap"] = (j.collection_year - j[year_col].round()).abs()
+    j = j.sort_values(["gap", "collection_year"]).loc[lambda x: ~x.index.duplicated()]  # tie -> earlier flight
+    out = pd.DataFrame(index=k.index, columns=[f"product_name_{source}", f"collection_year_{source}",
+                                               f"year_diff_{source}"], dtype=object)
+    out.loc[j.index, f"product_name_{source}"] = j["name"]
+    out.loc[j.index, f"collection_year_{source}"] = j.collection_year
+    out.loc[j.index, f"year_diff_{source}"] = j.gap
+    return out
+
+
+def match_3dep(df, lat_col="lat", lon_col="lon", year_col="year", source="AWS", split_col=None, sources=("AWS",)):
     """Returns (matched, gap_counts). `matched` keeps the covered rows of `df` (input row order and index);
-    rows with no footprint or a missing year are dropped. split_col (e.g. "test_split") adds per-split counts."""
+    rows with no footprint or a missing year are dropped. split_col (e.g. "test_split") adds per-split counts.
+    sources: ("AWS",) = USGS 3DEP only (default); ("AWS", "NOAA") also NOAA Digital Coast EPTs (module docstring)."""
     find = _lookup()
     d = df.copy()
     keys = d[[lat_col, lon_col, year_col]].dropna().drop_duplicates()
@@ -58,6 +87,19 @@ def match_3dep(df, lat_col="lat", lon_col="lon", year_col="year", source="AWS", 
     for c in need:
         if c not in hits:
             hits[c] = np.nan
+    hits["lidar_source"] = np.where(hits[need[0]].notna(), "usgs_3dep", None)
+    if "NOAA" in sources:
+        nz = _noaa_nearest(keys, lat_col, lon_col, year_col, source)
+        gap_3dep = pd.to_numeric(hits[need[2]], errors="coerce")
+        gap_noaa = pd.to_numeric(nz[need[2]], errors="coerce")
+        noaa_first = list(sources).index("NOAA") < list(sources).index("AWS") if "AWS" in sources else True
+        better = gap_noaa.notna() & (gap_3dep.isna() | (gap_noaa < gap_3dep) | ((gap_noaa == gap_3dep) & noaa_first))
+        if "AWS" not in sources:
+            hits.loc[:, need] = np.nan
+            hits["lidar_source"] = None
+        hits.loc[better, need] = nz.loc[better, need].to_numpy()
+        hits.loc[better, "lidar_source"] = "noaa_dc"
+        print(f"[match_3dep] NOAA Digital Coast chosen for {int(better.sum())} of {len(keys)} locations")
     n_in = len(d)
     d = d.reset_index().merge(hits, on=[lat_col, lon_col, year_col], how="left").set_index("index")
     d.index.name = df.index.name
@@ -66,7 +108,7 @@ def match_3dep(df, lat_col="lat", lon_col="lon", year_col="year", source="AWS", 
     d[need[2]] = d[need[2]].astype(int)
     d["signed_year_diff"] = d[need[1]] - d[year_col].round().astype(int)
     d = add_site_ids(d, lat_col, lon_col, tile_col=need[0])
-    print(f"[match_3dep] {len(d)} of {n_in} rows covered by a 3DEP product with a collection year")
+    print(f"[match_3dep] {len(d)} of {n_in} rows covered by a lidar product with a collection year")
     return d, gap_counts(d, split_col, f"year_diff_{source}")
 
 

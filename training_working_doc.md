@@ -251,6 +251,11 @@ without links are cited from memory and not checked.
 
 ## Next steps
 
+- [ ] **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
+  (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
+  Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes
+  3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
+  eval-site exclusion afterwards, and note it in both working docs.
 - [ ] Find out the state of `ssl_s_2gpu_2` and the Sinkhorn-bank A/B on Bridges-2; record results here.
 - [ ] Test the teacher-drift hypothesis: EMA momentum ramp 0.994 → 1.0 (Sonata) and/or a cosine lr decay.
 - [ ] Launch the full run on 8 H100s, or 2 on GPU-shared (`--gpus=h100-80:2 --cpus-per-task=24`).
@@ -287,6 +292,11 @@ without links are cited from memory and not checked.
       intensity, slope and aspect.
 
 ## Log
+
+- 2026-12-17: shared code: `eagle_als.fetch` and `eagle_als.match` gained a second EPT source, NOAA Digital Coast
+  (`datasets/NOAA_digital_coast/`, names `NOAA_DC_<id>`), opt-in for labeled datasets (`pnw_cms`). Pre-training is
+  unaffected: `tile_index()` / square sampling stay 3DEP only, and 3DEP fetches are unchanged (refetch test identical).
+  Also noted: the 3DEP registry lags the bucket by 25 products (next steps).
 
 - 2026-12-17: new registry table `neon_vst` (NEON vegetation structure, benchmark only, not an in-training eval task;
   benchmarking doc). Its `exclude_path` lists 2,286 NEON unit centres and plot centroids, so `EVAL_SITES` now also
