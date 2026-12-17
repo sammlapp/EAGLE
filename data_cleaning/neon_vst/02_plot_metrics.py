@@ -2,8 +2,10 @@
 
 DRAFT, untested. Inputs: datasets/raw/neon_vst/*.parquet from 01_download.py.
 Filters, in order (counts -> catalog/filter_counts.csv), each a decision point for the user:
-  1. events with dataCollected / samplingImpractical == "OK" and a plot centroid (decimalLatitude/Longitude)
-  2. drop dataQF in {legacyData, multiPlotDuplicate, measurementError} (decision: legacyData = pre-2017 paper records)
+  1. events with samplingImpractical "OK" (or blank: legacy), not dataCollected "dendrometerOnly", with a centroid
+  2. drop dataQF multiPlotDuplicate / measurementError; legacyData only with --drop-legacy (OPEN DECISION: in the
+     2026 release every 2014-2017 record is legacyData, so dropping it removes all pre-2018 events)
+  2b. duplicate plotID x eventID records in perplotperyear: keep the latest (5 pairs in the 2026 release)
   3. duplicate individualID in mappingandtagging: keep the most recent record (user guide)
   4. trees = growthForm in {single bole tree, multi-bole tree} with stemDiameter >= 10 cm (sampled over the whole
      totalSampledAreaTrees, so per-ha values need no nested-subplot scaling)
@@ -18,18 +20,24 @@ import pandas as pd
 RAW = Path("datasets/raw/neon_vst")
 TREE_FORMS = {"single bole tree", "multi-bole tree"}
 
-def main():
+def main(drop_legacy=False):
     """Build the plot-event table with basal area, density, QMD and height targets."""
     ppy = pd.read_parquet(RAW / "vst_perplotperyear.parquet")
     mt = pd.read_parquet(RAW / "vst_mappingandtagging.parquet")
     ai = pd.read_parquet(RAW / "vst_apparentindividual.parquet")
-    counts = [("all plot events", len(ppy))]
-    ppy = ppy[ppy.get("dataCollected", "OK").astype(str).str.contains("OK|tree|Tree", na=True)]
-    ppy = ppy.dropna(subset=["decimalLatitude", "decimalLongitude"])
-    counts.append(("events with data and a centroid", len(ppy)))
+    counts = [("all", "plot events", len(ppy)), ("all", "stem records", len(ai))]
+    # samplingImpractical: "OK" or blank (blank = 2014-2017 legacy events); dataCollected: "allGrowthForms", or blank
+    # for legacy events; "dendrometerOnly" events re-measure dendrometer bands only, so they carry no plot inventory
+    ok = ppy.samplingImpractical.fillna("").isin(["OK", ""]) & (ppy.dataCollected.fillna("") != "dendrometerOnly")
+    ppy = ppy[ok].dropna(subset=["decimalLatitude", "decimalLongitude"])
+    counts.append(("sampled, not dendrometer-only, with a centroid", "plot events", len(ppy)))
+    # 5 plot events (2026 release) have two perplotperyear records (re-entries, some legacyData); keep the latest
+    ppy = ppy.sort_values("date").drop_duplicates(["plotID", "eventID"], keep="last")
+    counts.append(("duplicate plot-event records (latest kept)", "plot events", len(ppy)))
     mt = mt.sort_values("date").drop_duplicates("individualID", keep="last")
-    ai = ai[~ai.get("dataQF", pd.Series(index=ai.index, dtype=str)).fillna("").str.contains(
-        "legacyData|multiPlotDuplicate|measurementError")]
+    bad = "legacyData|multiPlotDuplicate|measurementError" if drop_legacy else "multiPlotDuplicate|measurementError"
+    ai = ai[~ai.dataQF.fillna("").str.contains(bad)]
+    counts.append(("dataQF filter", "stem records", len(ai)))
     ai = ai.merge(mt[["individualID", "taxonID", "pointID", "stemDistance", "stemAzimuth"]], on="individualID", how="left")
     st = ai.plantStatus.fillna("")
     ai["live"] = st.str.startswith("Live")
@@ -49,7 +57,7 @@ def main():
             qmd_cm=np.sqrt((L.stemDiameter ** 2).mean()) if len(L) >= 3 else np.nan,
             top_height_m=h.iloc[:n_top].mean() if len(h) else np.nan, max_height_m=h.max() if len(h) else np.nan,
             sampled_area_trees_m2=a))
-    m = ai.groupby(["plotID", "eventID"]).apply(agg).reset_index()
+    m = ai.groupby(["plotID", "eventID"]).apply(agg, include_groups=False).reset_index()
     keep = ["plotID", "eventID", "siteID", "plotType", "nlcdClass", "decimalLatitude", "decimalLongitude",
             "coordinateUncertainty", "geodeticDatum", "date", "eventType"]
     out = ppy[[c for c in keep if c in ppy]].merge(m, on=["plotID", "eventID"], how="left")
@@ -57,9 +65,11 @@ def main():
     out = out.rename(columns={"decimalLatitude": "lat", "decimalLongitude": "lon"})
     (RAW / "derived").mkdir(exist_ok=True)
     out.to_parquet(RAW / "derived/plot_event_metrics.parquet")
-    counts.append(("plot events written", len(out)))
-    c = pd.DataFrame(counts, columns=["step", "n"]); c["dropped"] = -c.n.diff().fillna(0).astype(int)
+    counts.append(("written", "plot events", len(out)))
+    c = pd.DataFrame(counts, columns=["step", "unit", "n"])
+    c["dropped"] = -c.groupby("unit").n.diff().fillna(0).astype(int)
     c.to_csv("data_cleaning/neon_vst/catalog/filter_counts.csv", index=False)
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(drop_legacy="--drop-legacy" in sys.argv[1:])

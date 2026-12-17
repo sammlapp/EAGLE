@@ -1142,3 +1142,15 @@ User: an agent reported that the BBS task is per site-year; switch to aggregated
 - `datasets/registry.yaml` (bbs entry) and `src/eagle_bench/tasks.py` (`_bbs`) now read the route table.
 - Re-extracted AEF (464 points) and NAIP (all 2,788 routes) at the new keys; ran light probes with and without `--with-location` for AEF, NAIP, ForPT, lidR (+/- terrain), light location baseline; spliced the BBS rows into the existing results; rebuilt summaries and `results.html`.
 - Updated `scripts/baseline_eval/README.md`, `benchmarking_working_doc.md`, `CLAUDE.md`.
+
+## 2026-12-17
+
+### Prompt
+
+User: adding NEON vegetation structure to the benchmark; 01_download was run (SJER, HARV). Start the 3DEP lidar download in the background (raw data on the data partition, as for other datasets) and check that scripts 02 and 03 work.
+
+### Actions
+
+- Moved `datasets/raw/neon_vst` to `$WORK/datasets_raw/neon_vst` (symlink). `01_download.py`: token from `$NEON_API_KEY`, per-site download with backoff (all-site request was rate limited), resumable, then stacked; all 47 sites fetched.
+- `02_plot_metrics.py`: fixed the event filter, dendrometer-only events dropped, duplicate plot-event records deduplicated, legacyData drop made optional, per-unit filter counts. `03_match_lidar.py`: writes the 3DEP cookie site table `derived/als_sites.parquet`.
+- Submitted the 3DEP cookie fetch for 1,524 sites to the shared cache (job 25430511). README, working doc, CLAUDE.md updated.

@@ -334,6 +334,19 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ## Log
 
+### 2026-12-17 (NCSA Delta): NEON vegetation structure ingestion started
+
+- Branch `neon-vst`. Raw data moved to the data partition: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst`.
+- `01_download.py`: all 47 terrestrial sites, one site per request (all-site request hit HTTP 429), token from
+  `$NEON_API_KEY`. 42 sites have VST data (none at BARR, TOOL and 3 others): 6,156 plot events, 527,000 stem records.
+- `02_plot_metrics.py` fixed (event filter used the wrong column; dendrometer-only events dropped; 4 duplicate plot-event
+  records, latest kept): 5,662 plot events. `03_match_lidar.py`: 4,530 covered by 3DEP, 3,121 within +-3 y; NEON AOP
+  within +-1 y for 5,137. Cookie site table: 1,524 (plot, 3DEP product) sites, 52 products.
+- 3DEP cookies (100 m) into `$WORK/benchmarking/als_cache`: job 25430511 (`--sites .../sites_neon_vst.parquet`).
+- Open for the user (see `data_cleaning/neon_vst/PLANNING.md`): every 2014-2017 record is `legacyData` (dropping it
+  removes all pre-2018 events; now optional, `--drop-legacy`); plot events without stems >= 10 cm give NaN, likely 0;
+  one SJER max height 57 m; 2,173 repeated individualID within an event (multi-bole stems or duplicates, unchecked).
+
 ### 2026-12-01 (NCSA Delta)
 
 - **Dataset overview page** (user request; an earlier one was never built): `scripts/baseline_eval/15_datasets_html.py`

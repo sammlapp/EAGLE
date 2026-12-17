@@ -100,6 +100,7 @@ both: note it in both docs. (The claude.ai working-notes artifact is retired as 
 | Light l2 for ofo_trees | **running** 2026-11-30: job 24806293 tunes it (`14_tune_light_l2.py` -> `scripts/baseline_eval/light_l2.yaml`) then reruns all light probes | log `$WORK/benchmarking/logs/eagle-light-retune-24806293.out`; then refresh the light tables in the working doc and commit |
 
 | BBS one row per route | **done** 2026-12-01 (Mac): `data_cleaning/bbs/01_route_table.py` -> `datasets/BBS_eval/`; light probes (+loc) for all 5 feature sets rerun and spliced; AEF / NAIP features re-extracted at the mean-year keys (in `~/EAGLE_features` on the Mac only) | full probes for `bbs_occurrence` stale; copy the new AEF part and `naip_clay/bbs_occurrence.parquet` to the Delta features dir before probing there (working doc log 2026-12-01) |
+| NEON vegetation structure (`neon_vst`) | **ingesting** 2026-12-17 (branch `neon-vst`): download done (42 sites), 02/03 run, 1,524 3DEP cookie sites; fetch job 25430511 | `data_cleaning/neon_vst/README.md` (run order), decisions in its `PLANNING.md`; not in the registry yet |
 | Random forest / gradient boosting probe | not started (user wants linear + RF for the lidR metrics) | add to `eagle_bench/probes.py` |
 | AlphaEarth geography / leakage diagnostics | **deferred** (user, 2026-11-29); plan in working doc | - |
 

@@ -148,3 +148,14 @@ In the project folder `eagle/neon/`:
 - `raw/3dep_index/resources.geojson`: current EPT boundaries from the hobuinc/usgs-lidar repo (2,287 products versus 2,278 in the repo copy), if you want to refresh coverage.
 
 Nothing was pushed to the EAGLE repo.
+
+## Findings from the first full run (2026-12-17, Delta)
+
+- 42 of 47 terrestrial sites have VST data; 5,662 usable plot events (after dropping dendrometer-only events and 4
+  duplicate plot-event records); 4,530 inside 3DEP EPT coverage, 3,121 within +-3 years; NEON AOP within +-1 year for
+  5,137. 3DEP cookie sites: 1,524 (plot x product).
+- Decision 4 (legacyData): every 2014-2017 stem record has `dataQF = legacyData`, so dropping it removes all pre-2018
+  events. Now an option (`02_plot_metrics.py --drop-legacy`), off by default.
+- Plot events with no stems >= 10 cm DBH get NaN targets; probably 0 for basal area and density (check `treesPresent`).
+- Outliers to check: SJER max height 57 m (oak savanna).
+- 2,173 stem records repeat an individualID within an event (SJER/HARV subset): multi-bole boles or duplicates, unchecked.

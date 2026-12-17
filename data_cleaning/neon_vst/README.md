@@ -1,11 +1,35 @@
-# NEON vegetation structure (DRAFT, not in the repo yet)
+# NEON vegetation structure (in progress)
 
-Draft ingestion for NEON DP1.10098.001 paired with 3DEP (AWS EPT) and NEON AOP lidar (DP1.30003.001).
-Written 2026-12-17 in a cloud session that could not reach data.neonscience.org, so 01-03 are untested; run on Delta.
-Run from the repo root on Delta, e.g. `pixi run python data_cleaning/neon_vst/01_download.py --sites SJER HARV`.
+Ingestion of NEON DP1.10098.001 (vegetation structure) paired with 3DEP (AWS EPT) and NEON AOP lidar (DP1.30003.001).
+See `PLANNING.md` for the product inventory, lidar coverage, probe results and the decision points (with the user's
+answers).
 
-See `PLANNING.md` for the product inventory, lidar coverage, probe results and the decision points.
+Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partition, `/work/hdd/bjud/sammlapp`), not in git.
 
-- `neon_3dep_match.py`: site-level 3DEP coverage (tower +-2 km grid) and AOP years -> catalog/neon_site_3dep_*.csv (run, works)
-- `ept_disc.py`: PDAL-free EPT disc reader (laspy + lazrs), used for the 3DEP probe (run, works)
-- `01_download.py`, `02_plot_metrics.py`, `03_match_lidar.py`: draft pipeline, decisions marked in docstrings
+## Run order (Delta, repo root, `PYTHONPATH=src`, default pixi env)
+
+1. `pixi run python data_cleaning/neon_vst/01_download.py`: all 47 terrestrial sites, one site per request (an
+   all-site request hits NEON's rate limit, HTTP 429), with backoff; resumable (`by_site/<site>/_done`). Needs a NEON API
+   token in `$NEON_API_KEY` (or `--token`), required by NEON since June 2026. ~1 min per site.
+2. `02_plot_metrics.py [--drop-legacy]` -> `derived/plot_event_metrics.parquet`, `catalog/filter_counts.csv`.
+3. `03_match_lidar.py` -> `derived/plot_event_paired.parquet` (3DEP + nearest AOP flight),
+   `derived/als_sites.parquet` (3DEP cookie site table, |gap| <= 3 y), `catalog/year_gap_counts*.csv`.
+4. 3DEP cookies into the shared eval cache (100 m discs around the plot centroid; covers the 20 x 20 m subplots of
+   tower plots too):
+   `cp $WORK/datasets_raw/neon_vst/derived/als_sites.parquet $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
+   `sbatch scripts/baseline_eval/lidar_cache_delta.sbatch --sites $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
+   (the later `--sites` overrides the global table; cached sites are skipped). The global `sites.parquet` picks NEON
+   up once the task is in `datasets/registry.yaml`.
+
+## Other files
+
+- `neon_3dep_match.py`: site-level 3DEP coverage (tower +-2 km grid) and AOP years -> `catalog/neon_site_3dep_*.csv`
+- `ept_disc.py`: PDAL-free EPT disc reader (laspy + lazrs), used for the first 3DEP probe
+- `catalog/aop_DP3.30015_chm_availability.json`: NEON AOP flight months per site (used by 03)
+
+## Data notes (2026 release)
+
+- In `vst_perplotperyear`, "OK" lives in `samplingImpractical`; `dataCollected` is `allGrowthForms`, `dendrometerOnly`
+  (band re-measurement only, no inventory: dropped) or blank (2014-2017 legacy events).
+- Every 2014-2017 stem record carries `dataQF = legacyData`, so `--drop-legacy` removes all pre-2018 events.
+- A plotID has one fixed centroid across events, so 3DEP cookies are per plot (and product), not per event.
