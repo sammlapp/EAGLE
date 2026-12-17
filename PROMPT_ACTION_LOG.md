@@ -1179,3 +1179,15 @@ User added `datasets/raw/PNW_CMS` (RDS-2020-0026; English units, trees < 5 in DB
 - New `data_cleaning/pnw_cms/`: `01_build_plots.py` (metric conversion, FVS tree expansion and plot areas, tree QC, location filters, plot metrics), `02_match_lidar.py` (`match_3dep`, year-gap table, per-project match report, provisional spatial split, cookie site table), `03_figures.py`, `catalog/`, `figures/`, README (provenance, conversions, CRS, filters, match results, quality flags, candidate targets, open decisions).
 - Result: 297 of 2,674 plots within 3 y of a 3DEP collection. Not exported / registered pending the user's choice of targets, radius and gap.
 - Working doc, CLAUDE.md status table updated.
+
+## 2026-12-17 (probes)
+
+### Prompt
+
+User: Earth Engine re-authenticated (after the NEON features were submitted).
+
+### Actions
+
+- AEF for neon_vst (1,580 points). Feature jobs finished: cookies, lidR r11.3, ForPT r11.3, NAIP. Tuned the light l2 for neon_vst (1.0) and ran light probes (+loc, location) for all feature sets, spliced into `results/light` with the new `scripts/baseline_eval/16_splice_task_results.py`.
+- Found the 2026-11-30 ofo_trees l2 (10) only in a git stash: restored in `light_l2.yaml` (now tracked) and reran ofo_trees light probes.
+- Working doc (results, next steps), CLAUDE.md status updated.
