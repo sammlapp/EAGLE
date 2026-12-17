@@ -103,7 +103,7 @@ Leaf-on status: of the 3DEP products touching these sites, 5 are tagged leaf-on,
 
 The site coordinates are the flux tower, so these discs include the tower itself (max heights near 39 m at SJER). They only show that fetching works; real probes need plot coordinates. HARV 2013 has only ground and unclassified points, no noise class.
 
-## Decision points for the morning
+Decision points for the morning
 
 1. **Survey unit.** The repo convention is one point plus one disc radius per task. Options:
    - (a) One row per plot and event, disc of 11.3 m (same area as a 20 × 20 m plot). Simple, but the disc and the square differ at the corners.
@@ -112,19 +112,30 @@ The site coordinates are the flux tower, so these discs include the tower itself
    - My suggestion is (a) plus (b), and keep the cleaned tree table in the raw folder for (c) later.
    - agreed: a and b to start; keep the raw data for optional further tasks; make a note to support square as well as circular tiles in the future.
 2. **Which stems count.** Use only DBH ≥ 10 cm trees for basal area, density, QMD and height targets (whole-plot sampling, mapped). Small stems and shrubs (nested subplots, unmapped) go into separate understory targets, or are left out.
-   1. separate small-stem density target
+   1. separate small-stem density target 
 3. **Targets.** Draft list, mirroring `ofo_trees`: live basal area, snag basal area, live tree density, QMD, top height (tallest 100 per ha), max height, plus understory stem density (< 10 cm, scaled) and shrub cover from shrub groups. Optional: conifer vs hardwood basal area (needs a taxon lookup).
+    - let's review a full list of plot-level structural metrics we could derive from the data, possibly some that aren't in ofo_trees. For instance, canopy cover and gaps size, something about the vertical height profile, large ground objects like boulders/coarse woody debris/ground rugosity?
 4. **Dead and missing stems.** Live = status starting with “Live”. Snags = “Standing dead” and “Dead, broken bole”. Drop “No longer qualifies”, “Removed”, “Lost”, “Downed”. Decide whether to drop `legacyData` (pre-2017) records entirely.
    1. good. I’m curious about a specific downed coarse woody debris as well - it may be in a separate NEON product
+   2. Need documentation of what legacyData means and how it differs from post-2017. 
 5. **Repeat visits.** One row per plot and event, or one row per plot using the event nearest each lidar flight. Repeat visits must stay on one side of the split (group by plotID).
+    6. I think one row per plot with closest match, but we can leave a note to possibly revisit this decision and keep the raw survey data for repeated visists. 
 6. **Split.** `spatial_split` uses 0.25° blocks, so whole NEON sites go to train or test (about 19 sites each). That is a strong geographic hold-out with few units. Alternative: within-site plot-level split, which is easier but leakier. Worth deciding with the benchmark’s purpose in mind.
+    - we should simply explicitly use NEON site as the split level. We should also define an alternative task where the split is on plots within sites and trian/eval each site separately, for a different lens (within-site inference rather than cross-site inference)
 7. **Temporal tolerance.** 3DEP at the repo standard of ±3 years, and NEON AOP at ±1 year (nearly always available). Disturbances inside the window matter here (for example fire and hurricane sites), so we may want to drop plot events with a known disturbance between survey and flight.
+    - true but we don't do it for other survey types; future improvements item
 8. **Which NEON lidar year.** Nearest flight to the survey, ties to the later flight. NEON’s sensor and point density changed over the years, so record points per m² per flight and consider limiting to one density regime.
+    - record points per m2; allow different density regimes
 9. **Leaf-on versus leaf-off.** NEON AOP is always leaf-on; many 3DEP products are leaf-off or unknown. Keep a `leaf_on` column and report results by it.
+    - correct; when comparing NEON and 3DEP results, remember this difference
 10. **Height normalization and filtering.** Compute height above ground from each cloud’s own ground class; drop classes 7 and 18 and withheld points (pre-2020 NEON lacks the withheld bit, as you noted); drop NEON RGB so both sources carry the same attributes.
+    - NEON RGB is an interesting direction for future work; simply record in the lidar table whether its available, so that we can revisit it in the future. 
 11. **CRS.** NEON plot centroids come as WGS84 lat/lon with UTM easting/northing and a `coordinateUncertainty` field, so the source CRS can be marked verified. NEON lidar tiles are in UTM; 3DEP EPT is in Web Mercator, which the existing cookie code already handles.
+  - correct. 
 12. **Sites without 3DEP on EPT.** Keep them with only the NEON lidar column, or drop them from this task. Rechecking them against the full USGS collection is possible but slow.
+- keep them for NEON AOP eval; when performing 3DEP eval they should be dropped; leave a note to re-check availability before dataset publication
 13. **Where to run the NEON side.** This cloud session cannot reach the NEON API. Either run the drafts on Delta (my suggestion), or allow data.neonscience.org for these sessions so I can run them here.
+  - Delta. 
 
 ## Proposed sheet rows
 
@@ -162,10 +173,16 @@ Nothing was pushed to the EAGLE repo.
   missing canopyPosition. NEON sets it by eventID year for every 2014-2017 record (validation_10098), so it marks the
   paper era, not individually bad records. Dropping it removes all pre-2018 events. Kept by default (`--drop-legacy`
   to drop); the range checks below catch the out-of-range part. Still the user's call.
-- **Zero vs NaN** (user, 2026-12-17: 0 is correct): sampled events without a tree >= 10 cm get 0 basal area and
-  density (1,095 events); QMD and heights stay NaN. 710 events stay NaN because they have no stem record at all and a
-  blank treesPresent (mostly 2014-2015 legacy events at grassland / crop / shrub plots: BLAN, CPER, ONAQ, OSBS ...):
-  absence was not recorded, so 0 is likely but not documented. Decision open.
+- **Zero vs NaN** (user, 2026-12-17: 0 is correct). NEON records absence explicitly in `vst_perplotperyear`, not by an
+  empty list: "records with targetTaxaPresent = No are the mechanism by which NEON documents plots with zero
+  qualifying vegetation" (quick start guide v2, p. 3); `treesPresent` etc. tell absent from not sampled (user guide rev G,
+  6.1). Rule: no stem >= 10 cm -> 0 basal area / density when targetTaxaPresent = N, treesPresent is filled in, or the
+  event has any stem record (1,461 events); QMD and heights NaN. 344 stay NaN (all presence fields blank and no stem
+  record; 338 from 2014-2015). Caveat: issue 117604 (2026-11-12) says the presence and totalSampledArea fields of the
+  2026 release are widely wrong (blank, wrong, miscalculated); NEON rechecked them against the paper datasheets, fixed
+  in RELEASE-2027 and in the current provisional data. Consider re-downloading with `include_provisional=True` (or after
+  RELEASE-2027) before the table is final; most of the 344 should resolve then.
+- **legacyData: kept** (user, 2026-12-17).
 - **Height outliers** (user: outlier rejection): per site, robust z (median/MAD) of the residual of log(height) ~
   log(DBH) of live trees; |z| > 5 -> height NaN, DBH kept; broken boles exempt on the low side. 278 of 126k stems
   (e.g. SJER 29.8 cm DBH at 57.2 m, z = 6.3; heights of 0.1-0.7 m on 13-38 cm stems). SJER max height now 24.1 m;

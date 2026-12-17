@@ -21,9 +21,14 @@ Filters, in order (counts -> catalog/filter_counts.csv):
   7. height outliers: per site, robust z of the residual of log(height) ~ log(DBH) for live trees (median/MAD);
      |z| > 5 -> height set to NaN (the stem keeps its DBH, so basal area and density are unchanged). "broken bole"
      stems are exempt on the low side (short by damage, not by error).
-Targets: basal area and QMD over stems; density and heights over individuals (height = max over its boles). A sampled
-event with no qualifying stem gets 0 basal area and 0 density (QMD and heights NaN); it stays NaN only when the event
-has no stem record at all and treesPresent is blank (absence not recorded; legacy events).
+Targets: basal area and QMD over stems; density and heights over individuals (height = max over its boles).
+Zeros: NEON records absence explicitly in vst_perplotperyear, never by extra rows: "records with targetTaxaPresent = No
+are the mechanism by which NEON documents plots with zero qualifying vegetation" (quick start guide v2), and the
+growth-form fields (treesPresent ...) say whether a growth form is absent from the plot (user guide rev G, 6.1). So an
+event with no qualifying stem gets 0 basal area and 0 density (QMD and heights NaN) when targetTaxaPresent = "N",
+treesPresent is filled in, or the event has any stem record; it stays NaN only when all of these are blank.
+Caveat: the 2026 release has known errors in the growth-form presence and totalSampledArea fields (issue 117604,
+fixed from paper datasheets in RELEASE-2027 / current provisional data).
 Outputs: datasets/raw/neon_vst/derived/plot_event_metrics.parquet
 """
 from pathlib import Path
@@ -77,13 +82,14 @@ def main(drop_legacy=False):
     m = ai.groupby(["plotID", "eventID"]).apply(agg, include_groups=False).reset_index()
     keep = ["plotID", "eventID", "siteID", "plotType", "nlcdClass", "decimalLatitude", "decimalLongitude",
             "coordinateUncertainty", "geodeticDatum", "date", "eventType"]
-    keep += ["treesPresent", "totalSampledAreaTrees"]
+    keep += ["targetTaxaPresent", "treesPresent", "totalSampledAreaTrees"]
     out = ppy[[c for c in keep if c in ppy]].merge(m, on=["plotID", "eventID"], how="left")
     out = out.rename(columns={"totalSampledAreaTrees": "sampled_area_trees_m2"})
     # no qualifying stem: 0 basal area / density if the event was sampled (any stem record, or treesPresent filled in)
     none = out.live_ba_m2ha.isna()
-    known = pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index) | out.treesPresent.fillna("").ne("")
-    zero = none & known & (out.sampled_area_trees_m2 > 0)
+    known = (pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
+             | out.treesPresent.fillna("").ne("") | out.targetTaxaPresent.eq("N"))
+    zero = none & known & ((out.sampled_area_trees_m2 > 0) | out.targetTaxaPresent.eq("N"))  # absent: area not needed
     out.loc[zero, ["live_ba_m2ha", "snag_ba_m2ha", "live_tree_density_per_ha"]] = 0.0
     counts.append((f"events set to 0 (no tree >= 10 cm): {int(zero.sum())}; left NaN (absence not recorded): "
                    f"{int((none & ~zero).sum())}", "plot events", len(out)))
