@@ -201,3 +201,23 @@ Nothing was pushed to the EAGLE repo.
   sites (JORN, MOAB, ONAQ, SRER) are 0 (shrubs only). Heavy right tail (up to ~80,000/ha where 8 m2 nested areas hold
   dense regeneration): probe it on a log scale. Crown-based targets (canopy cover from crowns, mean crown diameter)
   not added: crown diameters are filled for ~90% of trees only from 2020 (and 2014), i.e. ~750 lidar-matched events.
+
+## Eval table v1 (2026-12-17, Delta)
+
+- **Provisional download**: adds 702 events from 2024-2026 (6,858 plot events in all); the presence and sampled-area
+  fields of the released 2014-2024 records are unchanged (compared field by field), so the issue 117604 fixes are
+  not in provisional data for old records: they come with RELEASE-2027.
+- **Survey units (decision 1, a + b)**: every row is a 20 x 20 m unit. 40 x 40 m tower plots give one unit per measured
+  400 m2 subplot (21 = SW, 23 = SE, 39 = NW, 41 = NE; checked with mapped stems from the plot-centre point 41), centred
+  at the centroid +-10 m. The layout is decided per event (some 40 x 40 m plots were sampled as a central 20 x 20 m plot
+  in some years). 214 legacy events with stems in more subplots than `totalSampledAreaTrees` allows are dropped.
+  8,579 unit events, 2,274 units.
+- **One event per unit (user, 2026-12-17)**: the event closest to a 3DEP collection (|gap| <= 3 y, ties -> later
+  survey): 1,692 units; its AOP flight is the one nearest the same survey. Units without 3DEP: a random 2017+ event
+  with a same-year AOP flight (356 units, `lidar_set = aop_only`, for the later NEON-lidar evaluation); 226 have
+  neither. AOP point clouds are not fetched yet.
+- **Eval table** `datasets/NEON_vst_eval/`: 1,580 units with a target (112 of the 1,692 have no recorded absence and no
+  trees), 1,169 plots, 32 sites. Split by NEON site (decision 6): 8 test sites (BONA DELA JORN KONZ NIWO SCBI STEI UKFS),
+  417 test units (26%). Within-site split task still to define.
+- Registered as table / task `neon_vst` (radius 11.3 m); the exclusion list (all 2,286 unit centres and plot
+  centroids) also enters the pre-training eval-site exclusion.

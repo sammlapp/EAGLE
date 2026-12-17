@@ -14,6 +14,11 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Next steps
 
+00. **NEON VST (`neon_vst`, 2026-12-17)**: when jobs 25435787/89/90/91 finish and AEF is extracted (after Earth Engine
+    re-auth): light probes `--tasks neon_vst` for every feature set (+loc), add to the results tables; check the empty
+    cookie share (`10_cookie_qc.py`); rerun `15_datasets_html.py`. Later: within-site split task, AOP point clouds
+    (one per selected unit, plus the aop_only units), AGB, rerun with RELEASE-2027.
+
 0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Its results below are
    stale (old 12 targets, 9,233 rows, 50 m). To refresh: cookies for the 678 new sites (`03_lidar_sites.py` +
    `run_lidar_cache.sh`); AEF points (`01_extract_aef_ee.py --tasks blm_aim`, resumable); Clay NAIP (`09_fetch_naip_clay.py`,
@@ -334,23 +339,25 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ## Log
 
-### 2026-12-17 (NCSA Delta): NEON vegetation structure ingestion started
+### 2026-12-17 (NCSA Delta): NEON vegetation structure (`neon_vst`) ingested and registered
 
-- Branch `neon-vst`. Raw data moved to the data partition: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst`.
-- `01_download.py`: all 47 terrestrial sites, one site per request (all-site request hit HTTP 429), token from
-  `$NEON_API_KEY`. 42 sites have VST data (none at BARR, TOOL and 3 others): 6,156 plot events, 527,000 stem records.
-- `02_plot_metrics.py` fixed (event filter used the wrong column; dendrometer-only events dropped; 4 duplicate plot-event
-  records, latest kept): 5,662 plot events. `03_match_lidar.py`: 4,530 covered by 3DEP, 3,121 within +-3 y; NEON AOP
-  within +-1 y for 5,137. Cookie site table: 1,524 (plot, 3DEP product) sites, 52 products.
-- 3DEP cookies (100 m) into `$WORK/benchmarking/als_cache`: job 25430511 (`--sites .../sites_neon_vst.parquet`), 2.6 min:
-  1,397 ok, 126 empty (8%, edge plots; QC to do).
-- User feedback: 0 (not NaN) basal area / density without stems >= 10 cm (done: 1,095 events; 710 with no record and
-  blank treesPresent stay NaN, open); height outlier rejection (done: per-site robust allometry residual, |z| > 5, 278
-  stems); repeated stems checked (multi-bole = distinct tempStemID, real; 130 near-identical repeats collapsed);
-  legacyData looked up in the user guide (paper workflow, 2014-2017; kept by default). Details in neon_vst/PLANNING.md.
-- Open for the user (see `data_cleaning/neon_vst/PLANNING.md`): every 2014-2017 record is `legacyData` (dropping it
-  removes all pre-2018 events; now optional, `--drop-legacy`); plot events without stems >= 10 cm give NaN, likely 0;
-  one SJER max height 57 m; 2,173 repeated individualID within an event (multi-bole stems or duplicates, unchecked).
+- Branch `neon-vst`. Raw data on the data partition: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst`. Details,
+  numbers and decisions: `data_cleaning/neon_vst/PLANNING.md` (findings + "Eval table v1"), run order in its README.
+- `01_download.py`: per site (all-site request hit HTTP 429), token from `$NEON_API_KEY`, `--provisional`: 42 sites,
+  6,858 plot events (702 provisional 2024-2026). Provisional data do not carry the issue 117604 fixes for old records
+  (presence / sampled-area fields identical): rerun 01-04 with RELEASE-2027.
+- User decisions applied: 0 (not NaN) without stems >= 10 cm, from NEON's explicit absence records (targetTaxaPresent,
+  treesPresent); height outlier rejection (per-site robust allometry, |z| > 5); near-identical repeated stems collapsed;
+  legacyData kept (paper era 2014-2017, user guide Table 4); targets added: Lorey height, height SD, basal-area Gini,
+  large-tree density, dead basal-area share, small-stem density (AGB deferred); survey unit = 20 x 20 m (plots and the
+  measured subplots of 40 x 40 m tower plots); one event per unit, the closest to 3DEP; split by NEON site.
+- Eval table `datasets/NEON_vst_eval/`: 1,580 units (1,163 train / 417 test, 8 of 32 sites test), 12 targets in 4 groups,
+  radius 11.3 m; registry table + task `neon_vst`; `validate_datasets.py neon_vst` ok. Its exclusion list (2,286 points)
+  joins the pre-training eval-site exclusion (noted in the training doc).
+- Features: global site table rebuilt (old copy `als_cache/sites_before_neon_vst_20261217.parquet`); 1,692 3DEP cookie
+  sites (866 already cached). Jobs: cache 25435787, lidR r11.3 25435789 and ForPT r11.3 25435790 (`afterany` on the
+  cache), NAIP 25435791. AEF blocked: Earth Engine credentials rejected (re-auth needed).
+- The earlier plot-centroid cookie table is kept as `als_cache/sites_neon_vst_plotcentroids_20261217.parquet`.
 
 ### 2026-12-01 (NCSA Delta)
 

@@ -1,11 +1,14 @@
 step,unit,n,dropped
-all,plot events,6156,0
-all,stem records,527000,0
-"sampled, not dendrometer-only, with a centroid",plot events,5666,490
-duplicate plot-event records (latest kept),plot events,5662,4
-dataQF filter,stem records,526997,3
-live / snag trees >= 10 cm DBH,stem records,126127,400870
-near-identical repeated stems collapsed (20 differing repeats kept),stem records,125997,130
-height outliers set to NaN (|z| > 5.0): 278,stem records,125997,0
-events set to 0 (no tree >= 10 cm): 1461; left NaN (absence not recorded): 344,plot events,5662,0
-written,plot events,5662,0
+all,plot events,6858,0
+all,stem records,591038,0
+"sampled, not dendrometer-only, with a centroid",plot events,6255,603
+duplicate plot-event records (latest kept),plot events,6249,6
+dataQF filter,stem records,591035,3
+survey units: 3491 20 x 20 m plot events + 5088 tower subplot events; dropped 548 subplot rows of 214 events whose totalSampledAreaTrees != 400 m2 x subplots with stems,unit events,8579,0
+live / snag trees >= 10 cm DBH,stem records,142144,448891
+near-identical repeated stems collapsed (20 differing repeats kept),stem records,142014,130
+height outliers set to NaN (|z| > 5.0): 303,stem records,142014,0
+"trees not in a kept unit event (dropped or dendrometer-only events, other subplots): 10014",stem records,132000,10014
+unit events set to 0 (no tree >= 10 cm): 1726; left NaN (absence not recorded): 341,unit events,8579,0
+"small stems: 5325 unit events > 0, 2898 set to 0, 356 NaN",unit events,8579,0
+written,unit events,8579,0

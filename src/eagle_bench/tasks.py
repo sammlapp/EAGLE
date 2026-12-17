@@ -232,6 +232,12 @@ task("ofo_trees")(lambda: _regression("ofo_trees", "ofo_trees", "Open Forest Obs
                                       "status and group (m2/ha), tree size and density, top height (m)"))
 
 
+# targets are chosen in data_cleaning/neon_vst/targets.yaml (-> datasets/NEON_vst_eval/targets.csv); one 20 x 20 m unit
+# (11.3 m disc) per row, split by NEON site
+task("neon_vst")(lambda: _regression("neon_vst", "neon_vst", "NEON vegetation structure, 20 x 20 m units: basal area, "
+                                     "tree size, density and inequality, small stems, heights"))
+
+
 # Lidar features use the task's disc radius capped at the cached cookie's radius (decision 2026-11-12: 100 m for this
 # evaluation run; BBS 150 m and SatBird 300 m are capped, see benchmarking_working_doc.md).
 LIDAR_MAX_RADIUS = 100.0

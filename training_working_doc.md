@@ -288,6 +288,10 @@ without links are cited from memory and not checked.
 
 ## Log
 
+- 2026-12-17: new registry table `neon_vst` (NEON vegetation structure, benchmark only, not an in-training eval task;
+  benchmarking doc). Its `exclude_path` lists 2,286 NEON unit centres and plot centroids, so `EVAL_SITES` now also
+  excludes the NEON plots from pre-training sampling (existing runs unaffected unless their location sample is redrawn).
+
 - 2026-11-30: docstrings / return-value comments added across `src/eagle_als` (ssl, stream_pool, squares, train_utils,
   transforms, probe, probe_table, coreg, ...) and `scripts/litePT`; documentation only, no behaviour change (benchmarking doc).
 - 2026-11-29: OFO eval table rebuilt (benchmarking doc): `datasets/OFO_trees_eval/ofo_trees_eval.parquet`, 109 plots. New

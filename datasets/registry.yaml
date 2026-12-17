@@ -153,3 +153,16 @@ blm_aim:
   crs_status: verified
   notes: split by LMF primary sampling unit (SegmentPolygonID), not spatial blocks; targets chosen in data_cleaning/blm_aim/targets.yaml
   radius: 22.9
+neon_vst:
+  path: datasets/NEON_vst_eval/neon_vst_eval.parquet
+  lat: lat
+  lon: lon
+  year: year
+  id: unit_id
+  split: {col: test_split, test: true}
+  targets: datasets/NEON_vst_eval/targets.csv
+  exclude_path: datasets/NEON_vst_eval/neon_vst_all_units.parquet
+  source_crs: "WGS84 lat/lon (plot centroids, geodeticDatum WGS84) and UTM easting/northing for the subplot centres, from vst_perplotperyear"
+  crs_status: verified
+  notes: one 20 x 20 m unit per row (plot, or measured subplot of a 40 x 40 m tower plot), the survey event closest to 3DEP (data_cleaning/neon_vst); split = whole NEON sites; targets chosen in data_cleaning/neon_vst/targets.yaml; NEON provisional data included (2024-2026 events)
+  radius: 11.3

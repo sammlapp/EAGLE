@@ -1,4 +1,9 @@
-"""Plot x event structure metrics from NEON vegetation structure tables (one row per plotID x eventID).
+"""Survey-unit x event structure metrics from NEON vegetation structure tables (one row per unit_id x eventID).
+
+Survey unit (user decision 1, a + b): every unit is 20 x 20 m. A 20 x 20 m plot (distributed plots, tower plots at
+short-stature sites) is one unit (unit_id = plotID) at the plot centroid; a 40 x 40 m tower plot, where 2 of the 4
+400 m2 subplots are measured, gives one unit per measured subplot (unit_id = plotID_<21|23|39|41>) at the subplot
+centre (build_units). Trees are assigned by the first token of their subplotID.
 
 Inputs: datasets/raw/neon_vst/*.parquet from 01_download.py. Docs: datasets/raw/neon_vst/docs/ (user guide rev G).
 Filters, in order (counts -> catalog/filter_counts.csv):
@@ -39,11 +44,12 @@ treesPresent is filled in, or the event has any stem record; it stays NaN only w
 stems: likewise with shrubsPresent and totalSampledAreaShrubSapling.
 Caveat: the 2026 release has known errors in the growth-form presence and totalSampledArea fields (issue 117604,
 fixed from paper datasheets in RELEASE-2027 / current provisional data).
-Outputs: datasets/raw/neon_vst/derived/plot_event_metrics.parquet
+Outputs: datasets/raw/neon_vst/derived/unit_event_metrics.parquet
 """
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from pyproj import Transformer
 
 RAW = Path("datasets/raw/neon_vst")
 TREE_FORMS = {"single bole tree", "multi-bole tree"}
@@ -51,7 +57,7 @@ SMALL_FORMS = {"small tree", "sapling"}
 LARGE_DBH_CM = 50.0
 
 def main(drop_legacy=False):
-    """Build the plot-event table with basal area, density, QMD and height targets."""
+    """Build the unit x event table (unit = a 20 x 20 m plot or tower subplot) with the tree and small-stem targets."""
     ppy = pd.read_parquet(RAW / "vst_perplotperyear.parquet")
     mt = pd.read_parquet(RAW / "vst_mappingandtagging.parquet")
     ai = pd.read_parquet(RAW / "vst_apparentindividual.parquet")
@@ -61,29 +67,38 @@ def main(drop_legacy=False):
     ok = ppy.samplingImpractical.fillna("").isin(["OK", ""]) & (ppy.dataCollected.fillna("") != "dendrometerOnly")
     ppy = ppy[ok].dropna(subset=["decimalLatitude", "decimalLongitude"])
     counts.append(("sampled, not dendrometer-only, with a centroid", "plot events", len(ppy)))
-    # 5 plot events (2026 release) have two perplotperyear records (re-entries, some legacyData); keep the latest
+    # a few plot events have two perplotperyear records (re-entries, some legacyData); keep the latest
     ppy = ppy.sort_values("date").drop_duplicates(["plotID", "eventID"], keep="last")
     counts.append(("duplicate plot-event records (latest kept)", "plot events", len(ppy)))
     mt = mt.sort_values("date").drop_duplicates("individualID", keep="last")
     bad = "legacyData|multiPlotDuplicate|measurementError" if drop_legacy else "multiPlotDuplicate|measurementError"
     ai = ai[~ai.dataQF.fillna("").str.contains(bad)]
     counts.append(("dataQF filter", "stem records", len(ai)))
-    has_rec = set(zip(ai.plotID, ai.eventID))  # events with any stem record, before the tree filter
+    has_rec = set(zip(ai.plotID, ai.eventID))  # plot events with any stem record, before the tree filter
+    units = build_units(ppy, ai, counts)
+    ai = ai.assign(sub=ai.subplotID.fillna("").str.split("_").str[0])
+    big = set(zip(units.loc[units.subplot != "", "plotID"], units.loc[units.subplot != "", "eventID"]))
+    isbig = pd.Series([k in big for k in zip(ai.plotID, ai.eventID)], index=ai.index)
+    ai["unit_id"] = np.where(isbig, ai.plotID + "_" + ai["sub"], ai.plotID)
     ai = ai.merge(mt[["individualID", "taxonID", "pointID", "stemDistance", "stemAzimuth"]], on="individualID", how="left")
     st = ai.plantStatus.fillna("")
     ai["live"] = st.str.startswith("Live")
     ai["snag"] = st.isin(["Standing dead", "Dead, broken bole"])
     sm = ai[ai.live & ai.growthForm.isin(SMALL_FORMS)]
     ai = ai[(ai.live | ai.snag) & ai.growthForm.isin(TREE_FORMS) & (ai.stemDiameter >= 10)].copy()
-    small = small_stem_density(sm, ppy)
     counts.append(("live / snag trees >= 10 cm DBH", "stem records", len(ai)))
     ai = dedupe_stems(ai, counts)
     ai = flag_height_outliers(ai, counts)
     ai["ba_m2"] = np.pi * (ai.stemDiameter / 200.0) ** 2
-    area = ppy.set_index(["plotID", "eventID"])["totalSampledAreaTrees"]
+    key = ["unit_id", "eventID"]
+    n_out = len(ai) - len(ai.merge(units[key], on=key))
+    counts.append((f"trees not in a kept unit event (dropped or dendrometer-only events, other subplots): {n_out}",
+                   "stem records", len(ai) - n_out))
+    area = units.set_index(key)["sampled_area_trees_m2"]
+
     def agg(g):
-        """Per plot-event targets; area is the sampled tree area in m2."""
-        a = area.get((g.name[0], g.name[1]), np.nan)
+        """Targets of one unit-event; a = sampled tree area in m2."""
+        a = area.get(g.name, np.nan)
         L = g[g.live]
         # one row per individual: height = max over its boles, basal area = sum, diameter = sqrt(sum d^2)
         ind = L.assign(d2=L.stemDiameter ** 2).groupby("individualID").agg(height=("height", "max"), ba=("ba_m2", "sum"),
@@ -102,38 +117,82 @@ def main(drop_legacy=False):
             ba_gini=gini(ind.ba.to_numpy()) if len(ind) >= 5 else np.nan,
             large_tree_density_per_ha=(np.sqrt(ind.d2) >= LARGE_DBH_CM).sum() / a * 1e4,
             dead_ba_fraction=snag_ba / (live_ba + snag_ba) if live_ba + snag_ba > 0 else np.nan))
-    m = ai.groupby(["plotID", "eventID"]).apply(agg, include_groups=False).reset_index()
-    keep = ["plotID", "eventID", "siteID", "plotType", "nlcdClass", "decimalLatitude", "decimalLongitude",
-            "coordinateUncertainty", "geodeticDatum", "date", "eventType"]
-    keep += ["targetTaxaPresent", "treesPresent", "shrubsPresent", "totalSampledAreaTrees", "totalSampledAreaShrubSapling"]
-    out = ppy[[c for c in keep if c in ppy]].merge(m, on=["plotID", "eventID"], how="left")
-    out = out.rename(columns={"totalSampledAreaTrees": "sampled_area_trees_m2",
-                              "totalSampledAreaShrubSapling": "sampled_area_small_m2"})
-    # no qualifying stem: 0 basal area / density if the event was sampled (any stem record, or treesPresent filled in)
+    m = ai.groupby(key).apply(agg, include_groups=False).reset_index()
+    out = units.merge(m, on=key, how="left")
+    # no qualifying stem: 0 basal area / density if the plot event was sampled (see docstring, "Zeros")
+    rec = pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
+    absent = out.targetTaxaPresent.eq("N")  # NEON's explicit zero: the sampled area is not needed
     none = out.live_ba_m2ha.isna()
-    known = (pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
-             | out.treesPresent.fillna("").ne("") | out.targetTaxaPresent.eq("N"))
-    zero = none & known & ((out.sampled_area_trees_m2 > 0) | out.targetTaxaPresent.eq("N"))  # absent: area not needed
+    zero = none & (rec | out.treesPresent.fillna("").ne("") | absent) & ((out.sampled_area_trees_m2 > 0) | absent)
     out.loc[zero, ["live_ba_m2ha", "snag_ba_m2ha", "live_tree_density_per_ha", "large_tree_density_per_ha"]] = 0.0
-    counts.append((f"events set to 0 (no tree >= 10 cm): {int(zero.sum())}; left NaN (absence not recorded): "
-                   f"{int((none & ~zero).sum())}", "plot events", len(out)))
-    out = out.merge(small, on=["plotID", "eventID"], how="left")
-    # small stems: 0 when none recorded but the nested area was sampled (or no target taxa at all)
-    none = out.small_stem_density_per_ha.isna()
-    known = (pd.Series([(p, e) in has_rec for p, e in zip(out.plotID, out.eventID)], index=out.index)
-             | out.shrubsPresent.fillna("").ne("") | out.targetTaxaPresent.eq("N"))
-    zero = none & known & ((out.sampled_area_small_m2 > 0) | out.targetTaxaPresent.eq("N"))
+    counts.append((f"unit events set to 0 (no tree >= 10 cm): {int(zero.sum())}; left NaN (absence not recorded): "
+                   f"{int((none & ~zero).sum())}", "unit events", len(out)))
+    isbig = pd.Series([k in big for k in zip(sm.plotID, sm.eventID)], index=sm.index)
+    sm = sm.assign(unit_id=np.where(isbig, sm.plotID + "_" + sm["sub"], sm.plotID))
+    n = sm.groupby(key).individualID.nunique().rename("n_small").reset_index()
+    out = out.merge(n, on=key, how="left")
+    a = out.sampled_area_small_m2.where(out.sampled_area_small_m2 > 0)
+    out["small_stem_density_per_ha"] = out.n_small / a * 1e4
+    none = out.n_small.isna()
+    zero = none & (rec | out.shrubsPresent.fillna("").ne("") | absent) & ((a > 0) | absent)
     out.loc[zero, "small_stem_density_per_ha"] = 0.0
-    counts.append((f"small stems: {int(out.small_stem_density_per_ha.gt(0).sum())} events > 0, {int(zero.sum())} set "
-                   f"to 0, {int(out.small_stem_density_per_ha.isna().sum())} NaN", "plot events", len(out)))
+    counts.append((f"small stems: {int(out.small_stem_density_per_ha.gt(0).sum())} unit events > 0, {int(zero.sum())} "
+                   f"set to 0, {int(out.small_stem_density_per_ha.isna().sum())} NaN", "unit events", len(out)))
+    out = out.drop(columns="n_small")
     out["year"] = pd.to_datetime(out.date).dt.year
-    out = out.rename(columns={"decimalLatitude": "lat", "decimalLongitude": "lon"})
     (RAW / "derived").mkdir(exist_ok=True)
-    out.to_parquet(RAW / "derived/plot_event_metrics.parquet")
-    counts.append(("written", "plot events", len(out)))
+    out.to_parquet(RAW / "derived/unit_event_metrics.parquet")
+    counts.append(("written", "unit events", len(out)))
     c = pd.DataFrame(counts, columns=["step", "unit", "n"])
     c["dropped"] = -c.groupby("unit").n.diff().fillna(0).astype(int)
     c.to_csv("data_cleaning/neon_vst/catalog/filter_counts.csv", index=False)
+
+
+def build_units(ppy, ai, counts):
+    """One row per survey unit x event. 20 x 20 m plots are one unit at the plot centroid. 40 x 40 m tower plots
+    (subplots of 400 m2) give one unit per sampled subplot: 21 = SW, 23 = SE, 39 = NW, 41 = NE quadrant (subplots are
+    named by their SW corner point; point 41 is the plot centre; checked with the mapped stems), centre at the plot
+    centroid +-10 m in UTM. Sampled subplots come from subplotsSampled, else (blank in legacy events) from the stem
+    records. Per-unit areas: trees 400 m2 per subplot; small stems totalSampledAreaShrubSapling / n subplots."""
+    keep = ["plotID", "eventID", "siteID", "domainID", "plotType", "nlcdClass", "decimalLatitude", "decimalLongitude",
+            "easting", "northing", "utmZone", "coordinateUncertainty", "date", "eventType", "subplotsSampled",
+            "targetTaxaPresent", "treesPresent", "shrubsPresent", "totalSampledAreaTrees", "totalSampledAreaShrubSapling"]
+    p = ppy[[c for c in keep if c in ppy]].copy()
+    rec = ai.assign(sub=ai.subplotID.fillna("")).groupby(["plotID", "eventID"])["sub"].agg(
+        lambda s: sorted({x.split("_")[0] for x in s if x.endswith("_400")}))
+    # the layout is decided per event: some 40 x 40 m plots were sampled as a central 20 x 20 m plot in some years
+    rows = []
+    for r in p.itertuples(index=False):
+        listed = str(r.subplotsSampled or "")
+        subs = sorted({x.split("_")[0] for x in listed.split("|") if x.endswith("_400")})
+        if not listed:
+            subs = rec.get((r.plotID, r.eventID), [])
+        rows += [(r.plotID, r.eventID, x) for x in subs] or [(r.plotID, r.eventID, "")]
+    u = pd.DataFrame(rows, columns=["plotID", "eventID", "subplot"])
+    u = u.merge(p, on=["plotID", "eventID"], how="left")
+    nsub = u.groupby(["plotID", "eventID"]).subplot.transform("size")
+    isbig = u.subplot != ""
+    # legacy events with stems in more subplots than the sampled area allows: which subplots were complete is unknown
+    bad = isbig & u.totalSampledAreaTrees.notna() & (u.totalSampledAreaTrees != 400.0 * nsub)
+    n_bad, n_bad_ev = int(bad.sum()), u[bad].groupby(["plotID", "eventID"]).ngroups
+    u, nsub, isbig = u[~bad], nsub[~bad], isbig[~bad]
+    u["unit_id"] = np.where(isbig, u.plotID + "_" + u.subplot, u.plotID)
+    u["sampled_area_trees_m2"] = np.where(isbig, 400.0, u.totalSampledAreaTrees)
+    u["sampled_area_small_m2"] = np.where(isbig, u.totalSampledAreaShrubSapling / nsub, u.totalSampledAreaShrubSapling)
+    off = {"21": (-10, -10), "23": (10, -10), "39": (-10, 10), "41": (10, 10)}
+    dx = u.subplot.map(lambda s: off.get(s, (np.nan, np.nan))[0]).where(isbig, 0.0)
+    dy = u.subplot.map(lambda s: off.get(s, (np.nan, np.nan))[1]).where(isbig, 0.0)
+    u["lat"], u["lon"] = u.decimalLatitude, u.decimalLongitude
+    for z, g in u[isbig].groupby("utmZone"):
+        epsg = 32600 + int(str(z)[:-1]) if str(z).endswith("N") else 32700 + int(str(z)[:-1])
+        tr = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True)
+        lon, lat = tr.transform((g.easting + dx[g.index]).to_numpy(), (g.northing + dy[g.index]).to_numpy())
+        u.loc[g.index, "lon"], u.loc[g.index, "lat"] = lon, lat
+    u = u.drop(columns=["decimalLatitude", "decimalLongitude", "totalSampledAreaTrees", "totalSampledAreaShrubSapling"])
+    counts.append((f"survey units: {int((~isbig).sum())} 20 x 20 m plot events + {int(isbig.sum())} tower subplot events; "
+                   f"dropped {n_bad} subplot rows of {n_bad_ev} events whose totalSampledAreaTrees != 400 m2 x subplots "
+                   "with stems", "unit events", len(u)))
+    return u.reset_index(drop=True)
 
 
 def gini(x):

@@ -1154,3 +1154,16 @@ User: adding NEON vegetation structure to the benchmark; 01_download was run (SJ
 - Moved `datasets/raw/neon_vst` to `$WORK/datasets_raw/neon_vst` (symlink). `01_download.py`: token from `$NEON_API_KEY`, per-site download with backoff (all-site request was rate limited), resumable, then stacked; all 47 sites fetched.
 - `02_plot_metrics.py`: fixed the event filter, dendrometer-only events dropped, duplicate plot-event records deduplicated, legacyData drop made optional, per-unit filter counts. `03_match_lidar.py`: writes the 3DEP cookie site table `derived/als_sites.parquet`.
 - Submitted the 3DEP cookie fetch for 1,524 sites to the shared cache (job 25430511). README, working doc, CLAUDE.md updated.
+
+## 2026-12-17 (later)
+
+### Prompt
+
+User: remove the PDAL-free `ept_disc.py`; review candidate structural targets; add Lorey height, height SD, basal-area Gini, large-tree density, dead share and small-stem density (AGB later); re-download with provisional data. Then: one survey event per unit (closest to 3DEP; AOP-only units get a random 2017+ same-year AOP event); first build lidR, ForPT and NAIP features on the 3DEP set so probes can run.
+
+### Actions
+
+- Removed `data_cleaning/neon_vst/ept_disc.py`. `01_download.py --provisional` (by_site_provisional/; release-only copy kept): +702 events (2024-2026); the old records' presence / area fields are unchanged (issue 117604 fixes come with RELEASE-2027).
+- `02_plot_metrics.py`: survey unit = 20 x 20 m (plots, and measured subplots of 40 x 40 m tower plots at the centroid +-10 m; layout per event), six new targets, small-stem density over the nested sampled area. `03_match_lidar.py`: one event per unit (`units_selected.parquet`, `lidar_set`). New `04_export.py` + `targets.yaml` -> `datasets/NEON_vst_eval/` (1,580 units, site split, exclusion list).
+- Registered table / task `neon_vst` (registry, `eagle_bench.tasks`, `03_lidar_sites.py` priority); global site table rebuilt. Jobs: cookies 25435787, lidR 25435789, ForPT 25435790, NAIP 25435791. AEF failed: Earth Engine credentials need re-auth.
+- Docs: neon_vst README / PLANNING, benchmarking and training working docs, CLAUDE.md.

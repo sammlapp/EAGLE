@@ -11,17 +11,24 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
 1. `pixi run python data_cleaning/neon_vst/01_download.py --provisional`: all 47 terrestrial sites, one site per request (an
    all-site request hits NEON's rate limit, HTTP 429), with backoff; resumable (`by_site/<site>/_done`). Needs a NEON API
    token in `$NEON_API_KEY` (or `--token`), required by NEON since June 2026. ~1 min per site. `--provisional` adds
-   NEON's provisional data (fixes of issue 117604 to the presence / sampled-area fields, ahead of RELEASE-2027) and uses
-   `by_site_provisional/`; the release-only download of 2026-12-17 is in `release_only_20261217/`.
-2. `02_plot_metrics.py [--drop-legacy]` -> `derived/plot_event_metrics.parquet`, `catalog/filter_counts.csv`.
-3. `03_match_lidar.py` -> `derived/plot_event_paired.parquet` (3DEP + nearest AOP flight),
-   `derived/als_sites.parquet` (3DEP cookie site table, |gap| <= 3 y), `catalog/year_gap_counts*.csv`.
-4. 3DEP cookies into the shared eval cache (100 m discs around the plot centroid; covers the 20 x 20 m subplots of
-   tower plots too):
+   NEON's provisional data and uses `by_site_provisional/`. On 2026-12-17 this added only the new 2024-2026 events (702);
+   the 2014-2024 released records were identical, so the issue 117604 fixes arrive with RELEASE-2027 (rerun 01-04 then).
+   The release-only download of 2026-12-17 is in `release_only_20261217/`.
+2. `02_plot_metrics.py [--drop-legacy]` -> `derived/unit_event_metrics.parquet` (one row per 20 x 20 m unit x event:
+   20 x 20 m plots, and each measured subplot of 40 x 40 m tower plots), `catalog/filter_counts.csv`.
+3. `03_match_lidar.py` -> `derived/unit_event_paired.parquet` (3DEP + nearest AOP flight per unit event),
+   `derived/units_selected.parquet` (one event per unit: `lidar_set` "3dep" = closest to 3DEP, |gap| <= 3 y; "aop_only"
+   = random 2017+ event with a same-year AOP flight), `derived/als_sites.parquet` (3DEP cookie sites of the "3dep" rows).
+4. `04_export.py` -> `datasets/NEON_vst_eval/` (eval table of the "3dep" rows, `targets.csv` from `targets.yaml`, site
+   split, exclusion list, figures). Registry table / task `neon_vst` (radius 11.3 m = 400 m2).
+5. 3DEP cookies into the shared eval cache (100 m discs around each unit centre):
    `cp $WORK/datasets_raw/neon_vst/derived/als_sites.parquet $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
    `sbatch scripts/baseline_eval/lidar_cache_delta.sbatch --sites $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
-   (the later `--sites` overrides the global table; cached sites are skipped). The global `sites.parquet` picks NEON
-   up once the task is in `datasets/registry.yaml`.
+   (the later `--sites` overrides the global table; cached sites are skipped). Also rebuild the global table:
+   `03_lidar_sites.py --out $WORK/benchmarking/als_cache/sites.parquet`.
+6. Features: `lidr_metrics_delta.sbatch --radii 11.3`, `embed_forpt_delta.sbatch --radius-m task --radii 11.3`,
+   `naip_clay_delta.sbatch --tasks neon_vst`, `01_extract_aef_ee.py --project eagle-lidar --tasks neon_vst`
+   (envs/eagle-bench). Then light probes `--tasks neon_vst`.
 
 ## Other files
 
