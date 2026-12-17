@@ -38,7 +38,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3.5))
     d = m.signed_year_diff.value_counts().sort_index()
     ax.bar(d.index, d.values, color=["#0072b2" if abs(i) <= 3 else "#e69f00" for i in d.index])
-    ax.set(xlabel="3DEP lidar collection year - inventory year", ylabel="plots",
+    ax.set(xlabel="lidar collection year - inventory year", ylabel="plots",
            title=f"Year gap of the nearest 3DEP or NOAA EPT ({len(m)} covered plots)")
     fig.tight_layout()
     fig.savefig(FIG / "02_year_gap.png", dpi=130)
