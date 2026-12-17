@@ -93,7 +93,7 @@ Leaf-on status: of the 3DEP products touching these sites, 5 are tagged leaf-on,
 
 ## Probe results
 
-3DEP discs of 50 m radius at the site coordinates, read from EPT with `ept_disc.py`:
+3DEP discs of 50 m radius at the site coordinates, read from EPT with a PDAL-free laspy reader (since removed; cookies now come from `eagle_als.cache`):
 
 | Site | 3DEP product | Year | Points per m² | p95 height above ground |
 | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ These follow the `datasets` tab’s columns and add two new columns: **paired 3D
 
 In the project folder `eagle/neon/`:
 
-- `data_cleaning_neon_vst/`: draft ingestion laid out like the repo’s `data_cleaning/<name>/` (copy it in as `data_cleaning/neon_vst/` when ready). `neon_3dep_match.py` and `ept_disc.py` ran here; `01_download.py`, `02_plot_metrics.py` and `03_match_lidar.py` are untested drafts for Delta.
+- `data_cleaning_neon_vst/`: draft ingestion laid out like the repo’s `data_cleaning/<name>/` (copy it in as `data_cleaning/neon_vst/` when ready). `neon_3dep_match.py` and a PDAL-free EPT reader (removed 2026-12-17) ran here; `01_download.py`, `02_plot_metrics.py` and `03_match_lidar.py` are untested drafts for Delta.
 - `data_cleaning_neon_vst/catalog/`: site-level 3DEP match tables and the NEON AOP flight list.
 - `probe/3dep/`: the three probe discs as LAZ.
 - `raw/3dep_index/resources.geojson`: current EPT boundaries from the hobuinc/usgs-lidar repo (2,287 products versus 2,278 in the repo copy), if you want to refresh coverage.

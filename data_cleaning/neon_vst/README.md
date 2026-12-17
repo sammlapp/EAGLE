@@ -24,7 +24,6 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
 ## Other files
 
 - `neon_3dep_match.py`: site-level 3DEP coverage (tower +-2 km grid) and AOP years -> `catalog/neon_site_3dep_*.csv`
-- `ept_disc.py`: PDAL-free EPT disc reader (laspy + lazrs), used for the first 3DEP probe
 - `catalog/aop_DP3.30015_chm_availability.json`: NEON AOP flight months per site (used by 03)
 
 ## Data notes (2026 release)
