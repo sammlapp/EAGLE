@@ -30,8 +30,8 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | task      |   score |   r2__cover_gap |   r2__height |   r2__richness |   r2__basal_area |   r2__size_density |   r2__understory | r2 range (per target)   |   min_count | pooling       |   n_train |   n_test |   n_no_embedding |   frac_year_clipped |   mean_r2 |   mean_spearman |   n_targets |
 |:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|:------------------------|------------:|:--------------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
 | blm_aim   |     nan |           0.185 |        0.267 |          0.139 |          nan     |            nan     |          nan     | 0.07 - 0.56             |         nan | cookie_r22.9m |      4511 |     4456 |              944 |               0.094 |     0.21  |           0.435 |           8 |
-| neon_vst  |     nan |         nan     |        0.731 |        nan     |            0.253 |              0.378 |           -0.031 | -0.03 - 0.78            |         nan | cookie_r11.3m |      1081 |      397 |              102 |               0.328 |     0.43  |           0.66  |          12 |
 | ofo_trees |     nan |         nan     |        0.808 |        nan     |            0.272 |              0.324 |          nan     | -0.02 - 0.81            |         nan | cookie_r30m   |        82 |       23 |                4 |               0     |     0.359 |           0.639 |           8 |
+| neon_vst  |     nan |         nan     |        0.731 |        nan     |            0.253 |              0.378 |            0.076 | -0.03 - 0.78            |         nan | cookie_r11.3m |      1081 |      397 |              102 |               0.328 |     0.411 |           0.637 |          13 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
 
@@ -45,18 +45,6 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | blm_aim   | cookie_r22.9m | height       | Hgt_Shrub_Avg_cm          |  0.175 |      0.45  |   23.597 |     25.975 |      3976 |     3910 |
 | blm_aim   | cookie_r22.9m | height       | Hgt_Herbaceous_Avg_cm     |  0.068 |      0.278 |   11.921 |     12.347 |      4426 |     4371 |
 | blm_aim   | cookie_r22.9m | richness     | NumSpp_Total_n            |  0.139 |      0.396 |    7.249 |      7.814 |      4511 |     4456 |
-| neon_vst  | cookie_r11.3m | basal_area   | live_ba_m2ha              |  0.632 |      0.867 |   10.245 |     16.88  |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | basal_area   | snag_ba_m2ha              |  0.134 |      0.482 |    3.849 |      4.135 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | basal_area   | dead_ba_fraction          | -0.006 |     -0.039 |    0.185 |      0.185 |       840 |      275 |
-| neon_vst  | cookie_r11.3m | size_density | live_tree_density_per_ha  |  0.47  |      0.815 |  247.202 |    339.619 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | size_density | qmd_cm                    |  0.39  |      0.663 |    8.534 |     10.926 |       764 |      254 |
-| neon_vst  | cookie_r11.3m | size_density | large_tree_density_per_ha |  0.401 |      0.593 |   18.525 |     23.938 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | size_density | ba_gini                   |  0.249 |      0.577 |    0.121 |      0.14  |       718 |      237 |
-| neon_vst  | cookie_r11.3m | understory   | small_stem_density_per_ha | -0.031 |      0.386 | 3135.13  |   3087.89  |      1073 |      397 |
-| neon_vst  | cookie_r11.3m | height       | top_height_m              |  0.774 |      0.897 |    3.379 |      7.107 |       821 |      218 |
-| neon_vst  | cookie_r11.3m | height       | max_height_m              |  0.781 |      0.917 |    3.858 |      8.245 |       821 |      218 |
-| neon_vst  | cookie_r11.3m | height       | lorey_height_m            |  0.784 |      0.928 |    3.322 |      7.148 |       744 |      202 |
-| neon_vst  | cookie_r11.3m | height       | height_sd_m               |  0.585 |      0.833 |    1.874 |      2.91  |       702 |      189 |
 | ofo_trees | cookie_r30m   | basal_area   | live_ba_m2ha              |  0.343 |      0.665 |   15.292 |     18.864 |        75 |       22 |
 | ofo_trees | cookie_r30m   | basal_area   | snag_ba_m2ha              | -0.022 |      0.281 |    6.86  |      6.785 |        73 |       22 |
 | ofo_trees | cookie_r30m   | basal_area   | conifer_ba_m2ha           |  0.307 |      0.752 |   18.755 |     22.528 |        75 |       22 |
@@ -65,3 +53,16 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | ofo_trees | cookie_r30m   | size_density | large_tree_density_per_ha |  0.426 |      0.486 |   17.192 |     22.69  |        75 |       22 |
 | ofo_trees | cookie_r30m   | size_density | live_tree_density_per_ha  |  0.063 |      0.578 |  105.872 |    109.35  |        75 |       22 |
 | ofo_trees | cookie_r30m   | height       | top_height_m              |  0.808 |      0.97  |    2.639 |      6.031 |        72 |       22 |
+| neon_vst  | cookie_r11.3m | basal_area   | live_ba_m2ha              |  0.632 |      0.867 |   10.244 |     16.88  |      1080 |      397 |
+| neon_vst  | cookie_r11.3m | basal_area   | snag_ba_m2ha              |  0.134 |      0.482 |    3.849 |      4.135 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m | basal_area   | dead_ba_fraction          | -0.006 |     -0.039 |    0.185 |      0.185 |       840 |      275 |
+| neon_vst  | cookie_r11.3m | size_density | live_tree_density_per_ha  |  0.47  |      0.815 |  247.206 |    339.619 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m | size_density | qmd_cm                    |  0.39  |      0.663 |    8.534 |     10.926 |       764 |      254 |
+| neon_vst  | cookie_r11.3m | size_density | large_tree_density_per_ha |  0.401 |      0.593 |   18.525 |     23.938 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m | size_density | ba_gini                   |  0.249 |      0.577 |    0.121 |      0.14  |       718 |      237 |
+| neon_vst  | cookie_r11.3m | understory   | small_stem_density_per_ha | -0.031 |      0.387 | 3135.13  |   3087.89  |      1073 |      397 |
+| neon_vst  | cookie_r11.3m | understory   | small_stem_density_log    |  0.184 |      0.366 |    3.247 |      3.594 |      1073 |      397 |
+| neon_vst  | cookie_r11.3m | height       | top_height_m              |  0.774 |      0.897 |    3.379 |      7.107 |       821 |      218 |
+| neon_vst  | cookie_r11.3m | height       | max_height_m              |  0.781 |      0.917 |    3.859 |      8.245 |       821 |      218 |
+| neon_vst  | cookie_r11.3m | height       | lorey_height_m            |  0.784 |      0.928 |    3.322 |      7.148 |       744 |      202 |
+| neon_vst  | cookie_r11.3m | height       | height_sd_m               |  0.585 |      0.833 |    1.874 |      2.91  |       702 |      189 |

@@ -9,7 +9,7 @@
 # >= 10 cm, measured over the whole unit. Small stems: nested subplots. Definitions: 02_plot_metrics.py docstring.
 #
 # History: 2026-12-17 first list (user: the ofo_trees set plus Lorey's height, height SD, basal-area Gini, large trees,
-# dead share, small-stem density; AGB deferred).
+# dead share, small-stem density; AGB deferred). Same day: log-scale small-stem density added (user: try it).
 targets:
   - column: live_ba_m2ha
     group: basal_area
@@ -43,6 +43,10 @@ targets:
     group: understory
     description: live small trees (DBH < 10 cm) and saplings (DBH < 1 cm, ddh > 1 cm) per hectare of nested sampled area
     why: tree regeneration under the canopy; heavy right tail, compare on a log scale
+  - column: small_stem_density_log
+    group: understory
+    description: ln(1 + small_stem_density_per_ha) (computed in 04_export.py)
+    why: same target on a log scale; the raw density's heavy tail dominates squared error
   - column: top_height_m
     group: height
     description: mean height of the tallest 100 trees per hectare (4 trees in 400 m2)

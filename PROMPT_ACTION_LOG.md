@@ -1203,3 +1203,15 @@ User: PNW CMS could be the strongest forest-structure dataset, so check the full
 - Downloaded USGS WESM (`$WORK/datasets_raw/usgs_wesm/`); queried the OpenTopography catalog API (incl. federated NOAA / USGS), NOAA and OpenTopography S3 buckets, DOGAMI project layer, WA DNR and Idaho consortium sites.
 - New `data_cleaning/pnw_cms/04_lidar_sources.py` (sources per plot), `05_probe_lidar_sources.py` (point samples per source type), catalog CSVs; README section; new reference note `data_cleaning/LIDAR_SOURCES.md` (linked from DATASET_INGESTION.md).
 - Result: 2,027 of 2,674 plots within 3 y of public lidar (297 on AWS 3DEP, 1,362 NOAA EPT/COPC, 328 USGS legacy LAZ, 40 OpenTopography LAZ). Working doc and CLAUDE.md updated.
+
+## 2026-12-17 (log density, AOP)
+
+### Prompt
+
+User: try small-stem density on a log scale and launch the NEON AOP fetching.
+
+### Actions
+
+- `small_stem_density_log` (ln(1 + stems/ha)) added in `04_export.py` / `targets.yaml` (13 targets); neon_vst light probes rerun and spliced. R2 0.18-0.31 for every set vs location alone 0.28.
+- New `data_cleaning/neon_vst/05_fetch_aop.py` + `fetch_aop_delta.sbatch`: AOP point-cloud discs (3DEP cookie format) for the 2,048 selected units; tile zone from the tiles (BLAN), fallback flight when a flight misses the plots (SOAP 2023); dry run 133 flights, ~110 GB; test cookie checked (YELL). Submitted job 25436493.
+- Docs: neon_vst README, working doc, CLAUDE.md.

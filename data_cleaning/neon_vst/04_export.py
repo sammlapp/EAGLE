@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
 DERIVED = ROOT / "datasets/raw/neon_vst/derived"
 OUT = ROOT / "datasets/NEON_vst_eval"
-UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index"}
+UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index",
+         "_log": "ln(1 + stems/ha)"}
 META = ["plotID", "subplot", "eventID", "siteID", "domainID", "plotType", "nlcdClass", "eventType", "date",
         "coordinateUncertainty", "sampled_area_trees_m2", "sampled_area_small_m2", "targetTaxaPresent", "treesPresent",
         "shrubsPresent"]
@@ -59,6 +60,8 @@ def main(test_share=0.25):
     spec = yaml.safe_load((HERE / "targets.yaml").read_text())["targets"]
     targets = [t["column"] for t in spec]
     sel = pd.read_parquet(DERIVED / "units_selected.parquet")
+    # log-scale small-stem density (heavy right tail: 0 to ~80,000/ha)
+    sel["small_stem_density_log"] = np.log1p(sel.small_stem_density_per_ha)
     missing = [t for t in targets if t not in sel]
     assert not missing, f"targets.yaml names columns not in units_selected: {missing}"
     d = sel[(sel.lidar_set == "3dep") & sel[targets].notna().any(axis=1)].copy()

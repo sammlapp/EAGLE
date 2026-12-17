@@ -21,11 +21,12 @@ open questions, results and the dated log. Newest first in each log.
 000. **PNW CMS (`pnw_cms`)**: after the user's decisions: `04_export.py` + `targets.yaml` -> `datasets/PNW_CMS_eval/`,
      registry entry, cookies for the 297 sites (`derived/als_sites.parquet`), features, light probes.
 
-00. **NEON VST (`neon_vst`, 2026-12-17)**: features done (cookies 25435787: 88 of 1,580 eval units empty, 30 of them
-    JERC's Georgia 2016 product; NAIP 25435791: 133 points outside NAIP (PR, AK, HI); ForPT 25435790 and lidR
-    25435789 at r11.3; AEF all 1,580); light probes (+loc) done, light l2 = 1. Next: small-stem density on a log scale;
-    selection that skips empty cookies (fall back to the next 3DEP event / product); within-site split task; AOP point
-    clouds (selected units + aop_only); AGB; rerun with RELEASE-2027; full (CV) probes when the data are final.
+00. **NEON VST (`neon_vst`, 2026-12-17)**: features + light probes done (13 targets incl. log small-stem density; light
+    l2 = 1). NEON AOP cookies: job 25436493 (`data_cleaning/neon_vst/fetch_aop_delta.sbatch`, ~110 GB streamed, 2,048
+    discs of 100 m for the selected units, -> `$WORK/benchmarking/aop_cache`); resubmit if it stops at --max-hours.
+    Then lidR / ForPT on the AOP cookies (needs the feature scripts to take the AOP cache + site ids) and the AOP
+    probes (leaf-on vs 3DEP's mixed leaf state). Open: keep raw or log small-stem density (user); selection that skips
+    empty 3DEP cookies; within-site split task; AGB; rerun with RELEASE-2027; full (CV) probes when final.
 0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Its results below are
    stale (old 12 targets, 9,233 rows, 50 m). To refresh: cookies for the 678 new sites (`03_lidar_sites.py` +
    `run_lidar_cache.sh`); AEF points (`01_extract_aef_ee.py --tasks blm_aim`, resumable); Clay NAIP (`09_fetch_naip_clay.py`,
@@ -200,7 +201,7 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | satbird_winter_occupancy (auroc) | **0.925** | 0.912 | 0.791 | 0.808 | 0.724 | 0.893 |
 | blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 |
 | ofo_trees (r2), l2 = 10 (2026-12-17) | 0.216 | 0.080 | **0.587** | 0.359 | 0.327 | 0.005 |
-| neon_vst (r2), l2 = 1 (2026-12-17) | 0.249 | 0.272 | 0.395 | 0.430 | **0.434** | 0.106 |
+| neon_vst (r2), l2 = 1 (2026-12-17, 13 targets) | 0.253 | 0.269 | 0.386 | 0.411 | **0.415** | 0.119 |
 
 Observations (light probe; not final numbers):
 - AEF is best on every classification task, on 3 of 4 occurrence tasks and on blm_aim; NAIP Clay second. ForPT and
@@ -246,14 +247,17 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | satbird_winter_occupancy (mean_auroc) | 0.893 | **+0.037 [+0.03, +0.04]** | **+0.037 [+0.03, +0.04]** | **+0.012 [+0.01, +0.02]** | **+0.018 [+0.02, +0.02]** | **+0.014 [+0.01, +0.02]** |
 | blm_aim (mean_r2) | 0.223 | **+0.278 [+0.26, +0.30]** | **+0.195 [+0.17, +0.21]** | **+0.107 [+0.09, +0.12]** | **+0.128 [+0.11, +0.15]** | **+0.080 [+0.06, +0.10]** |
 | ofo_trees (mean_r2), l2 = 10 | 0.005 | +0.264 [-3.35, +0.63] | +0.043 [-1.41, +0.27] | +0.452 [-6.14, +0.80] | +0.466 [-6.02, +0.94] | +0.452 [-4.59, +1.11] |
-| neon_vst (mean_r2), l2 = 1 | 0.106 | +0.181 [-0.00, +0.31] | +0.157 [-0.10, +0.29] | **+0.291 [+0.17, +0.42]** | **+0.365 [+0.25, +0.58]** | **+0.377 [+0.26, +0.59]** |
+| neon_vst (mean_r2), l2 = 1, 13 targets | 0.119 | +0.172 [+0.00, +0.29] | +0.147 [-0.10, +0.28] | **+0.271 [+0.16, +0.38]** | **+0.339 [+0.23, +0.54]** | **+0.350 [+0.25, +0.55]** |
 
 **neon_vst** (2026-12-17; 1,081 train / 397 test units with lidar, 8 test sites; per target in
 `results/light/per_target.md`): the lidar sets lead (lidR 0.43, ForPT 0.40, NAIP 0.27, AEF 0.25, location 0.11).
 Heights: lidR R2 0.77-0.78 for Lorey / top / max height (ForPT 0.68-0.72, AEF 0.28-0.41); live basal area lidR 0.63,
 ForPT 0.60, NAIP 0.49, AEF 0.43; height SD lidR 0.60; QMD 0.40; large-tree density 0.40; basal-area Gini 0.26. Not
 predicted by anything: dead basal-area share (|R2| < 0.05), snag basal area (<= 0.19, NAIP best) and small-stem
-density (AEF 0.15, the rest <= 0; heavy tail, probe on log scale next). Gains over location are clearly positive
+density (AEF 0.15, the rest <= 0; heavy tail). On a log scale (`small_stem_density_log` = ln(1 + stems/ha), added as a
+13th target): R2 0.18-0.31 for every set, but location alone is 0.28 and location + features 0.30-0.35 (AEF best),
+and Spearman is unchanged (0.37-0.48 vs 0.37-0.58 raw): understory density is mostly geography here. Table numbers
+above use the 13 targets (raw and log both in). Gains over location are clearly positive
 for ForPT and lidR (+0.29 to +0.38), borderline for AEF and NAIP (intervals touch 0; 8 test sites).
 OFO at its tuned l2 = 10 (the 2026-11-30 retune had never been committed: `light_l2.yaml` existed only in a stash):
 location -0.37 -> 0.005, ForPT 0.27 -> 0.59, NAIP -0.22 -> 0.08, but lidR+terrain 0.61 -> 0.36 (one l2 for all sets).
