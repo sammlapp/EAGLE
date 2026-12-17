@@ -1,6 +1,6 @@
 """Pair each plot event with 3DEP (repo standard, eagle_als.match) and with the nearest NEON AOP lidar flight.
 
-DRAFT, untested. Inputs: derived/plot_event_metrics.parquet, NEON AOP availability (neonutilities.list_available_dates
+Run on Delta 2026-12-17 (1,524 3DEP cookie sites, fetched by job 25430511). Inputs: derived/plot_event_metrics.parquet, NEON AOP availability (neonutilities.list_available_dates
 for DP1.30003.001, or catalog/aop_DP3.30015_chm_availability.json). Adds product_name_AWS, collection_year_AWS,
 year_diff_AWS, als_site_id (3DEP) and neon_aop_year, neon_aop_month, year_diff_NEON, neon_aop_product (DP1.30003.001).
 Writes derived/als_sites.parquet (3DEP cookie sites, |gap| <= 3 y), catalog/year_gap_counts.csv (3DEP) and catalog/year_gap_counts_neon.csv. Rows without 3DEP are kept in the
