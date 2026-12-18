@@ -39,6 +39,12 @@ non-federal funding). Documentation: `datasets/raw/PNW_CMS/file_index/_metadata_
    `lidar_sources_by_project.csv`, `dogami_projects_by_plot.csv`, `dropped_laz_only_plots.csv`
 5. `05_probe_lidar_sources.py [tmpdir]`: samples points from each source type -> `catalog/lidar_source_probe.csv`
 
+6. `06_export.py [--drop-projects StJoe] [--out dir]`: **after the decisions below**; `targets.yaml` (draft) ->
+   `datasets/PNW_CMS_eval/`. Tested 2026-12-18 to a scratch directory: 1,657 plots (2 suspect tallies dropped),
+   1,002 train / 655 test
+7. `07_check_cookies.py --cache $WORK/benchmarking/als_cache`: cookies vs field data (coverage per project, best disc radius,
+   location offsets as a datum check) -> `catalog/cookie_check_{projects,radius,offset}.csv`
+
 ## Units and conversions (01)
 
 | raw (FVS) | stored as | factor |
@@ -217,6 +223,11 @@ hardwood-dominated plots) and `dominant_species` becomes a ~12-class task (PSME-
 3. **Split**: protocol split has test share 0.39; keep it (and say so) or not.
 4. **StJoe** (0.56 pts/m2, no return numbers): keep, flag or drop.
 5. **Datum**: accept as unverified, or ask the authors (contact in the metadata).
+6. **Imagery years** (found 2026-12-18): AlphaEarth starts in 2017 and the benchmark clips the NAIP target year to 2017 too, while
+   only 37 of the 1,659 plots were surveyed in 2017 (886 CoosBay in 2010, 370 in 2002-2009, 366 in 2014-2016). AEF and
+   NAIP would see most plots 1-15 years after the survey (harvest, fire, growth), so a comparison with lidar is not fair.
+   Options: lidar feature sets only; all sets with the caveat; or imagery only on the 2014+ plots (403). Clay NAIP has
+   2010-2021 images, so NAIP alone could use the true year if the clip is made specific to each feature set.
 
 Lidar sources (3DEP + NOAA; LAZ-only plots dropped) and the year gap (N = 3) are decided (2026-12-17).
 

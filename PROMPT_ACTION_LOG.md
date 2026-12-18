@@ -1239,3 +1239,15 @@ User: check the status of the last jobs (NEON AOP ingestion, NEON VST features a
 
 - Checked Slurm, logs, the AOP manifest, feature dirs and probe summaries: all jobs completed; 20 of 2,048 AOP cookies missing (7 errors, 13 empty); SatBird summer features complete but never probed.
 - Updated `benchmarking_working_doc.md` (next steps, NEON / OFO notes, log) and the `CLAUDE.md` status table. No code or results changed.
+
+## 2026-12-18 (AOP retry, PNW CMS preparation)
+
+### Prompt
+
+User: fix and rerun the failed AOP cookies in the background; then PNW CMS: the user reviews cleaning and targets, the agent prepares feature generation; update results.html with new probe results incl. NEON VST.
+
+### Actions
+
+- `05_fetch_aop.py`: fixed point dtype across tiles, `--retry-failed`; refetch of 20 cookies started.
+- `results.html` rebuilt (unchanged: neon_vst was already in).
+- PNW CMS: draft `targets.yaml`, `06_export.py` (tested to scratch), `07_check_cookies.py`; submitted cookie job 25482921 and check 25482928. Flagged the imagery-year mismatch (README decision 6).

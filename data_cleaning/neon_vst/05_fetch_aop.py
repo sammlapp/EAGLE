@@ -15,7 +15,7 @@ site, flight month, first-return density (pts/m2) and has_rgb (RGB is recorded, 
 
 Output: $WORK/benchmarking/aop_cache/{cookies/<shard>/<site_id>.npz, manifest/part-*.parquet} with site_id =
 NEONAOP_<site>_<YYYY-MM>__<lat>_<lon> (5 decimals); derived/aop_sites.parquet maps unit_id -> site_id. A flight month
-whose units all have a manifest record is skipped on rerun. Token: $NEON_API_KEY.
+whose units all have a manifest record is skipped on rerun; --retry-failed refetches the units without an 'ok' cookie. Token: $NEON_API_KEY.
 """
 import argparse
 import os
@@ -41,6 +41,10 @@ PRODUCT = "DP1.30003.001"
 RAW = ROOT / "datasets/raw/neon_vst"
 WORK = Path(os.environ.get("WORK", "/work/hdd/bjud/sammlapp"))
 RADIUS = 100.0
+# fields kept from a tile, in one fixed dtype: tiles of one flight can differ in LAS point format (GPS time, RGB, scan
+# channel), and parts of a disc that spans such tiles could not be joined otherwise
+POINT = np.dtype([("X", "f8"), ("Y", "f8"), ("Z", "f8"), ("Intensity", "u2"), ("ReturnNumber", "u1"),
+                  ("NumberOfReturns", "u1"), ("Classification", "u1"), ("Red", "u2")])
 TILE = re.compile(r"_(\d{6,7})_(\d{7})_classified_point_cloud", re.I)
 
 
@@ -145,6 +149,15 @@ def download(f, dest, tries=4):
     raise RuntimeError(f"download failed: {f['name']}")
 
 
+def to_point(a):
+    """PDAL array -> POINT fields (Red = 0 where the tile has no RGB)."""
+    b = np.zeros(len(a), POINT)
+    for f in POINT.names:
+        if f in a.dtype.names:
+            b[f] = a[f]
+    return b
+
+
 def crop_tile(path, units):
     """{site_id: structured point array} of the discs of `units` inside one tile. One PDAL read (noise and withheld
     points dropped, cut to the discs' bounding box), then each disc is selected in numpy (discs of one tower plot's
@@ -162,7 +175,7 @@ def crop_tile(path, units):
         {"type": "filters.expression", "expression": expr},
     ]}))
     pipe.execute()
-    a = np.concatenate(pipe.arrays) if pipe.arrays else np.zeros(0)
+    a = np.concatenate([to_point(v) for v in pipe.arrays]) if pipe.arrays else np.zeros(0)
     out = {}
     if len(a) == 0:
         return out
@@ -185,7 +198,7 @@ def make_cookie(parts, unit, month):
                   return_number=a["ReturnNumber"].astype(np.uint8),
                   number_of_returns=a["NumberOfReturns"].astype(np.uint8), classification=cls)
     first = int((a["ReturnNumber"] == 1).sum())
-    has_rgb = bool("Red" in a.dtype.names and (a["Red"] > 0).any())
+    has_rgb = bool((a["Red"] > 0).any())
     meta = dict(tile=f"NEON_AOP_{unit.siteID}_{month}", lat=float(unit.lat), lon=float(unit.lon), epsg=int(unit.epsg),
                 radius=RADIUS, n_points=int(len(xyz)), has_ground=bool(has_ground), collection_year=int(month[:4]),
                 flight_month=month, site=unit.siteID, ql=None, source="NEON AOP DP1.30003.001",
@@ -241,6 +254,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8, help="concurrent tile downloads per flight")
     ap.add_argument("--token", default=os.environ.get("NEON_API_KEY"))
     ap.add_argument("--max-hours", type=float, default=None, help="stop before starting a flight after this")
+    ap.add_argument("--retry-failed", action="store_true", help="also refetch sites whose last record is not 'ok'")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     t0 = time.time()
@@ -252,7 +266,8 @@ def main():
     u["month_l1"] = [resolve_month(s, m, months) for s, m in zip(u.siteID, u.month)]
     u[["unit_id", "lidar_set", "siteID", "month", "month_l1", "site_id", "lat", "lon"]].to_parquet(
         RAW / "derived/aop_sites.parquet", index=False)
-    done = set(read_manifest(out).site_id.astype(str))
+    m = read_manifest(out)
+    done = set((m[m.status == "ok"] if a.retry_failed else m).site_id.astype(str))
     todo = u[~u.site_id.isin(done)]
     print(f"[aop] {len(u)} units, {u.site_id.nunique()} cookies, {len(todo)} to do; "
           f"{int(u.month_l1.isna().sum())} without a DP1.30003 month", flush=True)

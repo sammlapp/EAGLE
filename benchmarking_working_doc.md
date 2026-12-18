@@ -7,6 +7,8 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
+- **PNW CMS imagery years (2026-12-18)**: only 37 of 1,659 plots were surveyed in 2017 or later, where AlphaEarth starts
+  (NAIP's target year is clipped to 2017 too). Evaluate AEF / NAIP there or lidar only? README decision 6.
 - **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (plots 11.3-17.9 m; 12.7 m for 886 CoosBay plots),
   split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
   N = 3 -> 1,659 plots). Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
@@ -23,16 +25,18 @@ open questions, results and the dated log. Newest first in each log.
       Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
       eval-site exclusion afterwards, and note it in both working docs.
-000. **PNW CMS (`pnw_cms`)**: after the user's decisions: `04_export.py` + `targets.yaml` -> `datasets/PNW_CMS_eval/`,
-     registry entry, cookies for the 1,659 sites (297 3DEP + 1,362 NOAA; `derived/als_sites.parquet`), features, light probes.
+000. **PNW CMS (`pnw_cms`)**: draft `targets.yaml` and `06_export.py` ready; cookies submitted 2026-12-18 (job 25482921, sites
+     `als_cache/sites_pnw_cms.parquet`), then cookie check 25482928 (radius / datum evidence). After the user's decisions:
+     `06_export.py` -> `datasets/PNW_CMS_eval/`,
+     registry entry + task, features (lidR, ForPT at the chosen radius; AEF / NAIP per decision 6), light probes.
 
 00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
     **AOP cookies fetched** (job 25436493, 1 h 36 min, 111 GB streamed, 19 GB in `$WORK/benchmarking/aop_cache`):
     2,028 of 2,048 ok, 13 empty, 7 errors. Remaining, in order:
-    a. Fix `05_fetch_aop.py` and refetch the 20: the 7 errors (HARV 2, OSBS 2, HEAL, BART, SRER 1 each) are
-       `DTypePromotionError` when a disc spans tiles with different LAZ fields (keep only the used fields before
-       `np.concatenate`). The 13 empty discs (ABBY 2019-07 5, BLAN 2021-08 5, SOAP 2026-04 2, LAJA 2018-05 1) had tiles
-       but no points: cause unknown. A plain rerun skips all 20, because any manifest record counts as done.
+    a. `05_fetch_aop.py` **fixed** 2026-12-18 (fixed point fields, `--retry-failed`); refetch of the 20 started the same day
+       (log `$WORK/benchmarking/logs/aop-fetch-retry-20261218.out`). The 7 errors (HARV 2, OSBS 2, HEAL, BART, SRER 1 each) were
+       `DTypePromotionError` from discs spanning tiles with different LAZ fields. The 13 empty discs (ABBY 2019-07 5, BLAN 2021-08 5, SOAP 2026-04 2, LAJA 2018-05 1) had tiles
+       but no points; the ABBY 2019-07 flight does not reach those 5, so the retry uses the 2018-07 flight.
     b. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features.
     c. AOP light probes, compared with 3DEP on the same units (leaf-on vs 3DEP's mixed leaf state).
     Open: keep raw or log small-stem density (user); selection that skips empty 3DEP cookies; within-site split task;
@@ -368,6 +372,12 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-18 (NCSA Delta): AOP retry, PNW CMS feature preparation
+
+- `results.html` rebuilt: identical to the committed file, which already had neon_vst (light and gain views). SatBird
+  summer is missing because it was never probed.
+- PNW CMS: `targets.yaml` (draft), `06_export.py`, `07_check_cookies.py`; cookie job 25482921 and check 25482928 submitted.
 
 ### 2026-12-18 (NCSA Delta): status check, no new runs
 

@@ -1,0 +1,86 @@
+"""Write the PNW CMS evaluation table, target list and split (run after the user's decisions, README).
+
+    PYTHONPATH=src pixi run python data_cleaning/pnw_cms/06_export.py [--drop-projects StJoe] [--out <dir>]
+
+Reads datasets/raw/PNW_CMS/derived/plots_matched.parquet (02) and targets.yaml. Rows: plots with a lidar year gap <= 3 y,
+without the `suspect_tally` plots and without --drop-projects. The split is the one made in 02 (eagle_als.splits,
+0.25 degree blocks). The disc radius is not set here: it is the registry entry's `radius`.
+
+Writes <out> (default datasets/PNW_CMS_eval/):
+  pnw_cms_eval.parquet       one row per plot: plot_id, lat, lon, year, targets, test_split, plot and lidar metadata
+  targets.csv                targets with unit, group, train / test counts, share of zeros (registry `targets`)
+  split_projects.csv         plots per project and split
+  pnw_cms_all_plots.parquet  lat, lon of every downloaded plot with usable coordinates (registry `exclude_path`)
+"""
+import argparse
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).parent
+DERIVED = ROOT / "datasets/raw/PNW_CMS/derived"
+UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index",
+         "_pct": "%", "n_species_live": "species"}
+META = ["project", "plot_type", "fvs_variant", "plot_area_m2", "plot_radius_m", "footprint_radius_m", "n_subplots",
+        "no_tree_records", "n_live_records", "ht_measured_frac", "dominant_species", "split_block"]
+LIDAR = ["lidar_source", "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "signed_year_diff", "als_site_id",
+         "source_lidar_year", "same_acquisition_year"]
+MAX_GAP = 3
+
+
+def unit(col):
+    """Unit of a target column, from its name (`_imp` ignored)."""
+    c = col.removesuffix("_imp")
+    return next(v for k, v in UNITS.items() if c.endswith(k))
+
+
+def main(out, drop_projects):
+    """Filter the paired plots, write the eval table, target list, split counts and exclusion points."""
+    out.mkdir(parents=True, exist_ok=True)
+    spec = yaml.safe_load((HERE / "targets.yaml").read_text())["targets"]
+    targets = [t["column"] for t in spec]
+    d = pd.read_parquet(DERIVED / "plots_matched.parquet")
+    missing = [t for t in targets if t not in d]
+    assert not missing, f"targets.yaml names columns not in plots_matched: {missing}"
+    unknown = set(drop_projects) - set(d.project)
+    assert not unknown, f"--drop-projects: no such project {unknown}"
+    steps = [("paired with lidar", d)]
+    for label, keep in [(f"lidar gap <= {MAX_GAP} y", lambda x: x.year_diff_AWS <= MAX_GAP),
+                        ("no suspect tally", lambda x: ~x.suspect_tally.astype(bool)),
+                        (f"not in {drop_projects}", lambda x: ~x.project.isin(drop_projects)),
+                        ("at least one target", lambda x: x[targets].notna().any(axis=1))]:
+        steps.append((label, steps[-1][1][keep(steps[-1][1])]))
+    for label, x in steps:
+        print(f"[06] {label}: {len(x)}")
+    d = steps[-1][1].sort_values("plot_id").reset_index(drop=True)
+    assert not d.plot_id.duplicated().any() and not d.als_site_id.duplicated().any()
+    cols = ["plot_id", "lat", "lon", "year"] + targets + ["test_split"]
+    d = d[cols + [c for c in META + LIDAR if c not in cols]]
+    d.to_parquet(out / "pnw_cms_eval.parquet", index=False)
+
+    ex = pd.read_parquet(DERIVED / "plots_metric.parquet")[["lat", "lon"]].drop_duplicates()
+    ex.to_parquet(out / "pnw_cms_all_plots.parquet", index=False)
+
+    tr, te = ~d.test_split, d.test_split
+    t = pd.DataFrame(spec)
+    t.insert(1, "unit", t.column.map(unit))
+    t["n_train"] = [int(d.loc[tr, c].notna().sum()) for c in targets]
+    t["n_test"] = [int(d.loc[te, c].notna().sum()) for c in targets]
+    t["frac_zero"] = [round(float((d[c].dropna() == 0).mean()), 3) for c in targets]
+    t.to_csv(out / "targets.csv", index=False)
+    sp = d.groupby(["project", "test_split"]).size().unstack(fill_value=0).rename(columns={False: "train", True: "test"})
+    sp.to_csv(out / "split_projects.csv")
+    print(f"[06] {len(d)} plots (train {int(tr.sum())}, test {int(te.sum())}, test share {te.mean():.2f}); "
+          f"{len(ex)} exclusion points -> {out}")
+    print(t[["column", "unit", "group", "n_train", "n_test", "frac_zero"]].to_string(index=False))
+    print(sp.to_string())
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=ROOT / "datasets/PNW_CMS_eval")
+    ap.add_argument("--drop-projects", nargs="*", default=[], help="projects to leave out, e.g. StJoe")
+    a = ap.parse_args()
+    main(a.out, a.drop_projects)

@@ -30,7 +30,8 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
    `naip_clay_delta.sbatch --tasks neon_vst`, `01_extract_aef_ee.py --project eagle-lidar --tasks neon_vst`
    (envs/eagle-bench). Then light probes `--tasks neon_vst`.
 
-7. NEON AOP lidar (DP1.30003.001): `sbatch data_cleaning/neon_vst/fetch_aop_delta.sbatch` (`05_fetch_aop.py`; resumable,
+7. NEON AOP lidar (DP1.30003.001): `sbatch data_cleaning/neon_vst/fetch_aop_delta.sbatch` (`05_fetch_aop.py`; resumable, `--retry-failed`
+   refetches units without an ok cookie,
    `--dry-run` lists tiles and GB). 100 m discs for every selected unit (both lidar sets) at its AOP flight month, in
    the 3DEP cookie format, into `$WORK/benchmarking/aop_cache`; tiles are streamed and deleted. The tile UTM zone is
    taken from the tiles (BLAN: plots 18N, tiles 17N); a flight that misses the plots (SOAP 2023) falls back to the
