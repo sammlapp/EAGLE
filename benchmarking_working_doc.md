@@ -24,31 +24,33 @@ open questions, results and the dated log. Newest first in each log.
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
       eval-site exclusion afterwards, and note it in both working docs.
 000. **PNW CMS (`pnw_cms`)**: after the user's decisions: `04_export.py` + `targets.yaml` -> `datasets/PNW_CMS_eval/`,
-     registry entry, cookies for the 297 sites (`derived/als_sites.parquet`), features, light probes.
+     registry entry, cookies for the 1,659 sites (297 3DEP + 1,362 NOAA; `derived/als_sites.parquet`), features, light probes.
 
-00. **NEON VST (`neon_vst`, 2026-12-17)**: features + light probes done (13 targets incl. log small-stem density; light
-    l2 = 1). NEON AOP cookies: job 25436493 (`data_cleaning/neon_vst/fetch_aop_delta.sbatch`, ~110 GB streamed, 2,048
-    discs of 100 m for the selected units, -> `$WORK/benchmarking/aop_cache`); resubmit if it stops at --max-hours.
-    Then lidR / ForPT on the AOP cookies (needs the feature scripts to take the AOP cache + site ids) and the AOP
-    probes (leaf-on vs 3DEP's mixed leaf state). Open: keep raw or log small-stem density (user); selection that skips
-    empty 3DEP cookies; within-site split task; AGB; rerun with RELEASE-2027; full (CV) probes when final.
-0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Its results below are
-   stale (old 12 targets, 9,233 rows, 50 m). To refresh: cookies for the 678 new sites (`03_lidar_sites.py` +
-   `run_lidar_cache.sh`); AEF points (`01_extract_aef_ee.py --tasks blm_aim`, resumable); Clay NAIP (`09_fetch_naip_clay.py`,
-   new points only); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every model.
-0b. **OFO trees rebuilt 2026-11-29** (109 plots, one 30 m disc each, 8 grouped targets). Its results below are stale.
-   All 109 plots were in the old table, so AEF, NAIP and cookies exist (3 cookies empty, 105 with lidR/ForPT r30
-   features); no feature work needed. The probe jobs submitted 2026-11-29 11:40 (24766939-45, pending) load the registry
-   when they start, so their ofo_trees rows will use the new table; check that, else rerun ofo_trees for every model.
-1. lidR stdmetrics: done at r15/r30/r50/r100 (2026-11-25, job 24526193); r22.9 for blm_aim: 24766938 timed out at its
-   30 min limit (5,868/8,914 cookies kept), resumed as 24782437 (1 h); probes with and without terrain, with and
-   without location, queued after it (24782438/39 plain, 24782440/41 +loc).
-   Then gradient boosting.
-1b. **Gain beyond location** (`02_linear_probe.py --with-location`, 2026-11-29): submitted for alphaearth_center
-   alphaearth_center (24766943) and naip_clay (24766944) **done**, committed 1282832; forpt (24766945) failed at blm_aim
-   (no ForPT r22.9 embeddings): ForPT r22.9 embedding job 24782376, forpt+loc probe 24782442 queued after it; lidR
-   probes above. When done: gains table in Results
-   (`results/<model>+loc/gains.md`), then AEF + lidar the same way (`--base`, not written yet).
+00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
+    **AOP cookies fetched** (job 25436493, 1 h 36 min, 111 GB streamed, 19 GB in `$WORK/benchmarking/aop_cache`):
+    2,028 of 2,048 ok, 13 empty, 7 errors. Remaining, in order:
+    a. Fix `05_fetch_aop.py` and refetch the 20: the 7 errors (HARV 2, OSBS 2, HEAL, BART, SRER 1 each) are
+       `DTypePromotionError` when a disc spans tiles with different LAZ fields (keep only the used fields before
+       `np.concatenate`). The 13 empty discs (ABBY 2019-07 5, BLAN 2021-08 5, SOAP 2026-04 2, LAJA 2018-05 1) had tiles
+       but no points: cause unknown. A plain rerun skips all 20, because any manifest record counts as done.
+    b. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features.
+    c. AOP light probes, compared with 3DEP on the same units (leaf-on vs 3DEP's mixed leaf state).
+    Open: keep raw or log small-stem density (user); selection that skips empty 3DEP cookies; within-site split task;
+    AGB; rerun with RELEASE-2027; full (CV) probes when final.
+0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new
+   table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:
+   cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);
+   Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every
+   model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m), except the committed `+loc` runs
+   (AEF, NAIP: 8 targets).
+0b. **OFO trees rebuilt 2026-11-29** (109 plots, one 30 m disc each, 8 grouped targets). Light probes (l2 = 10) and the full
+   `+loc` runs for AEF and NAIP use the new table; the plain full results (AEF, NAIP, ForPT, location) are still the old
+   table (2 targets, 197 rows) and stale. No feature work needed (3 cookies empty).
+1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full
+   probes (none run for lidR), then gradient boosting.
+1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data
+   are final (the committed `results/forpt+loc/` is partial: no blm_aim / ofo_trees); light gains exist for all sets (2b). Then AEF + lidar the same way
+   (`--base`, not written yet).
 2. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,
    same config, same numbers). lidR light with blm_aim r22.9: **done** (24782604/05, 2026-11-30 03:26; committed
    afe3162; other tasks' numbers unchanged). Light table complete.
@@ -58,13 +60,14 @@ open questions, results and the dated log. Newest first in each log.
 2b. **Light gain beyond location done 2026-11-30** (interactive GPU job 24805434; Results). Full-probe gains for
    forpt / lidR still open (1b); with final data, rerun the full `--with-location` probes for every model.
 3. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading
-   r100 now takes < 1 s. Delete `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` once a probe has run.
+   r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` can be deleted
+   (not deleted yet).
 3b. **Data audit follow-ups (2026-11-30, log below)**: SatBird USA summer **ingested** (eval table in
    `datasets/SATBIRD_USA_summer_eval/`, on HF), **registered** as `satbird_summer` / task `satbird_summer_occupancy`
-   (benchmark only: no in-training `eval_tasks` entry, user 2026-11-30). Features in progress (log 2026-11-30, second
-   entry): Slurm jobs cookies 24805576 -> ForPT 24805579 + lidR 24805580 (afterany), NAIP 24805578. Check each log in
-   `$WORK/benchmarking/logs/<name>-<job>.out`; resubmit the same command if one timed out (all resumable). AEF **done**
-   2026-11-30 (36,257 new points, 72 s; every task point has an embedding). Then light probes `--tasks satbird_summer_occupancy` for every model. BBS and butterflies
+   (benchmark only: no in-training `eval_tasks` entry, user 2026-11-30). **Features all done** (checked 2026-12-18):
+   cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 cookies), ForPT 24805579 (59,825/59,827,
+   finished 2026-12-02), AEF 2026-11-30. **Probes never run**: next, light probes (with and without `--with-location`)
+   `--tasks satbird_summer_occupancy` for every model, then splice into the light tables. BBS and butterflies
    notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
 4. AlphaEarth diagnostics (plan at the end): deferred (user, 2026-11-29: not now).
 5. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),
@@ -221,6 +224,7 @@ Observations (light probe; not final numbers):
   terrain) and also poor on cover (lidR 0.03-0.05, +terrain 0.13-0.25, below location alone 0.16-0.38) and on
   herbaceous height (<= 0.07). The 22.9 m AIM plots are sparse shrubland, where 3DEP returns little cover signal.
   OFO has only 22 test plots.
+- (The OFO numbers in the bullets above and below are from 2026-11-29 at l2 = 1e-2; the table has the l2 = 10 rerun.)
 - **OFO with the light probe is unreliable for wide features**: 86 training plots and a fixed l2 give strongly
   negative R2 (NAIP 1024-d: snag BA -0.99; location top height -1.85). OFO needs the CV-tuned l2 (full probe).
 - BBS per species (AUROC; route-level table, 2026-12-01): AEF median 0.93 (q10 0.74), NAIP 0.88 (0.67), ForPT 0.72 (0.49). The
@@ -255,7 +259,7 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | neon_vst (mean_r2), l2 = 1, 13 targets | 0.119 | +0.172 [+0.00, +0.29] | +0.147 [-0.10, +0.28] | **+0.271 [+0.16, +0.38]** | **+0.339 [+0.23, +0.54]** | **+0.350 [+0.25, +0.55]** |
 
 **neon_vst** (2026-12-17; 1,081 train / 397 test units with lidar, 8 test sites; per target in
-`results/light/per_target.md`): the lidar sets lead (lidR 0.43, ForPT 0.40, NAIP 0.27, AEF 0.25, location 0.11).
+`results/light/per_target.md`): the lidar sets lead (mean R2 over 13 targets: lidR 0.41, ForPT 0.39, NAIP 0.27, AEF 0.25, location 0.12).
 Heights: lidR R2 0.77-0.78 for Lorey / top / max height (ForPT 0.68-0.72, AEF 0.28-0.41); live basal area lidR 0.63,
 ForPT 0.60, NAIP 0.49, AEF 0.43; height SD lidR 0.60; QMD 0.40; large-tree density 0.40; basal-area Gini 0.26. Not
 predicted by anything: dead basal-area share (|R2| < 0.05), snag basal area (<= 0.19, NAIP best) and small-stem
@@ -263,7 +267,7 @@ density (AEF 0.15, the rest <= 0; heavy tail). On a log scale (`small_stem_densi
 13th target): R2 0.18-0.31 for every set, but location alone is 0.28 and location + features 0.30-0.35 (AEF best),
 and Spearman is unchanged (0.37-0.48 vs 0.37-0.58 raw): understory density is mostly geography here. Table numbers
 above use the 13 targets (raw and log both in). Gains over location are clearly positive
-for ForPT and lidR (+0.29 to +0.38), borderline for AEF and NAIP (intervals touch 0; 8 test sites).
+for ForPT and lidR (+0.27 to +0.35), borderline for AEF and NAIP (intervals touch 0; 8 test sites).
 OFO at its tuned l2 = 10 (the 2026-11-30 retune had never been committed: `light_l2.yaml` existed only in a stash):
 location -0.37 -> 0.005, ForPT 0.27 -> 0.59, NAIP -0.22 -> 0.08, but lidR+terrain 0.61 -> 0.36 (one l2 for all sets).
 
@@ -365,6 +369,14 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ## Log
 
+### 2026-12-18 (NCSA Delta): status check, no new runs
+
+- NEON VST jobs all COMPLETED: cookies 25435787, NAIP 25435791 (1,447/1,580 units; 133 in no NAIP cell), ForPT 25435790
+  (1,478/1,492), lidR 25435789 (1,492/1,492), AOP fetch 25436493 (2,028/2,048 ok; failures in next step 00).
+  First-return density of the AOP cookies (100 m disc): median 5.8 pts/m2, 5-95% 3.0-37.8.
+- Found: the SatBird summer features finished 2026-12-02 but were never probed (next step 3b).
+- Doc refreshed: next steps 000-3b, the NEON summary means (they were the 12-target ones), OFO / BLM AIM stale notes.
+
 ### 2026-12-17 (NCSA Delta): PNW CMS field plots (RDS-2020-0026) profiled and matched to 3DEP
 
 - `data_cleaning/pnw_cms/01-03`: FVS tables converted to metric (DBH cm, heights m, trees per ha, plot areas from the FVS
@@ -402,7 +414,8 @@ Details and paths in `CLAUDE.md` (Known data issues).
   joins the pre-training eval-site exclusion (noted in the training doc).
 - Features: global site table rebuilt (old copy `als_cache/sites_before_neon_vst_20261217.parquet`); 1,692 3DEP cookie
   sites (866 already cached). Jobs: cache 25435787, lidR r11.3 25435789 and ForPT r11.3 25435790 (`afterany` on the
-  cache), NAIP 25435791. AEF blocked: Earth Engine credentials rejected (re-auth needed).
+  cache), NAIP 25435791. AEF was blocked by rejected Earth Engine
+  credentials at first, extracted later the same day (all 1,580 units).
 - The earlier plot-centroid cookie table is kept as `als_cache/sites_neon_vst_plotcentroids_20261217.parquet`.
 
 ### 2026-12-01 (NCSA Delta)

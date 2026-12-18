@@ -1228,3 +1228,14 @@ User: note for the future to update the 3DEP index; add the NOAA Digital Coast s
 - `eagle_als.match.match_3dep(..., sources=("AWS", "NOAA"))` (opt-in; adds `lidar_source`); `eagle_als.fetch` resolves `NOAA_DC_*` (`ept_tile`, `noaa_index`), reads in the dataset CRS, drops topobathy classes 40-45. Checked: default matching identical, cached 3DEP cookie refetched identically, 4 NOAA cookies via `python -m eagle_als.cache`.
 - PNW CMS: 02 pairs with 3DEP + NOAA (1,659 plots), 04 writes `dropped_laz_only_plots.csv` (368), README rewritten for the new set.
 - Docs: DATASET_INGESTION step 5, LIDAR_SOURCES.md, eagle_als README, USGS_3dep README (refresh to-do), both working docs, CLAUDE.md.
+
+## 2026-12-18 (status check, working doc refresh)
+
+### Prompt
+
+User: check the status of the last jobs (NEON AOP ingestion, NEON VST features and probes); then update the stale benchmarking working doc.
+
+### Actions
+
+- Checked Slurm, logs, the AOP manifest, feature dirs and probe summaries: all jobs completed; 20 of 2,048 AOP cookies missing (7 errors, 13 empty); SatBird summer features complete but never probed.
+- Updated `benchmarking_working_doc.md` (next steps, NEON / OFO notes, log) and the `CLAUDE.md` status table. No code or results changed.
