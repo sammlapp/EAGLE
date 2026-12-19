@@ -76,6 +76,9 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Decisions (user)
 
+- **`dead_ba_fraction` dropped (2026-12-18)** from neon_vst (now 12 targets) and pnw_cms (10): redundant with
+  snag basal area. neon_vst light probes rerun as job 25483779 (`light_task_delta.sbatch neon_vst`); **until it has run and
+  its results are committed, the neon_vst numbers below are still the 13-target means**.
 - **PNW CMS imagery years (2026-12-18):** evaluate AlphaEarth and NAIP although most surveys predate them; record the gap
   distribution and median (AlphaEarth: median 7 y, range 0-15 y; NAIP after extraction) and quote them with the scores.
 

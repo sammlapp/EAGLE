@@ -191,7 +191,7 @@ n and median over the 1,659 paired plots (gap <= 3 y).
 |---|---|---|---|---|
 | `live_ba_m2ha` | live basal area | both | 1,659 | 33.3 |
 | `snag_ba_m2ha` | standing-dead basal area | both | 1,659 | 1.1 |
-| `dead_ba_fraction` | snag / (live + snag) basal area | NEON | 1,612 | 0.03 (mean 0.11) |
+| `dead_ba_fraction` (**left out**, user 2026-12-18: redundant with snag basal area) | snag / (live + snag) basal area | NEON | 1,612 | 0.03 (mean 0.11) |
 | `live_tree_density_per_ha` | live trees per ha | both | 1,659 | 297 |
 | `qmd_cm` | quadratic mean DBH of live trees (>= 3 trees) | both | 1,537 | 36.0 |
 | `large_tree_density_per_ha` | live trees >= 50 cm per ha | NEON | 1,659 | 24.7 |
@@ -210,7 +210,7 @@ Not available: small-stem / regeneration density (trees < 12.7 cm removed), down
 computed: aboveground biomass (the paper's target; needs FVS-FFE or the Jenkins / NSVB equations per species; the
 provider's plot AGB is not published), canopy base height (97% missing), stand age (98% missing).
 
-Recommended set, mirroring `neon_vst` / `ofo_trees`: the basal-area group (live, snag, dead fraction), the size-density
+Recommended set, mirroring `neon_vst` / `ofo_trees`: the basal-area group (live, snag), the size-density
 group (density, QMD, large trees >= 50 cm, Gini) and the height group (top, Lorey, max, SD; `_imp` versions so plots
 with subsampled heights are not lost). With CoosBay in, conifer / hardwood basal area now has some variance (98
 hardwood-dominated plots) and `dominant_species` becomes a ~12-class task (PSME-heavy).

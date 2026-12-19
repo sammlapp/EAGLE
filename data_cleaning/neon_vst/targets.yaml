@@ -10,6 +10,7 @@
 #
 # History: 2026-12-17 first list (user: the ofo_trees set plus Lorey's height, height SD, basal-area Gini, large trees,
 # dead share, small-stem density; AGB deferred). Same day: log-scale small-stem density added (user: try it).
+# 2026-12-18: dead_ba_fraction removed (user: redundant with snag_ba_m2ha); still in units_selected.parquet.
 targets:
   - column: live_ba_m2ha
     group: basal_area
@@ -19,10 +20,6 @@ targets:
     group: basal_area
     description: basal area of standing dead trees >= 10 cm DBH
     why: mortality; tests whether structure reveals dead trees
-  - column: dead_ba_fraction
-    group: basal_area
-    description: standing dead / (live + standing dead) basal area (NaN with no tree)
-    why: disturbance and mortality, independent of stand density
   - column: live_tree_density_per_ha
     group: size_density
     description: live trees (individuals) >= 10 cm DBH per hectare

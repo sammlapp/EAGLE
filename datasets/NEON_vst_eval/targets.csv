@@ -1,7 +1,6 @@
 column,unit,group,description,why,n_train,n_test,frac_zero
 live_ba_m2ha,m2/ha,basal_area,basal area of live trees >= 10 cm DBH,stand density / biomass proxy,1162,417,0.262
 snag_ba_m2ha,m2/ha,basal_area,basal area of standing dead trees >= 10 cm DBH,mortality; tests whether structure reveals dead trees,1162,417,0.485
-dead_ba_fraction,fraction,basal_area,standing dead / (live + standing dead) basal area (NaN with no tree),"disturbance and mortality, independent of stand density",898,292,0.317
 live_tree_density_per_ha,trees/ha,size_density,live trees (individuals) >= 10 cm DBH per hectare,stem density; with QMD separates many small from few large trees,1162,417,0.262
 qmd_cm,cm,size_density,quadratic mean DBH of live stems >= 10 cm (NaN with fewer than 3),"average tree size, independent of area",803,270,0.0
 large_tree_density_per_ha,trees/ha,size_density,live trees >= 50 cm DBH (multi-bole trees by sqrt of summed squared bole DBH) per hectare,large-tree habitat and old-growth structure,1162,417,0.695

@@ -4,6 +4,8 @@
 # column exists in derived/plots_matched.parquet and writes targets.csv (column, unit, group, description, why, counts).
 # To change the task: edit this file, rerun 06_export.py, rerun the probes (features do not depend on the targets).
 #
+# 2026-12-18: dead_ba_fraction left out (user: redundant with snag_ba_m2ha).
+#
 # Survey unit: one fixed-area field plot (405-1,012 m2). Trees: DBH >= 12.7 cm (smaller ones removed by the provider).
 # `_imp` heights: missing heights filled from a height-DBH fit per project x species. Other available columns: README,
 # "Candidate targets" (conifer / hardwood basal area, species count, crown ratio, trees >= 75 cm, measured-only heights).
@@ -16,10 +18,6 @@ targets:
     group: basal_area
     description: basal area of standing dead trees >= 12.7 cm DBH
     why: mortality; tests whether structure reveals dead trees
-  - column: dead_ba_fraction
-    group: basal_area
-    description: standing dead / (live + standing dead) basal area (NaN with no tree)
-    why: disturbance and mortality, independent of stand density
   - column: live_tree_density_per_ha
     group: size_density
     description: live trees >= 12.7 cm DBH per hectare

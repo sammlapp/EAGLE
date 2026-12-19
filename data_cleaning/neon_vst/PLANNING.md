@@ -194,7 +194,7 @@ Nothing was pushed to the EAGLE repo.
 - Fix that followed: density and heights now count individuals (height = max over boles), basal area and QMD count stems.
 - **Targets added** (user, 2026-12-17; AGB deferred): `lorey_height_m` (basal-area-weighted mean height, >= 3 trees),
   `height_sd_m` (SD of tree heights, >= 5 trees), `ba_gini` (Gini of tree basal area, >= 5 trees),
-  `large_tree_density_per_ha` (live trees >= 50 cm, diameter = sqrt(sum of squared bole DBH)), `dead_ba_fraction`
+  `large_tree_density_per_ha` (live trees >= 50 cm, diameter = sqrt(sum of squared bole DBH)), `dead_ba_fraction` (removed from the targets 2026-12-18, user: redundant with snag basal area)
   (snag / (live + snag) basal area), and `small_stem_density_per_ha`: live 'small tree' (DBH < 10 cm) + 'sapling'
   (DBH < 1 cm, ddh > 1 cm) individuals (protocol rev N, p. 41) per ha of `totalSampledAreaShrubSapling` (nested
   subplots shared with shrubs; shrubs left out). Small-stem zeros follow the tree rule with `shrubsPresent`. Desert
