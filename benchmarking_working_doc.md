@@ -7,8 +7,6 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **PNW CMS imagery years (2026-12-18)**: only 37 of 1,659 plots were surveyed in 2017 or later, where AlphaEarth starts
-  (NAIP's target year is clipped to 2017 too). Evaluate AEF / NAIP there or lidar only? README decision 6.
 - **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (plots 11.3-17.9 m; 12.7 m for 886 CoosBay plots),
   split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
   N = 3 -> 1,659 plots). Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
@@ -28,7 +26,7 @@ open questions, results and the dated log. Newest first in each log.
 000. **PNW CMS (`pnw_cms`)**: draft `targets.yaml` and `06_export.py` ready; cookies submitted 2026-12-18 (job 25482921, sites
      `als_cache/sites_pnw_cms.parquet`), then cookie check 25482928 (radius / datum evidence). After the user's decisions:
      `06_export.py` -> `datasets/PNW_CMS_eval/`,
-     registry entry + task, features (lidR, ForPT at the chosen radius; AEF / NAIP per decision 6), light probes.
+     registry entry + task, features (lidR, ForPT at the chosen radius; AEF / NAIP with their year gap reported), light probes.
 
 00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
     **AOP cookies complete** (job 25436493 + retry 2026-12-18; 19 GB in `$WORK/benchmarking/aop_cache`): 2,045 of 2,048 ok,
@@ -77,6 +75,9 @@ open questions, results and the dated log. Newest first in each log.
    AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
 
 ## Decisions (user)
+
+- **PNW CMS imagery years (2026-12-18):** evaluate AlphaEarth and NAIP although most surveys predate them; record the gap
+  distribution and median (AlphaEarth: median 7 y, range 0-15 y; NAIP after extraction) and quote them with the scores.
 
 - **Light l2 per task for small tables** (2026-11-30): the user asked to tune ofo_trees' l2 and use it in the light
   probe: one value for all feature sets, chosen on train rows (3-fold CV x 5 seeds; minimizes the mean shortfall from

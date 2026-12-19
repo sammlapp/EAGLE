@@ -41,10 +41,11 @@ from eagle_als.crs import check_lonlat
 
 RAW = Path("datasets/raw/PNW_CMS")
 CAT = Path("data_cleaning/pnw_cms/catalog")
+# conversions from English units to metric
 IN2CM, FT2M, AC2HA, M2_PER_AC = 2.54, 0.3048, 0.40468564224, 4046.8564224
-BBOX = (-124.4269 - 0.01, 42.10223 - 0.01, -115.0244 + 0.01, 48.98967 + 0.01)  # metadata bounding coordinates
-CONIFER_GENERA = {"Abies", "Callitropsis", "Calocedrus", "Chamaecyparis", "Juniperus", "Larix", "Picea", "Pinus",
-                  "Pseudotsuga", "Taxus", "Thuja", "Tsuga"}
+# bounding box for the study area (from metadata coordinates, with small buffer)
+BBOX = (-124.4269 - 0.01, 42.10223 - 0.01, -115.0244 + 0.01, 48.98967 + 0.01) 
+CONIFER_GENERA = {"Abies", "Callitropsis", "Calocedrus", "Chamaecyparis", "Juniperus", "Larix", "Picea", "Pinus", "Pseudotsuga", "Taxus", "Thuja", "Tsuga"}
 LARGE_CM, VERY_LARGE_CM = 50.0, 75.0  # NEON and OFO large-tree thresholds
 
 METRICS = """live_ba_m2ha, snag_ba_m2ha, dead_ba_fraction, conifer_ba_m2ha, hardwood_ba_m2ha, conifer_ba_fraction,

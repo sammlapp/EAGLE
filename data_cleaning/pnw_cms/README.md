@@ -223,11 +223,17 @@ hardwood-dominated plots) and `dominant_species` becomes a ~12-class task (PSME-
 3. **Split**: protocol split has test share 0.39; keep it (and say so) or not.
 4. **StJoe** (0.56 pts/m2, no return numbers): keep, flag or drop.
 5. **Datum**: accept as unverified, or ask the authors (contact in the metadata).
-6. **Imagery years** (found 2026-12-18): AlphaEarth starts in 2017 and the benchmark clips the NAIP target year to 2017 too, while
-   only 37 of the 1,659 plots were surveyed in 2017 (886 CoosBay in 2010, 370 in 2002-2009, 366 in 2014-2016). AEF and
-   NAIP would see most plots 1-15 years after the survey (harvest, fire, growth), so a comparison with lidar is not fair.
-   Options: lidar feature sets only; all sets with the caveat; or imagery only on the 2014+ plots (403). Clay NAIP has
-   2010-2021 images, so NAIP alone could use the true year if the clip is made specific to each feature set.
+6. ~~Imagery years~~ **decided 2026-12-18 (user): evaluate AlphaEarth and NAIP anyway, and report the year gap.**
+   AlphaEarth starts in 2017 (`emb_year` = survey year clipped to 2017-2025, also the target year for NAIP). Gap, AlphaEarth
+   year minus survey year, over the 1,657 export plots: **median 7 y** (train and test alike), range 0-15 y:
+
+   | gap (y) | 0 | 1 | 2 | 3 | 7 | 8 | 9 | 10 | 13 | 14 | 15 |
+   |---|---|---|---|---|---|---|---|---|---|---|---|
+   | plots | 35 | 139 | 165 | 62 | 886 (CoosBay) | 1 | 82 | 124 | 38 | 89 | 36 |
+
+   `06_export.py` writes it per split (`imagery_year_gap.csv`). The NAIP gap uses the image year actually chosen
+   (`naip_year` in the pooled table): add it here after extraction. Quote the gap next to the scores: harvest, fire and
+   growth since the survey count against the imagery sets, while lidar is within 3 y.
 
 Lidar sources (3DEP + NOAA; LAZ-only plots dropped) and the year gap (N = 3) are decided (2026-12-17).
 

@@ -10,6 +10,7 @@ Writes <out> (default datasets/PNW_CMS_eval/):
   pnw_cms_eval.parquet       one row per plot: plot_id, lat, lon, year, targets, test_split, plot and lidar metadata
   targets.csv                targets with unit, group, train / test counts, share of zeros (registry `targets`)
   split_projects.csv         plots per project and split
+  imagery_year_gap.csv       plots per gap (years) between the survey and the AlphaEarth year used (2017-2025), and split
   pnw_cms_all_plots.parquet  lat, lon of every downloaded plot with usable coordinates (registry `exclude_path`)
 """
 import argparse
@@ -72,6 +73,10 @@ def main(out, drop_projects):
     t.to_csv(out / "targets.csv", index=False)
     sp = d.groupby(["project", "test_split"]).size().unstack(fill_value=0).rename(columns={False: "train", True: "test"})
     sp.to_csv(out / "split_projects.csv")
+    gap = d.year.clip(2017, 2025) - d.year  # as eagle_bench.tasks.load_task sets emb_year
+    gc = pd.crosstab(gap.rename("gap_years"), d.test_split).rename(columns={False: "train", True: "test"})
+    gc.to_csv(out / "imagery_year_gap.csv")
+    print(f"[06] AlphaEarth year minus survey year: median {gap.median():.0f}, range {gap.min()}-{gap.max()}")
     print(f"[06] {len(d)} plots (train {int(tr.sum())}, test {int(te.sum())}, test share {te.mean():.2f}); "
           f"{len(ex)} exclusion points -> {out}")
     print(t[["column", "unit", "group", "n_train", "n_test", "frac_zero"]].to_string(index=False))
