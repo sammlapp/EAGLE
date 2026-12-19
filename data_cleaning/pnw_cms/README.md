@@ -210,7 +210,8 @@ Not available: small-stem / regeneration density (trees < 12.7 cm removed), down
 computed: aboveground biomass (the paper's target; needs FVS-FFE or the Jenkins / NSVB equations per species; the
 provider's plot AGB is not published), canopy base height (97% missing), stand age (98% missing).
 
-Recommended set, mirroring `neon_vst` / `ofo_trees`: the basal-area group (live, snag), the size-density
+Recommended set, mirroring `neon_vst` / `ofo_trees`: the basal-area group (live, snag), the conifer share of live basal area (composition; user 2026-12-18,
+instead of separate conifer / hardwood basal areas; about 60% of plots are pure conifer), the size-density
 group (density, QMD, large trees >= 50 cm, Gini) and the height group (top, Lorey, max, SD; `_imp` versions so plots
 with subsampled heights are not lost). With CoosBay in, conifer / hardwood basal area now has some variance (98
 hardwood-dominated plots) and `dominant_species` becomes a ~12-class task (PSME-heavy).

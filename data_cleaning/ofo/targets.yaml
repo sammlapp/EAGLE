@@ -9,6 +9,7 @@
 #
 # History: 2026-10 first export: basal_area_m2ha (all trees, whole plot) and total_trees (raw count, mostly plot size).
 # 2026-11-29 replaced by the user's list below.
+# 2026-12-18: conifer_ba_m2ha and hardwood_ba_m2ha replaced by conifer_ba_fraction (user), computed in 02_export.py.
 targets:
   - column: live_ba_m2ha
     group: basal_area
@@ -18,14 +19,10 @@ targets:
     group: basal_area
     description: basal area of dead standing trees >= 25.4 cm DBH in the disc
     why: mortality (fire, drought, beetles); tests whether structure reveals dead trees
-  - column: conifer_ba_m2ha
-    group: basal_area
-    description: live basal area of softwoods (FIA species code < 300)
-    why: composition; crown shape differs between conifers and broadleaves
-  - column: hardwood_ba_m2ha
-    group: basal_area
-    description: live basal area of hardwoods (broadleaves, many evergreen here, e.g. live oaks, tanoak, madrone)
-    why: composition; complements conifer basal area (the two sum to live basal area minus unknown species)
+  - column: conifer_ba_fraction
+    group: composition
+    description: softwood (FIA species code < 300) share of the live basal area of known species (NaN with no live tree)
+    why: composition, independent of stand density; crown shape differs between conifers and broadleaves
   - column: qmd_cm
     group: size_density
     description: quadratic mean DBH of live trees >= 25.4 cm (NaN with fewer than 3 such trees)

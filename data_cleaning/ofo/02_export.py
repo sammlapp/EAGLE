@@ -34,7 +34,7 @@ META = ["project_name", "project_id", "contributor_plot_id", "hyperplot_id", "su
         "plot_shape", "plot_area_ha", "subplots", "min_dbh", "min_ht", "height_measured", "includes_snags",
         "includes_damage", "license_short", "utm_epsg"]
 LIDAR = ["product_name_AWS", "collection_year_AWS", "year_diff_AWS", "signed_year_diff", "als_site_id"]
-UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m"}
+UNITS = {"_fraction": "fraction", "_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m"}
 
 
 def unit(col):
@@ -46,6 +46,8 @@ def main():
     spec = yaml.safe_load((HERE / "targets.yaml").read_text())["targets"]
     targets = [t["column"] for t in spec]
     d = pd.read_parquet(DERIVED / "plots_disc30.parquet")
+    # share of conifers in the live basal area of known species (0 / 0 -> NaN: no live tree)
+    d["conifer_ba_fraction"] = d.conifer_ba_m2ha / (d.conifer_ba_m2ha + d.hardwood_ba_m2ha)
     missing = [t for t in targets if t not in d]
     assert not missing, f"targets.yaml names columns not in the stage-1 table: {missing}"
     d = d[d.year_diff_AWS <= MAX_YEAR_DIFF]

@@ -76,9 +76,11 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Decisions (user)
 
-- **`dead_ba_fraction` dropped (2026-12-18)** from neon_vst (now 12 targets) and pnw_cms (10): redundant with
-  snag basal area. neon_vst light probes rerun as job 25483779 (`light_task_delta.sbatch neon_vst`); **until it has run and
-  its results are committed, the neon_vst numbers below are still the 13-target means**.
+- **Targets changed (2026-12-18, user):** `dead_ba_fraction` dropped from neon_vst (now 12 targets) and pnw_cms (redundant
+  with snag basal area); conifer and hardwood basal area replaced by `conifer_ba_fraction` (own group `composition`) in
+  ofo_trees (now 7 targets) and pnw_cms (11). Light probes of both registered tasks rerun as job 25483788
+  (`light_task_delta.sbatch neon_vst ofo_trees`); **until its results are committed, the neon_vst and ofo_trees numbers
+  below use the old targets (13 and 8)**. The light l2 values (1 and 10) were tuned on the old targets and kept.
 - **PNW CMS imagery years (2026-12-18):** evaluate AlphaEarth and NAIP although most surveys predate them; record the gap
   distribution and median (AlphaEarth: median 7 y, range 0-15 y; NAIP after extraction) and quote them with the scores.
 

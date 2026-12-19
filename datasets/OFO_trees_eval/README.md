@@ -33,8 +33,7 @@ filter counts are in `data_cleaning/ofo/README.md`.
 |---|---|---|
 | `live_ba_m2ha` | basal_area | basal area of live trees |
 | `snag_ba_m2ha` | basal_area | basal area of standing dead trees |
-| `conifer_ba_m2ha` | basal_area | live basal area of softwoods (FIA species code < 300) |
-| `hardwood_ba_m2ha` | basal_area | live basal area of hardwoods (broadleaves, often evergreen: live oaks, tanoak, madrone); 65% zeros |
+| `conifer_ba_fraction` | composition | softwood (FIA species code < 300) share of the live basal area of known species; about 2/3 of plots are 1 (pure conifer), 7 of 100 below 0.5. Replaced separate conifer and hardwood basal areas on 2026-12-18 |
 | `qmd_cm` | size_density | quadratic mean DBH of live trees (NaN with fewer than 3) |
 | `large_tree_density_per_ha` | size_density | live trees with DBH > 75 cm per ha |
 | `live_tree_density_per_ha` | size_density | live trees per ha |

@@ -1251,3 +1251,13 @@ User: fix and rerun the failed AOP cookies in the background; then PNW CMS: the 
 - `05_fetch_aop.py`: fixed point dtype across tiles, `--retry-failed`; refetch of 20 cookies started.
 - `results.html` rebuilt (unchanged: neon_vst was already in).
 - PNW CMS: draft `targets.yaml`, `06_export.py` (tested to scratch), `07_check_cookies.py`; submitted cookie job 25482921 and check 25482928. Flagged the imagery-year mismatch (README decision 6).
+
+## 2026-12-18 (target changes)
+
+### Prompt
+
+User: evaluate AEF / NAIP on PNW CMS with the year gap reported; drop dead_ba_fraction (NEON, PNW); replace conifer / hardwood basal area by conifer_ba_fraction (OFO, PNW).
+
+### Actions
+
+- `targets.yaml` of neon_vst, ofo, pnw_cms; `ofo/02_export.py` and `pnw_cms/06_export.py` compute the conifer fraction; NEON and OFO tables re-exported (same rows and split). New `light_task_delta.sbatch`, submitted for neon_vst and ofo_trees.

@@ -43,6 +43,12 @@ def main(out, drop_projects):
     spec = yaml.safe_load((HERE / "targets.yaml").read_text())["targets"]
     targets = [t["column"] for t in spec]
     d = pd.read_parquet(DERIVED / "plots_matched.parquet")
+    # as ofo_trees: conifer share of the live basal area of known species, NaN if > 10% of live basal area is unknown
+    known = d.conifer_ba_m2ha + d.hardwood_ba_m2ha
+    frac = (d.conifer_ba_m2ha / known).where(known >= 0.9 * d.live_ba_m2ha)
+    print(f"[06] conifer_ba_fraction: {int((d.live_ba_m2ha > 0).sum() - frac.notna().sum())} of the covered plots set to NaN "
+          "(> 10% of live basal area of unknown species)")
+    d["conifer_ba_fraction"] = frac
     missing = [t for t in targets if t not in d]
     assert not missing, f"targets.yaml names columns not in plots_matched: {missing}"
     unknown = set(drop_projects) - set(d.project)
