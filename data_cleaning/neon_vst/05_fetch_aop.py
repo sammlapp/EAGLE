@@ -99,19 +99,21 @@ def resolve_month(site, month, months):
 
 
 def to_tile_zone(files, units):
-    """Units with ux, uy, epsg in the UTM zone of the flight's tiles: the plot's zone or a neighbour, whichever puts
-    the most discs on a listed tile (NEON flies a site in one zone; BLAN's plots are in 18N, its tiles in 17N)."""
-    best = None
+    """Units with ux, uy, epsg in the UTM zone of the flight's tiles, chosen per unit: the plot's recorded zone if its disc
+    meets a listed tile there, else a neighbouring zone that does (else unchanged). Plots and tiles can be in different
+    zones, and the plots of one site in two (BLAN: 17N and 18N, tiles in 17N)."""
+    best = units.copy()
+    found = pd.Series(False, index=units.index)
     for dz in (0, -1, 1):
-        g = units.copy()
+        g = units[~found].copy()
         g["epsg"] = g.epsg + dz
         for epsg, h in g.groupby("epsg"):
             x, y = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True).transform(h.lon.to_numpy(), h.lat.to_numpy())
             g.loc[h.index, "ux"], g.loc[h.index, "uy"] = x, y
-        n = len(tiles_for(files, g))
-        if best is None or n > best[0]:
-            best = (n, g)
-    return best[1]
+        hit = g[np.array([len(tiles_for(files, g.iloc[[i]])) > 0 for i in range(len(g))], dtype=bool)]
+        best.loc[hit.index, ["epsg", "ux", "uy"]] = hit[["epsg", "ux", "uy"]]
+        found[hit.index] = True
+    return best
 
 
 def tiles_for(files, units):

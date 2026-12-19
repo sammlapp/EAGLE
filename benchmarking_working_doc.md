@@ -31,12 +31,11 @@ open questions, results and the dated log. Newest first in each log.
      registry entry + task, features (lidR, ForPT at the chosen radius; AEF / NAIP per decision 6), light probes.
 
 00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
-    **AOP cookies fetched** (job 25436493, 1 h 36 min, 111 GB streamed, 19 GB in `$WORK/benchmarking/aop_cache`):
-    2,028 of 2,048 ok, 13 empty, 7 errors. Remaining, in order:
-    a. `05_fetch_aop.py` **fixed** 2026-12-18 (fixed point fields, `--retry-failed`); refetch of the 20 started the same day
-       (log `$WORK/benchmarking/logs/aop-fetch-retry-20261218.out`). The 7 errors (HARV 2, OSBS 2, HEAL, BART, SRER 1 each) were
-       `DTypePromotionError` from discs spanning tiles with different LAZ fields. The 13 empty discs (ABBY 2019-07 5, BLAN 2021-08 5, SOAP 2026-04 2, LAJA 2018-05 1) had tiles
-       but no points; the ABBY 2019-07 flight does not reach those 5, so the retry uses the 2018-07 flight.
+    **AOP cookies complete** (job 25436493 + retry 2026-12-18; 19 GB in `$WORK/benchmarking/aop_cache`): 2,045 of 2,048 ok,
+    3 empty (SOAP 2026-04 2, LAJA 2018-05 1: no points in the disc although a tile is listed; accepted). Two more SOAP 2026-04
+    cookies have no points in the 11.3 m plot disc. Remaining, in order:
+    a. ~~Fix `05_fetch_aop.py`, refetch the 20 failures~~ **done 2026-12-18**: tiles with different LAZ fields (7), BLAN plots
+       recorded in two UTM zones (5; zone now chosen per plot), ABBY 2019-07 flight misses 5 plots (2018-07 flight used).
     b. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features.
     c. AOP light probes, compared with 3DEP on the same units (leaf-on vs 3DEP's mixed leaf state).
     Open: keep raw or log small-stem density (user); selection that skips empty 3DEP cookies; within-site split task;
@@ -375,6 +374,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ### 2026-12-18 (NCSA Delta): AOP retry, PNW CMS feature preparation
 
+- AOP retry: 17 of 20 cookies recovered, 3 stay empty. BLAN / ABBY cookies checked: full disc coverage.
 - `results.html` rebuilt: identical to the committed file, which already had neon_vst (light and gain views). SatBird
   summer is missing because it was never probed.
 - PNW CMS: `targets.yaml` (draft), `06_export.py`, `07_check_cookies.py`; cookie job 25482921 and check 25482928 submitted.
