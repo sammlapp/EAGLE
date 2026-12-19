@@ -216,6 +216,10 @@ group (density, QMD, large trees >= 50 cm, Gini) and the height group (top, Lore
 with subsampled heights are not lost). With CoosBay in, conifer / hardwood basal area now has some variance (98
 hardwood-dominated plots) and `dominant_species` becomes a ~12-class task (PSME-heavy).
 
+**Second task (user, 2026-12-18: likes it): `pnw_cms_species`**, classification of `dominant_species` (species with the most
+live basal area). The column is already in the exported table; it needs a `_multiclass` loader in `eagle_bench.tasks`
+when the table is registered.
+
 ## Decisions needed before export
 
 1. **Targets**: confirm the recommended set (and measured vs `_imp` heights).
