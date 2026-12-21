@@ -44,7 +44,15 @@ L1 = {
     10: "Water", 20: "Developed", 30: "Barren", 40: "Forest", 50: "Shrubland",
     70: "Herbaceous", 80: "Planted/Cultivated", 90: "Wetlands",
 }
+FOREST = {41, 42, 43}  # deciduous, evergreen, mixed forest (Level I "Forest")
+AMBIGUOUS_FOREST = {90}  # woody wetlands: forest or shrubland on wet soil, so neither forest nor non-forest
 LABEL_YEARS = {16: 2016, 19: 2019, 21: 2021}
+
+
+def forest_class(codes):
+    """Binary label from a Series of Level II codes: "Forest", "Non-forest", or None for woody wetlands."""
+    out = codes.isin(FOREST).map({True: "Forest", False: "Non-forest"}).astype(object)
+    return out.where(~codes.isin(AMBIGUOUS_FOREST), None)
 
 
 def load_reference():
@@ -122,13 +130,14 @@ def main():
     m["alt_nlcd_class"] = m.alt_nlcd_code.map(L2)
     m["nlcd_L1_code"] = (m.nlcd_code // 10 * 10).astype(int)
     m["nlcd_L1_class"] = m.nlcd_L1_code.map(L1)
+    m["forest_class"] = forest_class(m.nlcd_code)
     m["label_source"] = "NLCD2021_AA_reference"
     m = add_site_ids(m, "lat", "lon")
     # spatial split (eagle_als.splits: 0.25 degree blocks, ~50% test, stable)
     m["test_split"] = spatial_split(m)[0].to_numpy()
     m["balanced_subset"] = balanced_subset(m)
     cols = [
-        "point_id", "nlcd_code", "nlcd_class", "nlcd_L1_code", "nlcd_L1_class",
+        "point_id", "nlcd_code", "nlcd_class", "nlcd_L1_code", "nlcd_L1_class", "forest_class",
         "alt_nlcd_code", "alt_nlcd_class", "lat", "lon", "year", "label_year",
         "label_image_year", "label_conf", "stable_2016_2021", "label_source",
         "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "als_site_id",

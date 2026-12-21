@@ -125,6 +125,26 @@ def _nlcd():
                        query="balanced_subset")
 
 
+# Two coarser, easier versions of `nlcd` on the same points. meta["features_of"]: per-task feature files (NAIP Clay)
+# are looked up under that task's name, so no features need to be recomputed.
+@task("nlcd_level1")
+def _nlcd_level1():
+    """NLCD Level I classes (8) of the `nlcd` points."""
+    t = _multiclass("nlcd_level1", "nlcd", "nlcd_L1_class", "NLCD 2021 reference land cover, coarse Level I classes "
+                    "(same points as nlcd)", query="balanced_subset")
+    t.meta["features_of"] = "nlcd"
+    return t
+
+
+@task("nlcd_forest")
+def _nlcd_forest():
+    """Forest vs non-forest for the `nlcd` points; woody wetlands have no label (ambiguous) and are left out."""
+    t = _multiclass("nlcd_forest", "nlcd", "forest_class", "NLCD 2021 reference land cover, forest vs non-forest "
+                    "(nlcd points without woody wetlands)", query="balanced_subset")
+    t.meta["features_of"] = "nlcd"
+    return t
+
+
 @task("lfrdb_ecosys")
 def _lfrdb_ecosys():
     return _multiclass("lfrdb_ecosys", "lfrdb", "ecosys", "LANDFIRE reference database: ecological system")

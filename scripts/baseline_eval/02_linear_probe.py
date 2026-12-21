@@ -195,7 +195,10 @@ def main():
             elif a.naip_clay:
                 nd = Path(a.naip_clay)
                 nd = nd / "pooled" if (nd / "pooled").is_dir() else nd  # a 09_fetch_naip_clay.py --out dir also works
-                tab = pd.read_parquet(nd / f"{name}.parquet").drop_duplicates("key").set_index("key")
+                f = nd / f"{name}.parquet"
+                if not f.exists():  # a relabelled version of another task: its points are in that task's table
+                    f = nd / f"{task.meta.get('features_of', name)}.parquet"
+                tab = pd.read_parquet(f).drop_duplicates("key").set_index("key")
                 pooling = f"naip_r{int(tab['radius'].iloc[0])}m"
                 X = tab[[c for c in tab.columns if re.fullmatch(r"e\d{4}", c)]].reindex(aef.point_key(task.df)).to_numpy(np.float32)
             else:

@@ -1272,3 +1272,14 @@ User: set up a Slurm job log where jobs record their completion, outputs and wha
 
 - New `scripts/slurm/job_log.sh` (sourced by the batch scripts; writes `SLURM_JOB_LOG.md`, git-ignored) and `scripts/slurm/recent_jobs.sh` (overview from squeue, sacct and the log). Added to all sbatch scripts except `scripts/naip/cluster/slurm_node.sbatch`. `run_lidar_cache.sh` now returns the fetch's exit status (was always 0).
 - Tested locally with simulated jobs only; five test jobs had been submitted before the user's note and were cancelled while pending. Log backfilled with the jobs of 2026-12-17/18.
+
+## 2026-12-21 (coarser NLCD tasks)
+
+### Prompt
+
+User: the benchmark needs even easier tasks; add the coarser NLCD classification and forest / non-forest next to the fine-grained labels, and rerun the light probes just for NLCD.
+
+### Actions
+
+- New tasks `nlcd_level1` (8 Level I classes) and `nlcd_forest` (woody wetlands left out) on the `nlcd` points; `forest_class` column added to the NLCD table (rows, split and lidar matches unchanged) and to its build script. No features recomputed: `02_linear_probe.py` reads the `nlcd` NAIP table for both (`meta["features_of"]`).
+- `16_splice_task_results.py` keeps result rows in benchmark task order. Light probes (with and without location): job 25543353.

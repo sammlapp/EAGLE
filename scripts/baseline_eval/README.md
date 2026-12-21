@@ -70,6 +70,8 @@ split. Radius: analysis radius, with the lidar radius in brackets where it is ca
 | task | what is predicted | source data (details) | train / test | classes or targets | radius (m) |
 |---|---|---|---|---|---|
 | `nlcd` | **land cover class** (e.g. deciduous forest, cropland, developed) | NLCD 2021 accuracy-assessment points: 30 m pixels labelled by trained analysts from high-resolution imagery, used to check the USGS National Land Cover Database map ([README](../../datasets/NLCD_eval/README.md)) | 443 / 449 | 15 (8) NLCD Level II classes; class-balanced subset | 15 |
+| `nlcd_level1` | **land cover class**, coarse (e.g. forest, developed, water) | same points | 443 / 449 | 8 NLCD Level I classes | 15 |
+| `nlcd_forest` | **forest vs non-forest** (easiest task) | same points without woody wetlands (ambiguous) | 424 / 431 | 2 | 15 |
 | `lfrdb_ecosys` | **vegetation type**: ecological system (regional plant community type, NatureServe) | LANDFIRE Reference Database: vegetation field plots from agencies and partners, compiled and typed by the US LANDFIRE mapping program ([README](../../datasets/LFRDB_eval/README.md)) | 4,041 / 3,986 | 112 (22) | 50 |
 | `lfrdb_nvc_group` | **vegetation type**: NVC group | same plots | 4,041 / 3,985 | 114 (27) | 50 |
 | `nps_vmi_macrogroup` | **vegetation type**: NVC macrogroup | National Park Service Vegetation Mapping Inventory: field plots used to map vegetation in national parks ([README](../../datasets/NPS_VMI/README.md)) | 3,441 / 2,667 | 57 (24) | 30 |
