@@ -46,7 +46,7 @@ Dec 21 2026 notes
       take the next one within +-3 y (or the AOP-only set). **Measured 2026-12-21:** 102 eval units lack lidR (88 empty
       cookies, 14 with no point in the 11.3 m disc); fetching the 11.3 m disc from every other 3DEP / NOAA product within
       +-3 y of any of the unit's surveys recovers **98** (all but 2 DELA, 1 HARV, 1 SCBI, which have no other product):
-      gaps 0/1/2/3 y = 26/36/32/4, 82+ from 3DEP, 1 NOAA, 17 in test, median 5.0 pts/m2 (5%: 3.0). 67 of the 98 would
+      gaps 0/1/2/3 y = 26/36/32/4, nearly all from 3DEP (NOAA only at LENO), 17 in test, median 5.0 pts/m2 (5%: 3.0). 67 of the 98 would
       switch to another survey event (the one nearest the new product), so their targets change. Lidar coverage would
       go from 1,478 to 1,576 of 1,580.
     - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or
