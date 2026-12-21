@@ -155,10 +155,13 @@ h1 { font-size: 20px; margin: 0 0 4px; }
 .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px;
   padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12px; }
 .chip.on { background: var(--chip); color: var(--ink); border-color: var(--accent); }
-.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.wrap { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+/* no overflow on .wrap: an overflow box would capture the sticky header; this way it sticks to the window */
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-th { position: sticky; top: 0; background: var(--soft); font-weight: 600; font-size: 12px; z-index: 1; }
+th { background: var(--soft); font-weight: 600; font-size: 12px; }
+.main > thead th, .inner th { position: sticky; top: 0; z-index: 1; }
+.main > thead th { z-index: 3; box-shadow: 0 1px 0 var(--line); }
 th:first-child, td:first-child { text-align: left; }
 .main > tbody > tr.task { cursor: pointer; }
 .main > tbody > tr.task:hover td { background-image: linear-gradient(var(--soft), var(--soft)); background-blend-mode: multiply; }
