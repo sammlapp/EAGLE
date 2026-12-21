@@ -252,10 +252,12 @@ without links are cited from memory and not checked.
 ## Next steps
 
 - [ ] **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
-  (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
-  Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes
-  3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
+
+  (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).  
+  Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes  
+  3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the  
   eval-site exclusion afterwards, and note it in both working docs.
+- [ ] Masking should remove points entirely rather than only mask the point properties but leave their locations
 - [ ] Find out the state of `ssl_s_2gpu_2` and the Sinkhorn-bank A/B on Bridges-2; record results here.
 - [ ] Test the teacher-drift hypothesis: EMA momentum ramp 0.994 → 1.0 (Sonata) and/or a cosine lr decay.
 - [ ] Launch the full run on 8 H100s, or 2 on GPU-shared (`--gpus=h100-80:2 --cpus-per-task=24`).
@@ -276,21 +278,19 @@ without links are cited from memory and not checked.
       840_27_219). The 2026-10-29 re-split is still by `RouteID`, so this probably remains; `probe_table` drops
       cookies found in both splits. Fix by merging renumbered routes or splitting by start location.
 
-## Future training ideas (user)
+## Future training ideas
 
-- [ ] Pull a larger-radius point cloud at much lower density, e.g. a 1 km x 1 km tile at 0.1 pts/m², as a
-      landscape-context view processed in parallel with the detailed cookie; or train a separate model on these
-      coarse tiles.
+- [ ] Pull a larger-radius point cloud at much lower density, e.g. a 1 km x 1 km tile at 0.1 pts/m², as a landscape-context view processed in parallel with the detailed cookie; or train a separate model on these  
+coarse tiles.
+
 - [ ] Contrastive loss on `point_source_id`:
-    - the point cloud often has complete coverage from 2+ overlapping flight lines;
-    - these are two literal views of the same habitat on the same date;
-    - make a view per `point_source_id` and pull [1], [2] and [1 & 2] together.
-- [ ] Supervised tasks during pre-training: eBird, iNaturalist observation prediction; land-cover / habitat
-      classification.
-- [ ] Fast compression of flat regions: many ALS tiles are mostly or entirely ground. Rather than run the heavy
-      pipeline, expand such regions into a sparse surface cheaply. Whether this uses HAG or height matters: a
-      region with no points above ground can be a surface + intensity, and if planar, just elevation,
-      intensity, slope and aspect.
+  - the point cloud often has complete coverage from 2+ overlapping flight lines;
+  - these are two literal views of the same habitat on the same date;
+  - make a view per `point_source_id` and pull [1], [2] and [1 & 2] together.
+- [ ] Supervised tasks during pre-training: eBird, iNaturalist observation prediction; land-cover / habitat classification, forPT metrics
+- [ ] Fast compression of flat regions: many ALS tiles are mostly or entirely ground. Rather than run the heavy pipeline, expand such regions into a sparse surface cheaply. Whether this uses HAG or height matters: a  
+region with no points above ground can be a surface + intensity, and if planar, just elevation,  
+intensity, slope and aspect.
 
 ## Log
 
