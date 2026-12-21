@@ -17,7 +17,6 @@ the light probe reads (eagle_bench.probes.light_l2). --dry-run only prints.
 """
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -28,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from eagle_als import linear_probe as lp  # noqa: E402
 from eagle_bench import aef, feature_sets, location, probes  # noqa: E402
-from eagle_bench.tasks import lidar_radius, load_task  # noqa: E402
+from eagle_bench.tasks import lidar_radii, load_task  # noqa: E402
 
 DEFAULT_SETS = ["alphaearth_center", "naip_clay", "forpt", "lidr_std_terrain", "lidr_std"]
 
@@ -39,25 +38,14 @@ def features(name, task, fdir):
     if spec["kind"] == "aef":
         return aef.matrix_for(task.df, aef.load_points(spec["path"]), spec["pooling"])
     if spec["kind"] == "naip_clay":
-        tab = pd.read_parquet(Path(spec["path"]) / f"{task.name}.parquet").drop_duplicates("key").set_index("key")
-        cols = [c for c in tab.columns if re.fullmatch(r"e\d{4}", c)]
         tn = load_task(task.name, clip_years=(2010, 2021))  # NAIP years 2010-2021, as 02_linear_probe.py (same rows)
-        return tab[cols].reindex(aef.point_key(tn.df)).to_numpy(np.float32)
-    d = spec["path"].format(radius=f"{lidar_radius(task.name):g}")
-    emb = pd.concat([pd.read_parquet(f) for f in sorted(Path(d).glob("*.parquet"))], ignore_index=True)
-    emb = emb.drop_duplicates("als_site_id").set_index("als_site_id")
-    ex = spec.get("exclude")
-    emb = emb[[c for c in emb.columns if c != "n_input" and pd.api.types.is_numeric_dtype(emb[c])
-               and not (ex and re.search(ex, c))]]
-    emb = emb.loc[:, emb.notna().any()]
-    X = emb.reindex(task.df["als_site_id"]).to_numpy(np.float32).copy()
-    is_train = ~task.df["is_test"].to_numpy()
-    has = np.isfinite(X).any(1)  # fill undefined metrics with the train median (02_linear_probe.impute_train_median)
-    med = np.nanmedian(np.where((has & is_train)[:, None], X, np.nan), axis=0)
-    med = np.where(np.isfinite(med), med, 0.0)
-    fill = has[:, None] & ~np.isfinite(X)
-    X[fill] = np.broadcast_to(med, X.shape)[fill]
-    return X
+        f = Path(spec["path"]) / f"{task.name}.parquet"
+        if not f.exists():  # a relabelled version of another task (nlcd_level1 -> nlcd)
+            f = f.with_name(f"{task.meta.get('features_of', task.name)}.parquet")
+        tab = pd.read_parquet(f)
+        return feature_sets.naip_matrix(tab, aef.point_key(tn.df), tn.df["radius_m"])[0]
+    X = feature_sets.cookie_matrix(task.df["als_site_id"], lidar_radii(task.df), spec["path"], spec.get("exclude"))
+    return feature_sets.impute_train_median(X, ~task.df["is_test"].to_numpy())
 
 
 def cv_curve(X, Y, kind, seeds, col_weight=None):

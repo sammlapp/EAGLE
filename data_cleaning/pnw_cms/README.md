@@ -223,8 +223,9 @@ when the table is registered.
 ## Decisions needed before export
 
 1. **Targets**: confirm the recommended set (and measured vs `_imp` heights).
-2. **Radius**: one disc per task (registry `radius`), but plots are 11.3-17.9 m (12.7 m for the 886 CoosBay plots).
-   Options: 12.7 m for all, the plot area's radius per row (needs `eagle_bench` support), or a fixed larger disc.
+2. ~~Radius~~ **decided 2026-12-21 (user): each plot's own radius.** `06_export.py` writes `radius_m` (0.1 m: 11.3 m 310 plots,
+   12.7 m 886, 16.1 m 112, 16.9 m 141, 17.9 m 208); the registry entry needs `radius_col: radius_m`. Lidar is cropped and NAIP
+   pooled per plot. Plot size is constant within a project, so disc-size effects on the features are confounded with project.
 3. **Split**: protocol split has test share 0.39; keep it (and say so) or not.
 4. **StJoe** (0.56 pts/m2, no return numbers): keep, flag or drop.
 5. **Datum**: accept as unverified, or ask the authors (contact in the metadata).

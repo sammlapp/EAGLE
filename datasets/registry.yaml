@@ -24,6 +24,9 @@
 #   notes       anything a user of the table must know
 #   radius      radius of the area around each point to be analyzed for the benchmark task (meters, default 50); for
 #               plot surveys, the plot radius (BLM AIM: 22.9 m = the 75 ft NRI plot)
+#   radius_col  optional: column with each row's own radius (meters; protocol name radius_m), for surveys whose plots differ
+#               in size. Lidar and NAIP features are then cropped / pooled per row. Rounded to 0.1 m (features are stored
+#               per radius); null rows use `radius`, which must be set if there are any
 nlcd:
   path: datasets/NLCD_eval/nlcd_lidar_eval.parquet
   lat: lat

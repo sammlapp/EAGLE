@@ -7,8 +7,10 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, disc radius (plots 11.3-17.9 m; 12.7 m for 886 CoosBay plots),
-  split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
+- **Variable radius, which other tasks (2026-12-21)**: OFO recommended (needs the table rebuilt at each plot's inscribed disc:
+  177 stem-mapped, lidar-matched plots hold a disc >= 11 m, vs 116 at 30 m); NPS VMI not (1,634 of 6,264 rows have plot
+  dimensions, 2.8-40 m); VegBench and LFRDB have no plot size in the eval table (raw files not on Delta).
+- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
   N = 3 -> 1,659 plots). Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
 
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
@@ -75,6 +77,10 @@ open questions, results and the dated log. Newest first in each log.
    AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
 
 ## Decisions (user)
+
+- **Radius per plot (2026-12-21, user):** a table may give each row its own analysis radius (registry `radius_col`, column
+  `radius_m`, rounded to 0.1 m); lidR, ForPT and NAIP use it, `Task.df.radius_m` carries it. Tables without it keep one
+  radius. Extends the 2026-11-12 decision below. First user: `pnw_cms` (11.3-17.9 m).
 
 - **Targets changed (2026-12-18, user):** `dead_ba_fraction` dropped from neon_vst (now 12 targets) and pnw_cms (redundant
   with snag basal area); conifer and hardwood basal area replaced by `conifer_ba_fraction` (own group `composition`) in
@@ -379,6 +385,14 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): radius per plot
+
+- `registry.row_radii`, `tasks.lidar_radii`, `feature_sets.cookie_matrix` / `naip_matrix` (shared by `02` and `14`); `04`, `05`,
+  `09` take the radii per row. Storage unchanged (`r<R>/` dirs; NAIP tables have one row per point and radius).
+- Checked: feature matrices of 6 existing tasks x 4 sets and the site / radius pairs identical before and after; PNW CMS
+  trial (59 cookies lidR, 30 points NAIP, light probe) with a test registry entry. ForPT: only its crop was checked, no GPU run.
+- Found: the `blm_aim` NAIP table is still pooled at 50 m, not the registry's 22.9 m (next step 0); the probe now warns.
 
 ### 2026-12-21 (NCSA Delta): coarser NLCD tasks
 

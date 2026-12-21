@@ -8,7 +8,8 @@ A task is a table of labeled locations with a fixed train/test split and one or 
 
 `Task.df` has one row per labeled location with `lat`, `lon`, `year` (survey year), `emb_year` (year of
 annual imagery to use: `year` clipped to the range given by `clip_years`, default 2017-2025 for
-AlphaEarth), `is_test` and, where the lidar match exists, `als_site_id`. `Task.y` is aligned to `df`.
+AlphaEarth), `is_test`, `radius_m` (analysis disc radius of the row: the plot's own where the registry entry has a
+`radius_col`, else the table's one radius) and, where the lidar match exists, `als_site_id`. `Task.y` is aligned to `df`.
 
 Every split is the one stored with the dataset (spatial hold-out); nothing here re-splits.
 Paths, column names and the split rule come from datasets/registry.yaml (`eagle_als.registry`); a loader only
@@ -38,7 +39,7 @@ class Task:
 
     name: str
     kind: str  # multiclass | multilabel | regression
-    df: pd.DataFrame  # lat, lon, year, emb_year, is_test, als_site_id (if known)
+    df: pd.DataFrame  # lat, lon, year, emb_year, is_test, radius_m, als_site_id (if known)
     y: pd.DataFrame
     description: str = ""
     meta: dict = field(default_factory=dict)
@@ -80,12 +81,14 @@ def load_task(name, clip_years=(2017, 2025)):
 
 
 def _frame(df, lat, lon, year, is_test, als="als_site_id", extra=()):
-    """Standard location frame (lat, lon, year, is_test[, als_site_id, extra...]) from the named columns of `df`."""
+    """Standard location frame (lat, lon, year, is_test, radius_m[, als_site_id, extra...]) from the named columns of `df`
+    (`radius_m` is added by `_table`)."""
     out = pd.DataFrame({
         "lat": df[lat].to_numpy(float),
         "lon": df[lon].to_numpy(float),
         "year": df[year].to_numpy(float),
         "is_test": np.asarray(is_test, dtype=bool),
+        "radius_m": df["radius_m"].to_numpy(float),
     })
     if als in df:
         out["als_site_id"] = df[als].to_numpy()
@@ -95,9 +98,11 @@ def _frame(df, lat, lon, year, is_test, als="als_site_id", extra=()):
 
 
 def _table(name, query=None):
-    """Registry table `name` with its row filter applied: (df, spec, is_test aligned to df)."""
+    """Registry table `name` with its row filter applied: (df, spec, is_test aligned to df). `df` gets a `radius_m`
+    column, the analysis disc radius of each row (registry.row_radii)."""
     spec = registry.get(name)
     df = registry.read(name)
+    df = df.assign(radius_m=registry.row_radii(df, name))
     if query is not None:
         df = df.query(query)
     return df, spec, registry.is_test(df, spec)
@@ -195,7 +200,7 @@ def _butterflies():
     df = df[df["count"] > 0]
     sites = df.groupby("EAGLE_site_index").agg(
         lat=(spec["lat"], "first"), lon=(spec["lon"], "first"), year=(spec["year"], "mean"),
-        test_split=("test_split", "first"), als_site_id=(spec["als_id"], "first"))
+        test_split=("test_split", "first"), als_site_id=(spec["als_id"], "first"), radius_m=("radius_m", "first"))
     y = pd.crosstab(df["EAGLE_site_index"], df["Reported species name"]).reindex(sites.index).gt(0).astype(int)
     sites = sites.reset_index(drop=True)
     return Task("butterflies_occurrence", "multilabel", _frame(sites, "lat", "lon", "year", sites["test_split"]),
@@ -258,26 +263,24 @@ task("neon_vst")(lambda: _regression("neon_vst", "neon_vst", "NEON vegetation st
                                      "tree size, density and inequality, small stems, heights"))
 
 
-# Lidar features use the task's disc radius capped at the cached cookie's radius (decision 2026-11-12: 100 m for this
+# Lidar features use each row's disc radius capped at the cached cookie's radius (decision 2026-11-12: 100 m for this
 # evaluation run; BBS 150 m and SatBird 300 m are capped, see benchmarking_working_doc.md).
 LIDAR_MAX_RADIUS = 100.0
 
 
-def lidar_radius(task_or_table, cap=LIDAR_MAX_RADIUS):
-    """Disc radius (m) of the lidar features for a task (or registry table): its registry radius, capped."""
-    reg = registry.load_registry()
-    table = task_or_table if task_or_table in reg else registry.table_of_task(task_or_table)
-    return min(registry.table_radius(table), cap)
+def lidar_radii(df, cap=LIDAR_MAX_RADIUS):
+    """Disc radius (m) of the lidar features of each row of `df` (a Task.df or a `_table` frame): `radius_m`, capped."""
+    return df["radius_m"].clip(upper=cap)
 
 
 def lidar_site_radii(cap=LIDAR_MAX_RADIUS):
-    """DataFrame (als_site_id, radius_m): every (cookie, disc radius) pair the benchmark needs. A site shared by
-    tables with different radii appears once per radius."""
+    """DataFrame (als_site_id, radius_m): every (cookie, disc radius) pair the benchmark needs. A site used with
+    different radii (by several tables, or by plots of different size in one table) appears once per radius."""
     parts = []
     for name in registry.load_registry():
         df, spec, _ = _table(name)
         if spec["als_id"] not in df:
             continue
-        ids = df[spec["als_id"]].dropna().astype(str).unique()
-        parts.append(pd.DataFrame({"als_site_id": ids, "radius_m": lidar_radius(name, cap)}))
+        d = pd.DataFrame({"als_site_id": df[spec["als_id"]], "radius_m": lidar_radii(df, cap)}).dropna(subset="als_site_id")
+        parts.append(d.astype({"als_site_id": str}).drop_duplicates())
     return pd.concat(parts, ignore_index=True).drop_duplicates()

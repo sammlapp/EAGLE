@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from eagle_als import registry
+from eagle_bench.feature_sets import radius_label
 from eagle_bench.tasks import DATASETS, REPO_ROOT, TASKS, load_task
 
 OUT = DATASETS / "overview.html"
@@ -198,8 +199,8 @@ def build(task_names):
         yrs = df["year"].dropna()
         datasets.append({
             "table": table, "title": TABLE_TITLES.get(table, table), "heading": heading, "readme": readme,
-            "path": spec["path"], "radius": clean(registry.table_radius(table)),
-            "radius_set": "radius" in spec, "crs": spec.get("source_crs"), "crs_status": spec.get("crs_status"),
+            "path": spec["path"], "radius": radius_label(registry.row_radii(df, table)),
+            "radius_set": "radius" in spec or "radius_col" in spec, "crs": spec.get("source_crs"), "crs_status": spec.get("crs_status"),
             "split": spec.get("split"), "notes": spec.get("notes"), "figures": figures(folder),
             "years": year_counts(df), "year_range": [clean(yrs.min()), clean(yrs.max())] if len(yrs) else None,
             "map": map_points(df, tr), "tasks": d["tasks"],

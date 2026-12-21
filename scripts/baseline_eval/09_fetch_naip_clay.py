@@ -1,17 +1,18 @@
-"""Clay v1.5 NAIP embeddings averaged over a disc around every benchmark point, one disc radius per task.
+"""Clay v1.5 NAIP embeddings averaged over a disc around every benchmark point, at the row's analysis radius.
 
     python scripts/baseline_eval/09_fetch_naip_clay.py --out $BENCH/naip_clay --workers 16
     python scripts/baseline_eval/02_linear_probe.py --features naip_clay --n-jobs 4
 
-Radii (metres, 0 = the chip under the point) are the `radius` of each task's table in datasets/registry.yaml (task ->
-table by name prefix: lfrdb_ecosys -> lfrdb); blank ones use --default-radius (50 m). A file of
+Radii (metres, 0 = the chip under the point) are each row's `radius_m` (eagle_bench.tasks): the plot's own radius if the
+task's table has a `radius_col` in datasets/registry.yaml, else the table's `radius`; blank ones use --default-radius
+(50 m). Chips are >= 154 m wide, so plot-sized radii mostly return the chip under the point whatever the radius. A file of
 ~3.6 MB is downloaded for every NAIP quarter-quad a disc touches, used for the points that need it and dropped: the
 chips are not stored. What is kept in <out>:
   naip_index.parquet           list of the ~1.2 M files (built once, 3 min)
   partial/part_<n>.npz         resume checkpoint: per (point, radius, file) matched samples and weighted sum
 and the result goes to --pooled-out (default <features dir>/naip_clay, eagle_bench.feature_sets; <out>/pooled with
 --max-points):
-  <task>.parquet               key, lat, lon, emb_year, radius, naip_year, coverage, e0000..e1023
+  <task>.parquet               one row per (key, radius): key, lat, lon, emb_year, radius, naip_year, coverage, e0000..e1023
 Changing a radius or adding points only fetches the files whose (point, radius) pairs are not in partial/ yet.
 `coverage` = share of the disc's samples that fell on a chip (NaN-free rows need > 0). `naip_year` is the image year
 at the point. Rerunning with everything done just rewrites the pooled tables.
@@ -34,16 +35,16 @@ from eagle_bench import aef, feature_sets, naip_clay as N  # noqa: E402
 from eagle_bench.tasks import TASKS, load_task  # noqa: E402
 
 
-def task_radii(tasks, override=None, default=50.0):
-    """{task: disc radius in metres}: the `radius` of the task's registry table (or the override yaml: task or table -> radius), else `default`."""
-    reg, over, out = registry.load_registry(), (override or {}), {}
-    for t in tasks:
-        table = registry.table_of_task(t)
-        r = over.get(t, over.get(table, reg[table].get("radius")))
-        out[t] = float(default if r is None else r)
-        if r is None:
-            print(f"[naip] no radius for {t} (table {table}) in the registry: using the default {default:.0f} m", flush=True)
-    return out
+def row_radii(name, df, override=None, default=50.0):
+    """Disc radius (m) of each row of `df` (the Task.df of task `name`): the override yaml's value (task or table ->
+    metres) if it has one, else the row's `radius_m` (registry `radius_col` or `radius`), else `default`."""
+    over, table = override or {}, registry.table_of_task(name)
+    spec = registry.get(table)
+    r = over.get(name, over.get(table))
+    if r is None and spec.get("radius") is None and spec.get("radius_col") is None:
+        print(f"[naip] no radius for {name} (table {table}) in the registry: using the default {default:.0f} m", flush=True)
+        r = default
+    return df["radius_m"] if r is None else pd.Series(float(r), index=df.index)
 
 
 def load_partials(pdir):
@@ -81,7 +82,7 @@ def main():
     pooled = Path(a.pooled_out) if a.pooled_out else (
         out / "pooled" if a.max_points else feature_sets.features_dir(a.features_dir) / "naip_clay")
     pooled.mkdir(parents=True, exist_ok=True)
-    radii = task_radii(a.tasks, yaml.safe_load(open(a.radii)) if a.radii else None, a.default_radius)
+    override = yaml.safe_load(open(a.radii)) if a.radii else None
 
     # ---- points: one row per (lat, lon, target year), with every radius some task wants for it
     frames = {}
@@ -89,7 +90,7 @@ def main():
         t = load_task(name, clip_years=N.YEARS)
         df = t.df[["lat", "lon", "emb_year"]].copy()
         df["key"] = aef.point_key(df)
-        df["radius"] = radii[name]
+        df["radius"] = row_radii(name, t.df, override, a.default_radius)
         frames[name] = df
     allp = pd.concat(frames.values(), ignore_index=True)
     pts = allp.drop_duplicates("key").drop(columns="radius").reset_index(drop=True)
@@ -97,8 +98,8 @@ def main():
         pts = pts.sample(min(a.max_points, len(pts)), random_state=0).reset_index(drop=True)
     want = allp[allp["key"].isin(set(pts["key"]))].drop_duplicates(["key", "radius"])  # (key, radius) to compute
     pts["rmax"] = pts["key"].map(want.groupby("key")["radius"].max())
-    print(f"[naip] {len(pts)} points, {len(want)} (point, radius) pairs; radii: "
-          f"{radii}", flush=True)
+    labels = {name: feature_sets.radius_label(df["radius"]) for name, df in frames.items()}  # "30" or "11.3-17.9"
+    print(f"[naip] {len(pts)} points, {len(want)} (point, radius) pairs; radii (m): {labels}", flush=True)
 
     index = N.build_index(out) if a.rebuild_index else N.load_index(out)  # one row per file: key, size, year, cell
     cells = N.CellFiles(index)  # cell -> {year: file}; picks the year nearest to a target
@@ -185,11 +186,11 @@ def main():
     emb[tot_n == 0] = np.nan  # a disc with no chip under any sample has no embedding
     res = pd.concat([res, emb], axis=1).set_index(["key", "radius"])
     for name, df in frames.items():
-        sub = df.drop_duplicates("key")
+        sub = df.drop_duplicates(["key", "radius"])
         tab = sub.join(res, on=["key", "radius"], how="left").drop(columns="n")
         tab.to_parquet(pooled / f"{name}.parquet")
         have = tab[cols[0]].notna()
-        print(f"[naip] pooled {name} (radius {sub['radius'].iat[0]:.0f} m): {have.sum()}/{len(tab)} points with an embedding; "
+        print(f"[naip] pooled {name} (radius {labels[name]} m): {have.sum()}/{len(tab)} points with an embedding; "
               f"median coverage {tab.loc[have, 'coverage'].median():.2f}; "
               f"|NAIP year - target| median {(tab.loc[have, 'naip_year'] - tab.loc[have, 'emb_year']).abs().median():.0f}",
               flush=True)

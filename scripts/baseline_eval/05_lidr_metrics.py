@@ -10,11 +10,11 @@ prints "[lidr] r=<R> m: N done, 0 cached cookies to process" per radius. Directl
 
     pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src python scripts/baseline_eval/05_lidr_metrics.py \
         --cache $WORK/benchmarking/als_cache --workers 28     # writes <features dir>/lidr_stdmetrics/r<R>
-    ... --radii 22.9                    # only the sites of tables with this (capped) radius
+    ... --radii 22.9                    # only the sites used at this (capped) radius
     ... --limit 50                      # trial
 
---radius-m defaults to "task": each site is computed at the registry radius of every table that uses it (capped at 100
-m, eagle_bench.tasks.lidar_site_radii) and written to r<radius>/. A number (--radius-m 50) computes that disc for
+--radius-m defaults to "task": each site is computed at the analysis radius of every table row that uses it (the plot's own
+radius for tables with a registry `radius_col`; capped at 100 m, eagle_bench.tasks.lidar_site_radii) and written to r<radius>/. A number (--radius-m 50) computes that disc for
 EVERY site into the same r<radius>/ dir, mixing in sites whose tasks use another radius: only for experiments, and
 then with a separate --out (an argument-less run did this by accident, 2026-11-28).
 
@@ -23,7 +23,7 @@ scripts/baseline_eval/lidr_metrics.R in the lidR pixi env (envs/lidr), and save
 <out>/r<radius>/part_*.parquet (one row per als_site_id, ~--part-rows rows per part; see the R script for the columns).
 Dirs written before 2026-11-30 (one file per batch, 25k files in r100) were merged with 13_compact_shards.py.
 Memory: 100 m cookies have up to ~1M points; 92 workers x batch 10 was OOM-killed in 180 GB, 64 x 2 worked.
-Probe with and without the terrain columns ({radius} = each task's lidar radius). Intensity metrics (i*), n and area are
+Probe with and without the terrain columns ({radius} = each row's lidar radius). Intensity metrics (i*), n and area are
 stored but excluded from the probe (uncalibrated across collections / pulse density; decision 2026-11-29):
 
     python scripts/baseline_eval/02_linear_probe.py --features lidr_std_terrain     # excludes ^i|^n$|^area$
@@ -78,7 +78,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=str(BENCH / "als_cache"))
     ap.add_argument("--out", default=str(features_dir() / "lidr_stdmetrics"))  # eagle_bench.feature_sets
-    ap.add_argument("--radius-m", default="task", help="'task' (registry radius per task, capped; default) or a disc radius "
+    ap.add_argument("--radius-m", default="task", help="'task' (each row's analysis radius, capped; default) or a disc radius "
                     "in m for every site (experiments only: use a separate --out)")
     ap.add_argument("--radii", default=None, help="with --radius-m task: only these radii (comma list)")
     ap.add_argument("--batch", type=int, default=100)

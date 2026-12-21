@@ -6,6 +6,7 @@
     is_test = registry.is_test(df, spec)     # bool Series, whatever the table's split column looks like
     registry.eval_sites()                    # [(path, lat_col, lon_col), ...] for pre-training exclusion
     registry.task_radius("vegbench_group")   # analysis disc radius (m) of a benchmark task's table
+    registry.row_radii(df, "pnw_cms")        # analysis disc radius (m) of each row (per plot where the table has it)
     registry.targets("blm_aim")              # regression target columns (from the CSV the entry's `targets` names)
 """
 
@@ -19,6 +20,7 @@ from eagle_als.sites import read_table
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = REPO_ROOT / "datasets/registry.yaml"
 DEFAULT_RADIUS = 50.0  # metres, for tables without a `radius` (documented in registry.yaml)
+RADIUS_DECIMALS = 1  # per-row radii are rounded to 0.1 m: features are stored per radius (r12.7/), so radii are keys
 
 
 def load_registry():
@@ -81,9 +83,33 @@ def table_of_task(task):
 
 
 def table_radius(table, default=DEFAULT_RADIUS):
-    """Analysis disc radius (m) of a registry table; `default` if it has none."""
+    """Analysis disc radius (m) of a registry table; `default` if it has none. Tables with a `radius_col` have one radius
+    per row (row_radii); for them this is only the fallback."""
     r = load_registry()[table].get("radius")
     return float(default if r is None else r)
+
+
+def row_radii(df, table, default=DEFAULT_RADIUS):
+    """Analysis disc radius (m) of every row of `df` (rows of registry table `table`), as a float Series.
+
+    If the registry entry has a `radius_col`, that column rounded to RADIUS_DECIMALS, with the entry's `radius` where it
+    is null; else the table's one radius. Raises on a missing column, a radius <= 0, or nulls without a `radius` to fall
+    back on (a plot survey's missing plot size should not silently become the 50 m default).
+    """
+    spec = load_registry()[table]
+    col = spec.get("radius_col")
+    if col is None:
+        return pd.Series(table_radius(table, default), index=df.index, dtype=float)
+    if col not in df:
+        raise KeyError(f"{table}: radius_col {col!r} is not a column of the table")
+    r = df[col].astype(float).round(RADIUS_DECIMALS)
+    if r.isna().any():
+        if spec.get("radius") is None:
+            raise ValueError(f"{table}: {int(r.isna().sum())} rows without {col!r} and no `radius` to use for them")
+        r = r.fillna(float(spec["radius"]))
+    if (r <= 0).any():
+        raise ValueError(f"{table}: {int((r <= 0).sum())} rows with {col!r} <= 0")
+    return r
 
 
 def task_radius(task, default=DEFAULT_RADIUS):

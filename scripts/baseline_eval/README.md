@@ -44,7 +44,8 @@ Reusable code is in [`src/eagle_bench/`](../../src/eagle_bench/README.md); the s
 - **Rare classes** (`--min-counts`, default 20 and 1). A class or species is scored only if it has at least this many
   locations in both train and test: 20 gives the well-sampled classes, 1 gives all of them.
 - **Area per location (radius).** Each table has an analysis radius (the plot radius for plot surveys, otherwise
-  chosen per dataset; default 50 m). Features that describe an area (aerial imagery, lidar) are averaged over a disc of
+  chosen per dataset; default 50 m). A survey whose plots differ in size can give each row its own radius (registry
+  `radius_col`, protocol column `radius_m`; none registered yet, `pnw_cms` will be the first). Features that describe an area (aerial imagery, lidar) are averaged over a disc of
   that radius around the location. Features of a single point (AlphaEarth centre pixel, location encodings) use the
   point. Lidar is capped at the cookie's 100 m, so for BBS (150 m) and SatBird (300 m) lidar covers a smaller area than
   the aerial imagery.
@@ -179,7 +180,7 @@ bootstrap interval (method and reasoning in the docstring of `02_linear_probe.py
 (`results/light/<model>+loc/`; all three probes at the fixed l2, the two blocks rescaled so the concatenation has the
 same total variance as unweighted features, because no CV is there to absorb the block weights).
 
-`{radius}` is replaced by each task's lidar radius. `02_linear_probe.py` rewrites `results/<model>/summary.*` with
+`{radius}` is replaced by each row's lidar radius (a task with a `radius_col` reads several `r<R>` dirs). `02_linear_probe.py` rewrites `results/<model>/summary.*` with
 only the tasks it ran, so always run all tasks of a feature set together.
 
 Radii: `04` and `05` default to `--radius-m task`. A numeric `--radius-m` computes that disc for every site into the

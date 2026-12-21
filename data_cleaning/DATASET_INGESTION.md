@@ -54,6 +54,7 @@ One parquet file, one row per labeled location and visit, no row without a usabl
 | id column (`plot_id`, `survey_point_id`, ...) | str | unique per row; the dataset's own id |
 | `lat`, `lon` | float | WGS84 decimal degrees, at the dataset's precision (no rounding) |
 | `year` | int | survey year (add `month` if known) |
+| `radius_m` | float, optional | analysis disc radius of the row (m), for plot surveys whose plots differ in size: the plot radius, or for other shapes the radius of the circle of equal area. Name it in the registry (`radius_col: radius_m`); lidar and NAIP features are then cropped per plot (rounded to 0.1 m). One size for all plots: leave it out and set the registry `radius` |
 | label columns | str / float | primary target first. Classification: string class names, optionally with `<level>_code` columns. Regression: numeric, units in the name (`tree_cover_pct`, `tree_height_m`). Missing = null, never a placeholder string |
 | split column | bool or str | `test_split` (True = test), or `split` with `train`/`val`/`test` plus `test_type` where there are several test sets. Whole spatial blocks or the source's split; never random rows |
 | `product_name_AWS` | str | name of the 3DEP project covering the location |

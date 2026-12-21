@@ -4,10 +4,11 @@
 
 Reads datasets/raw/PNW_CMS/derived/plots_matched.parquet (02) and targets.yaml. Rows: plots with a lidar year gap <= 3 y,
 without the `suspect_tally` plots and without --drop-projects. The split is the one made in 02 (eagle_als.splits,
-0.25 degree blocks). The disc radius is not set here: it is the registry entry's `radius`.
+0.25 degree blocks). `radius_m` is each plot's own radius (plots are 11.3-17.9 m; user 2026-12-21), rounded to 0.1 m as in
+eagle_als.registry; the registry entry names it with `radius_col: radius_m`.
 
 Writes <out> (default datasets/PNW_CMS_eval/):
-  pnw_cms_eval.parquet       one row per plot: plot_id, lat, lon, year, targets, test_split, plot and lidar metadata
+  pnw_cms_eval.parquet       one row per plot: plot_id, lat, lon, year, radius_m, targets, test_split, plot and lidar metadata
   targets.csv                targets with unit, group, train / test counts, share of zeros (registry `targets`)
   split_projects.csv         plots per project and split
   imagery_year_gap.csv       plots per gap (years) between the survey and the AlphaEarth year used (2017-2025), and split
@@ -24,7 +25,7 @@ HERE = Path(__file__).parent
 DERIVED = ROOT / "datasets/raw/PNW_CMS/derived"
 UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index",
          "_pct": "%", "n_species_live": "species"}
-META = ["project", "plot_type", "fvs_variant", "plot_area_m2", "plot_radius_m", "footprint_radius_m", "n_subplots",
+META = ["project", "plot_type", "fvs_variant", "plot_area_m2", "footprint_radius_m", "n_subplots",
         "no_tree_records", "n_live_records", "ht_measured_frac", "dominant_species", "split_block"]
 LIDAR = ["lidar_source", "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "signed_year_diff", "als_site_id",
          "source_lidar_year", "same_acquisition_year"]
@@ -63,7 +64,9 @@ def main(out, drop_projects):
         print(f"[06] {label}: {len(x)}")
     d = steps[-1][1].sort_values("plot_id").reset_index(drop=True)
     assert not d.plot_id.duplicated().any() and not d.als_site_id.duplicated().any()
-    cols = ["plot_id", "lat", "lon", "year"] + targets + ["test_split"]
+    assert (d.n_subplots == 1).all(), "multi-subplot plots: one disc of the subplot radius does not cover them"
+    d["radius_m"] = d.plot_radius_m.round(1)
+    cols = ["plot_id", "lat", "lon", "year", "radius_m"] + targets + ["test_split"]
     d = d[cols + [c for c in META + LIDAR if c not in cols]]
     d.to_parquet(out / "pnw_cms_eval.parquet", index=False)
 
@@ -87,6 +90,7 @@ def main(out, drop_projects):
           f"{len(ex)} exclusion points -> {out}")
     print(t[["column", "unit", "group", "n_train", "n_test", "frac_zero"]].to_string(index=False))
     print(sp.to_string())
+    print("[06] plots per radius_m:", d.radius_m.value_counts().sort_index().to_dict())
 
 
 if __name__ == "__main__":

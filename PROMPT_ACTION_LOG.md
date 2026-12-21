@@ -1283,3 +1283,13 @@ User: the benchmark needs even easier tasks; add the coarser NLCD classification
 
 - New tasks `nlcd_level1` (8 Level I classes) and `nlcd_forest` (woody wetlands left out) on the `nlcd` points; `forest_class` column added to the NLCD table (rows, split and lidar matches unchanged) and to its build script. No features recomputed: `02_linear_probe.py` reads the `nlcd` NAIP table for both (`meta["features_of"]`).
 - `16_splice_task_results.py` keeps result rows in benchmark task order. Light probes (with and without location) run in allocation 25541234 (job 25543353 cancelled while pending) and spliced into `results/light/`.
+
+## 2026-12-21 (radius per plot)
+
+### Prompt
+
+User: PNW CMS shows we need a variable plot size per row; add radius as a plot-level entry in the task table, crop the lidar and NAIP inputs with it, and report ambiguities; other candidates OFO, maybe LFRDB, VegBench, NPS VMI.
+
+### Actions
+
+- Registry field `radius_col`; `Task.df.radius_m`; per-row radii in `04`, `05`, `09`, `02`, `14`, `15` and `validate_datasets.py`; `pnw_cms/06_export.py` writes `radius_m`. PNW CMS not exported or registered (targets, split, StJoe, datum open). Candidate review in `benchmarking_working_doc.md`.

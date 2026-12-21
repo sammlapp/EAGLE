@@ -4,7 +4,7 @@
     pixi run python scripts/validate_datasets.py lfrdb nlcd
 
 Per table: file and columns present, coordinates (range, region, swapped lat/lon), CRS status recorded in the
-registry, null ids, split column (both sides present, test share), lidar columns (year gap <= 3, cookie id).
+registry, null ids, split column (both sides present, test share), lidar columns (year gap <= 3, cookie id), analysis radius.
 """
 
 import sys
@@ -47,6 +47,14 @@ def check(name):
     for col in ("product_name_AWS", "collection_year_AWS", "year_diff_AWS", spec["als_id"]):
         if col not in df and not (col == "year_diff_AWS" and "year_diff_AWS_max" in df):
             warn.append(f"no {col} column")
+    try:
+        r = registry.row_radii(df, name)
+        info["radius_m"] = f"{r.min():g}" if r.nunique() == 1 else f"{r.min():g}-{r.max():g} ({r.nunique()} sizes)"
+        if spec.get("radius_col") and df[spec["radius_col"]].isna().any():
+            warn.append(f"{int(df[spec['radius_col']].isna().sum())} rows without {spec['radius_col']}: "
+                        f"use the table radius {spec['radius']:g} m")
+    except (KeyError, ValueError) as e:
+        warn.append(f"radius: {e}")
     gap = df.get("year_diff_AWS", df.get("year_diff_AWS_max"))
     if gap is not None and (gap.max() > 3):
         warn.append(f"year_diff_AWS up to {int(gap.max())} (protocol: <= 3; document if intended)")

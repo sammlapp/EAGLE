@@ -1,6 +1,6 @@
 """Embed every cached benchmark cookie with the frozen ForPT backbone (GPU; resumable).
 
-    python scripts/baseline_eval/04_embed_forpt.py                            # each task's radius, capped at 100 m (default)
+    python scripts/baseline_eval/04_embed_forpt.py                            # each row's analysis radius, capped at 100 m (default)
     python scripts/baseline_eval/04_embed_forpt.py --radii 100                # only the sites needing 100 m
     python scripts/baseline_eval/04_embed_forpt.py --radius-m 50 --out <dir>  # one disc for EVERY site (experiments only:
                                                                               # it mixes into r50_z otherwise)
@@ -9,7 +9,8 @@
 
 Reads cookies from <cache>/cookies (eagle_als.cache layout, built from 03_lidar_sites.py's table) and writes
 <out>/r<radius>_<height>/part_*.parquet (one directory per radius; `--radius-m task` fills r15, r30, r50, r100 with
-the sites of the tables using that radius, eagle_bench.tasks.lidar_site_radii): als_site_id, n_input (points after crop + 5 cm grid), f0000..f1007.
+the sites used at that radius, eagle_bench.tasks.lidar_site_radii; a table with plots of
+several sizes, registry `radius_col`, is spread over several of them): als_site_id, n_input (points after crop + 5 cm grid), f0000..f1007.
 Cookies already in a shard are skipped. Cookies are packed into forward passes of up to --point-budget points
 (the per-pass overhead dominates on small clouds). See eagle_bench/forpt.py for the preprocessing.
 """
@@ -39,7 +40,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=str(BENCH / "als_cache"))
     ap.add_argument("--out", default=str(features_dir() / "forpt"))  # eagle_bench.feature_sets
-    ap.add_argument("--radius-m", default="task", help="'task' (registry radius per task, capped; default) or a disc radius "
+    ap.add_argument("--radius-m", default="task", help="'task' (each row's analysis radius, capped; default) or a disc radius "
                     "in m for every site (experiments only: use a separate --out)")
     ap.add_argument("--radii", default=None, help="with --radius-m task: only these radii (comma list)")
     ap.add_argument("--height", default="z", choices=["z", "hag"])

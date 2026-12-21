@@ -39,10 +39,11 @@ task are matched on `task.df.als_site_id` (rows without a cookie count as n_no_e
 
     python scripts/baseline_eval/02_linear_probe.py --embeddings $BENCH/embeddings/forpt/r50_z --model forpt_r50_z
     python scripts/baseline_eval/02_linear_probe.py --embeddings '$BENCH/embeddings/forpt/r{radius}_z' --model forpt
-        ("{radius}" = each task's lidar radius: registry radius capped at 100 m, eagle_bench.tasks.lidar_radius)
+        ("{radius}" = each row's lidar radius: its analysis radius capped at 100 m, eagle_bench.tasks.lidar_radii;
+         a table with a registry `radius_col` has one per plot, so its rows come from several r<R> dirs)
 
-Clay v1.5 NAIP embeddings, disc-averaged per point with a radius per task (from 09_fetch_naip_clay.py; the
-radius is read from the pooled tables): `--features naip_clay` (or `--naip-clay <dir of <task>.parquet>`).
+Clay v1.5 NAIP embeddings, disc-averaged per point at the row's analysis radius (from 09_fetch_naip_clay.py; rows are
+matched on point and radius): `--features naip_clay` (or `--naip-clay <dir of <task>.parquet>`).
 
 What a feature set adds beyond location (--with-location)
 ---------------------------------------------------------
@@ -95,7 +96,6 @@ features measured at the site (imagery, lidar).
 """
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
@@ -105,7 +105,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from eagle_bench import aef, feature_sets, location, probes  # noqa: E402
-from eagle_bench.tasks import TASKS, lidar_radius, load_task  # noqa: E402
+from eagle_bench.tasks import TASKS, lidar_radii, load_task  # noqa: E402
 
 HEADLINE = dict(multiclass=["bal_acc", "macro_f1", "acc", "chance", "n_classes"],
                 multilabel=["mean_auroc", "mean_ap", "mean_prevalence", "n_species"],
@@ -158,19 +158,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     if a.embeddings:
-        emb_cache = {}
-
-        def cookie_embeddings(d):
-            """Feature table (index als_site_id) of one directory of shards, loaded once."""
-            if d not in emb_cache:
-                emb = pd.concat([pd.read_parquet(f) for f in sorted(Path(d).glob("*.parquet"))], ignore_index=True)
-                emb = emb.drop_duplicates("als_site_id").set_index("als_site_id")
-                emb = emb[[c for c in emb.columns if c != "n_input" and pd.api.types.is_numeric_dtype(emb[c])
-                           and not (a.exclude and re.search(a.exclude, c))]]
-                emb_cache[d] = emb.loc[:, emb.notna().any()]  # all-NaN columns carry nothing
-                print(f"[probe] {d}: {len(emb)} cookie embeddings, {emb_cache[d].shape[1]} features", flush=True)
-            return emb_cache[d]
-
+        emb_cache = {}  # feature tables per radius directory, shared by the tasks
         a.pooling = ["cookie"]
     elif a.naip_clay:
         a.pooling = ["naip"]
@@ -186,21 +174,20 @@ def main():
         for pooling, min_count in [(p, m) for p in a.pooling for m in scenarios]:
             if a.embeddings:
                 ids = task.df["als_site_id"] if "als_site_id" in task.df else pd.Series(index=task.df.index, dtype=object)
-                # "{radius}" in the path = the task's lidar disc radius (registry radius capped at 100 m)
-                d = a.embeddings.format(radius=f"{lidar_radius(name):g}")
-                pooling = f"cookie_r{lidar_radius(name):g}m" if "{radius}" in a.embeddings else "cookie"
-                emb = cookie_embeddings(d)
-                X = emb.reindex(ids).to_numpy(np.float32)
-                X = impute_train_median(X, ~task.df["is_test"].to_numpy())
+                # "{radius}" in the path = each row's lidar disc radius (its analysis radius capped at 100 m)
+                radii = lidar_radii(task.df)
+                pooling = f"cookie_r{feature_sets.radius_label(radii)}m" if "{radius}" in a.embeddings else "cookie"
+                X = feature_sets.cookie_matrix(ids, radii, a.embeddings, a.exclude, emb_cache)  # NaN = no features
+                X = feature_sets.impute_train_median(X, ~task.df["is_test"].to_numpy())
             elif a.naip_clay:
                 nd = Path(a.naip_clay)
                 nd = nd / "pooled" if (nd / "pooled").is_dir() else nd  # a 09_fetch_naip_clay.py --out dir also works
                 f = nd / f"{name}.parquet"
                 if not f.exists():  # a relabelled version of another task: its points are in that task's table
                     f = nd / f"{task.meta.get('features_of', name)}.parquet"
-                tab = pd.read_parquet(f).drop_duplicates("key").set_index("key")
-                pooling = f"naip_r{int(tab['radius'].iloc[0])}m"
-                X = tab[[c for c in tab.columns if re.fullmatch(r"e\d{4}", c)]].reindex(aef.point_key(task.df)).to_numpy(np.float32)
+                # -> (n_rows, 1024) embeddings pooled over each row's own disc, and the radius each row used
+                X, used = feature_sets.naip_matrix(pd.read_parquet(f), aef.point_key(task.df), task.df["radius_m"])
+                pooling = f"naip_r{feature_sets.radius_label(used)}m"
             else:
                 X = aef.matrix_for(task.df, points, pooling)  # (n_rows, 64), NaN where no embedding
             if a.with_location:
@@ -255,19 +242,6 @@ def write_gains_markdown(df, path, model):
              "scripts/baseline_eval/02_linear_probe.py.", "",
              df[[c for c in cols if c in df]].round(3).to_markdown(index=False), ""]
     path.write_text("\n".join(lines))
-
-
-def impute_train_median(X, is_train):
-    """Rows with a cookie but undefined metrics (e.g. lidR zentropy on flat water, terrain without ground points):
-    fill each NaN with the median of that column over the task's train rows. Rows with no cookie (all NaN) stay NaN
-    and are excluded and counted as n_no_embedding."""
-    has = np.isfinite(X).any(1)
-    med = np.nanmedian(np.where((has & is_train)[:, None], X, np.nan), axis=0)
-    med = np.where(np.isfinite(med), med, 0.0)
-    X = X.copy()
-    fill = has[:, None] & ~np.isfinite(X)
-    X[fill] = np.broadcast_to(med, X.shape)[fill]
-    return X
 
 
 # per-target metric(s) whose min-max range is reported next to the macro-averaged headline score
