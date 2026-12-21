@@ -1282,4 +1282,4 @@ User: the benchmark needs even easier tasks; add the coarser NLCD classification
 ### Actions
 
 - New tasks `nlcd_level1` (8 Level I classes) and `nlcd_forest` (woody wetlands left out) on the `nlcd` points; `forest_class` column added to the NLCD table (rows, split and lidar matches unchanged) and to its build script. No features recomputed: `02_linear_probe.py` reads the `nlcd` NAIP table for both (`meta["features_of"]`).
-- `16_splice_task_results.py` keeps result rows in benchmark task order. Light probes (with and without location): job 25543353.
+- `16_splice_task_results.py` keeps result rows in benchmark task order. Light probes (with and without location) run in allocation 25541234 (job 25543353 cancelled while pending) and spliced into `results/light/`.

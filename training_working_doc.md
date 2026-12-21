@@ -260,7 +260,8 @@ without links are cited from memory and not checked.
 - [ ] Test the teacher-drift hypothesis: EMA momentum ramp 0.994 → 1.0 (Sonata) and/or a cosine lr decay.
 - [ ] Launch the full run on 8 H100s, or 2 on GPU-shared (`--gpus=h100-80:2 --cpus-per-task=24`).
 - [ ] Rebuild `cache/nlcd` after the NLCD re-split if `als_site_id` or rows changed; consider standardizing
-      embeddings before cosine kNN, and a Level I (8-class) NLCD task for less noisy scores.
+      embeddings before cosine kNN, and a Level I (8-class) NLCD task for less noisy scores
+      (label columns `nlcd_L1_class` and `forest_class` are in the NLCD table since 2026-12-21; same cookies).
 - [ ] Add `probe_table` tasks for more datasets (LFRDB, VegBench, ...) via `build_eval_caches.py`, keeping each task
       to ~2,000 cookies.
 - [ ] Check the released ForPT code for the unconfirmed details above.

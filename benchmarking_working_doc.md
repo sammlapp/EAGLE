@@ -204,6 +204,8 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | task (score) | AEF centre | NAIP Clay | ForPT | lidR + terrain | lidR | location RFF |
 |---|---|---|---|---|---|---|
 | nlcd (bal_acc) | **0.591** | 0.469 | 0.233 | 0.332 | 0.280 | 0.188 |
+| nlcd_level1 (bal_acc), 2026-12-21 | **0.727** | 0.615 | 0.389 | 0.470 | 0.413 | 0.271 |
+| nlcd_forest (bal_acc), 2026-12-21 | **0.911** | 0.788 | 0.840 | 0.894 | 0.909 | 0.653 |
 | lfrdb_ecosys (bal_acc) | **0.244** | 0.124 | 0.106 | 0.102 | 0.062 | 0.106 |
 | lfrdb_nvc_group (bal_acc) | **0.221** | 0.122 | 0.105 | 0.090 | 0.063 | 0.114 |
 | nps_vmi_macrogroup (bal_acc) | **0.372** | 0.253 | 0.209 | 0.251 | 0.136 | 0.173 |
@@ -377,6 +379,17 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): coarser NLCD tasks
+
+- User: the benchmark needs easier tasks. Added `nlcd_level1` (8 Level I classes, chance 0.125) and `nlcd_forest` (forest = codes
+  41-43 vs the rest, chance 0.5) on the `nlcd` points, split and features. Woody wetlands (37 points, forest or shrubland by
+  definition) are left out of `nlcd_forest` (Claude's choice, user can change it).
+- Light probes (all feature sets, with and without location, l2 = 1e-2) run inside the interactive allocation 25541234 (2.5 min; queued job
+  25543353 cancelled) and spliced. Forest: lidR metrics (0.909) level with AEF (0.911), ForPT 0.840, NAIP 0.788, location 0.653.
+  Every feature set gains over location on both tasks (all intervals above zero).
+- Old `nlcd` scores reproduced exactly except ForPT + location (0.283 -> 0.286; run on 4 instead of 8 threads, cause not checked).
+- Full (CV) probes of the two new tasks not run. In-training evaluation (pre-training) still uses `nlcd` only.
 
 ### 2026-12-18 (NCSA Delta): AOP retry, PNW CMS feature preparation
 

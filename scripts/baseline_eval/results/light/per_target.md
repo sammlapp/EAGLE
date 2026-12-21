@@ -13,16 +13,40 @@ Per-target metric: **f1**; 15 targets.
 | Deciduous Forest             |       29 |               0.542 |                   0.603 |   0.241 |       0.316 |      0.5   |          0.355 |              0.456 |                  0.369 |          0.239 |       0.345 |           0.421 |
 | Developed, High Intensity    |       11 |               0.636 |                   0.6   |   0     |       0     |      0.25  |          0     |              0.211 |                  0     |          0.083 |       0.444 |           0.467 |
 | Developed, Low Intensity     |       19 |               0.364 |                   0.24  |   0.067 |       0.24  |      0.077 |          0.167 |              0.069 |                  0.167 |          0.138 |       0.071 |           0.231 |
-| Developed, Medium Intensity  |       20 |               0.545 |                   0.513 |   0.258 |       0.45  |      0.37  |          0.4   |              0.444 |                  0.35  |          0.261 |       0.303 |           0.529 |
+| Developed, Medium Intensity  |       20 |               0.545 |                   0.513 |   0.258 |       0.488 |      0.37  |          0.4   |              0.444 |                  0.35  |          0.261 |       0.303 |           0.529 |
 | Developed, Open Space        |       40 |               0.568 |                   0.424 |   0.132 |       0.215 |      0.038 |          0.214 |              0.111 |                  0.289 |          0.129 |       0.366 |           0.367 |
 | Emergent Herbaceous Wetlands |       31 |               0.618 |                   0.49  |   0.24  |       0.231 |      0.215 |          0.264 |              0.261 |                  0.218 |          0.12  |       0.549 |           0.468 |
-| Evergreen Forest             |       53 |               0.782 |                   0.707 |   0.536 |       0.583 |      0.421 |          0.532 |              0.549 |                  0.542 |          0.308 |       0.574 |           0.62  |
+| Evergreen Forest             |       53 |               0.782 |                   0.707 |   0.536 |       0.588 |      0.421 |          0.532 |              0.549 |                  0.542 |          0.308 |       0.574 |           0.62  |
 | Grassland/Herbaceous         |       57 |               0.696 |                   0.651 |   0.295 |       0.434 |      0.306 |          0.407 |              0.422 |                  0.372 |          0.374 |       0.582 |           0.649 |
 | Mixed Forest                 |       27 |               0.304 |                   0.381 |   0.4   |       0.41  |      0.245 |          0.267 |              0.391 |                  0.273 |          0.053 |       0.367 |           0.298 |
 | Open Water                   |       19 |               0.757 |                   0.778 |   0.211 |       0.211 |      0.324 |          0.2   |              0.353 |                  0.19  |          0.053 |       0.611 |           0.579 |
 | Pasture/Hay                  |       24 |               0.423 |                   0.364 |   0.138 |       0.125 |      0.122 |          0.218 |              0.131 |                  0.214 |          0.182 |       0.356 |           0.407 |
 | Shrub/Scrub                  |       46 |               0.575 |                   0.543 |   0.36  |       0.404 |      0.176 |          0.317 |              0.233 |                  0.282 |          0.264 |       0.571 |           0.479 |
 | Woody Wetlands               |       18 |               0.545 |                   0.55  |   0.424 |       0.324 |      0.238 |          0.229 |              0.316 |                  0.195 |          0.213 |       0.421 |           0.316 |
+
+## nlcd_level1
+
+Per-target metric: **f1**; 8 targets.
+
+| target             |   n_test |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
+|:-------------------|---------:|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
+| Barren             |        8 |               0.353 |                   0.357 |   0     |       0     |      0.133 |          0     |              0.138 |                  0     |          0.057 |       0.5   |           0.4   |
+| Developed          |       90 |               0.849 |                   0.814 |   0.58  |       0.527 |      0.553 |          0.485 |              0.583 |                  0.518 |          0.311 |       0.714 |           0.735 |
+| Forest             |      109 |               0.79  |                   0.804 |   0.77  |       0.705 |      0.792 |          0.718 |              0.754 |                  0.698 |          0.4   |       0.644 |           0.725 |
+| Herbaceous         |       57 |               0.684 |                   0.614 |   0.311 |       0.422 |      0.344 |          0.421 |              0.454 |                  0.442 |          0.32  |       0.61  |           0.615 |
+| Planted/Cultivated |       70 |               0.841 |                   0.752 |   0.618 |       0.533 |      0.532 |          0.611 |              0.629 |                  0.609 |          0.435 |       0.755 |           0.742 |
+| Shrubland          |       46 |               0.533 |                   0.549 |   0.36  |       0.404 |      0.25  |          0.289 |              0.351 |                  0.237 |          0.182 |       0.529 |           0.484 |
+| Water              |       20 |               0.778 |                   0.778 |   0.182 |       0.3   |      0.368 |          0.1   |              0.35  |                  0.19  |          0.05  |       0.585 |           0.595 |
+| Wetlands           |       49 |               0.706 |                   0.681 |   0.325 |       0.362 |      0.152 |          0.304 |              0.356 |                  0.309 |          0.349 |       0.55  |           0.644 |
+
+## nlcd_forest
+
+Per-target metric: **f1**; 2 targets.
+
+| target     |   n_test |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
+|:-----------|---------:|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
+| Forest     |      109 |               0.851 |                   0.858 |   0.765 |       0.743 |      0.825 |          0.784 |              0.809 |                  0.761 |          0.484 |       0.692 |           0.718 |
+| Non-forest |      322 |               0.946 |                   0.952 |   0.925 |       0.921 |      0.933 |          0.927 |              0.929 |                  0.923 |          0.796 |       0.902 |           0.912 |
 
 ## lfrdb_ecosys
 
@@ -285,6 +309,40 @@ Highest and lowest f1 per model (targets with >= 10 positive test rows; value, n
 | naip_clay             | Temperate Pacific tidal salt and brackish meadow 0.55 (20); Shadscale-saltbush cool semi-desert scrub 0.51 (13); Western Great Basin montane conifer woodland 0.48 (108)                  | Southern Vancouverian montane deciduous scrub 0.00 (19); Northern Great Basin semi-desert grassland group 0.00 (13); Great Basin cool semi-desert alkali basin group 0.00 (11)                        |
 | naip_clay+loc         | Shadscale-saltbush cool semi-desert scrub 0.56 (13); Californian evergreen coniferous forest and woodland 0.52 (286); Vancouverian hypermaritime lowland rainforest 0.49 (53)             | Southern Vancouverian montane deciduous scrub 0.00 (19); Great Basin cool semi-desert alkali basin group 0.00 (11); Vancouverian coastal deciduous scrub 0.00 (26)                                    |
 
+## bbs_occurrence
+
+Per-target metric: **auroc**; 346 targets.
+
+| model                 |   n_targets |   mean |   q10 |   q25 |   median |   q75 |   q90 |   n (n_test >= 10) |   mean (n_test >= 10) |
+|:----------------------|------------:|-------:|------:|------:|---------:|------:|------:|-------------------:|----------------------:|
+| alphaearth_center     |         346 |  0.897 | 0.744 | 0.848 |    0.93  | 0.975 | 0.99  |                193 |                 0.885 |
+| alphaearth_center+loc |         346 |  0.896 | 0.741 | 0.843 |    0.931 | 0.977 | 0.993 |                193 |                 0.877 |
+| forpt                 |         346 |  0.698 | 0.492 | 0.622 |    0.716 | 0.809 | 0.892 |                193 |                 0.713 |
+| forpt+loc             |         346 |  0.852 | 0.665 | 0.783 |    0.881 | 0.951 | 0.989 |                193 |                 0.841 |
+| lidr_std              |         346 |  0.718 | 0.526 | 0.638 |    0.735 | 0.823 | 0.898 |                193 |                 0.728 |
+| lidr_std+loc          |         346 |  0.869 | 0.715 | 0.815 |    0.892 | 0.961 | 0.992 |                193 |                 0.854 |
+| lidr_std_terrain      |         346 |  0.762 | 0.598 | 0.684 |    0.782 | 0.867 | 0.932 |                193 |                 0.77  |
+| lidr_std_terrain+loc  |         346 |  0.868 | 0.686 | 0.809 |    0.896 | 0.965 | 0.992 |                193 |                 0.856 |
+| location_rff          |         346 |  0.857 | 0.688 | 0.799 |    0.883 | 0.957 | 0.992 |                193 |                 0.838 |
+| naip_clay             |         342 |  0.838 | 0.674 | 0.762 |    0.876 | 0.938 | 0.973 |                191 |                 0.836 |
+| naip_clay+loc         |         342 |  0.884 | 0.732 | 0.827 |    0.92  | 0.966 | 0.991 |                191 |                 0.865 |
+
+Highest and lowest auroc per model (targets with >= 10 positive test rows; value, n_test in brackets):
+
+| model                 | highest                                                                                | lowest                                                                                     |
+|:----------------------|:---------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------|
+| alphaearth_center     | California Towhee 0.99 (24); Lesser Nighthawk 0.99 (25); Pacific Wren 0.99 (15)        | Turkey Vulture 0.46 (16); Black-crowned Night Heron 0.57 (11); Wood Duck 0.63 (12)         |
+| alphaearth_center+loc | California Towhee 1.00 (24); Lesser Nighthawk 0.99 (25); Pacific Wren 0.99 (15)        | Black-crowned Night Heron 0.60 (11); Turkey Vulture 0.62 (16); Downy Woodpecker 0.63 (22)  |
+| forpt                 | Pacific Wren 0.94 (15); Steller's Jay 0.93 (15); Varied Thrush 0.92 (17)               | Red-shouldered Hawk 0.41 (12); Great Egret 0.43 (12); Black-crowned Night Heron 0.45 (11)  |
+| forpt+loc             | Varied Thrush 1.00 (17); California Towhee 0.99 (24); White-throated Sparrow 0.99 (38) | Red-tailed Hawk 0.56 (33); Great Blue Heron 0.56 (53); White-breasted Nuthatch 0.57 (16)   |
+| lidr_std              | Pacific Wren 0.96 (15); Lark Bunting 0.91 (36); Mourning Warbler 0.91 (12)             | Black-crowned Night Heron 0.47 (11); Turkey Vulture 0.48 (16); Canada Goose 0.49 (54)      |
+| lidr_std+loc          | Varied Thrush 0.99 (17); Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24)            | Red-tailed Hawk 0.52 (33); Black-crowned Night Heron 0.57 (11); Great Blue Heron 0.60 (53) |
+| lidr_std_terrain      | Green-tailed Towhee 0.97 (32); Sage Thrasher 0.96 (41); Mountain Chickadee 0.95 (24)   | Turkey Vulture 0.45 (16); Canada Goose 0.52 (54); Wild Turkey 0.52 (84)                    |
+| lidr_std_terrain+loc  | Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24); Lesser Nighthawk 0.99 (25)         | Red-tailed Hawk 0.54 (33); Black-crowned Night Heron 0.57 (11); Chimney Swift 0.61 (27)    |
+| location_rff          | Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24); White-throated Sparrow 0.99 (38)   | White-breasted Nuthatch 0.49 (16); Red-tailed Hawk 0.50 (33); Loggerhead Shrike 0.54 (16)  |
+| naip_clay             | Pyrrhuloxia 0.98 (13); Pacific Wren 0.98 (12); Gambel's Quail 0.97 (21)                | Turkey Vulture 0.46 (16); Canada Goose 0.59 (54); Great Horned Owl 0.59 (158)              |
+| naip_clay+loc         | Pacific Wren 1.00 (12); Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24)             | Red-tailed Hawk 0.60 (33); Great Horned Owl 0.60 (158); Turkey Vulture 0.61 (16)           |
+
 ## butterflies_occurrence
 
 Per-target metric: **auroc**; 215 targets.
@@ -402,39 +460,19 @@ Per-target metric: **r2**; 8 targets.
 | Hgt_Woody_Avg_cm      |     4557 | height    |               0.463 |                   0.47  |   0.547 |       0.554 |      0.553 |          0.563 |              0.558 |                  0.565 |          0.122 |       0.401 |           0.413 |
 | NumSpp_Total_n        |     4949 | richness  |               0.296 |                   0.368 |   0.17  |       0.254 |      0.047 |          0.196 |              0.139 |                  0.302 |          0.145 |       0.22  |           0.278 |
 
-## bbs_occurrence
+## ofo_trees
 
-Per-target metric: **auroc**; 346 targets.
+Per-target metric: **r2**; 7 targets.
 
-| model                 |   n_targets |   mean |   q10 |   q25 |   median |   q75 |   q90 |   n (n_test >= 10) |   mean (n_test >= 10) |
-|:----------------------|------------:|-------:|------:|------:|---------:|------:|------:|-------------------:|----------------------:|
-| alphaearth_center     |         346 |  0.897 | 0.744 | 0.848 |    0.93  | 0.975 | 0.99  |                193 |                 0.885 |
-| alphaearth_center+loc |         346 |  0.896 | 0.741 | 0.843 |    0.931 | 0.977 | 0.993 |                193 |                 0.877 |
-| forpt                 |         346 |  0.698 | 0.492 | 0.622 |    0.716 | 0.809 | 0.892 |                193 |                 0.713 |
-| forpt+loc             |         346 |  0.852 | 0.665 | 0.783 |    0.881 | 0.951 | 0.989 |                193 |                 0.841 |
-| lidr_std              |         346 |  0.718 | 0.526 | 0.638 |    0.735 | 0.823 | 0.898 |                193 |                 0.728 |
-| lidr_std+loc          |         346 |  0.869 | 0.715 | 0.815 |    0.892 | 0.961 | 0.992 |                193 |                 0.854 |
-| lidr_std_terrain      |         346 |  0.762 | 0.598 | 0.684 |    0.782 | 0.867 | 0.932 |                193 |                 0.77  |
-| lidr_std_terrain+loc  |         346 |  0.868 | 0.686 | 0.809 |    0.896 | 0.965 | 0.992 |                193 |                 0.856 |
-| location_rff          |         346 |  0.857 | 0.688 | 0.799 |    0.883 | 0.957 | 0.992 |                193 |                 0.838 |
-| naip_clay             |         342 |  0.838 | 0.674 | 0.762 |    0.876 | 0.938 | 0.973 |                191 |                 0.836 |
-| naip_clay+loc         |         342 |  0.884 | 0.732 | 0.827 |    0.92  | 0.966 | 0.991 |                191 |                 0.865 |
-
-Highest and lowest auroc per model (targets with >= 10 positive test rows; value, n_test in brackets):
-
-| model                 | highest                                                                                | lowest                                                                                     |
-|:----------------------|:---------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------|
-| alphaearth_center     | California Towhee 0.99 (24); Lesser Nighthawk 0.99 (25); Pacific Wren 0.99 (15)        | Turkey Vulture 0.46 (16); Black-crowned Night Heron 0.57 (11); Wood Duck 0.63 (12)         |
-| alphaearth_center+loc | California Towhee 1.00 (24); Lesser Nighthawk 0.99 (25); Pacific Wren 0.99 (15)        | Black-crowned Night Heron 0.60 (11); Turkey Vulture 0.62 (16); Downy Woodpecker 0.63 (22)  |
-| forpt                 | Pacific Wren 0.94 (15); Steller's Jay 0.93 (15); Varied Thrush 0.92 (17)               | Red-shouldered Hawk 0.41 (12); Great Egret 0.43 (12); Black-crowned Night Heron 0.45 (11)  |
-| forpt+loc             | Varied Thrush 1.00 (17); California Towhee 0.99 (24); White-throated Sparrow 0.99 (38) | Red-tailed Hawk 0.56 (33); Great Blue Heron 0.56 (53); White-breasted Nuthatch 0.57 (16)   |
-| lidr_std              | Pacific Wren 0.96 (15); Lark Bunting 0.91 (36); Mourning Warbler 0.91 (12)             | Black-crowned Night Heron 0.47 (11); Turkey Vulture 0.48 (16); Canada Goose 0.49 (54)      |
-| lidr_std+loc          | Varied Thrush 0.99 (17); Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24)            | Red-tailed Hawk 0.52 (33); Black-crowned Night Heron 0.57 (11); Great Blue Heron 0.60 (53) |
-| lidr_std_terrain      | Green-tailed Towhee 0.97 (32); Sage Thrasher 0.96 (41); Mountain Chickadee 0.95 (24)   | Turkey Vulture 0.45 (16); Canada Goose 0.52 (54); Wild Turkey 0.52 (84)                    |
-| lidr_std_terrain+loc  | Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24); Lesser Nighthawk 0.99 (25)         | Red-tailed Hawk 0.54 (33); Black-crowned Night Heron 0.57 (11); Chimney Swift 0.61 (27)    |
-| location_rff          | Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24); White-throated Sparrow 0.99 (38)   | White-breasted Nuthatch 0.49 (16); Red-tailed Hawk 0.50 (33); Loggerhead Shrike 0.54 (16)  |
-| naip_clay             | Pyrrhuloxia 0.98 (13); Pacific Wren 0.98 (12); Gambel's Quail 0.97 (21)                | Turkey Vulture 0.46 (16); Canada Goose 0.59 (54); Great Horned Owl 0.59 (158)              |
-| naip_clay+loc         | Pacific Wren 1.00 (12); Pyrrhuloxia 0.99 (13); California Towhee 0.99 (24)             | Red-tailed Hawk 0.60 (33); Great Horned Owl 0.60 (158); Turkey Vulture 0.61 (16)           |
+| target                    |   n_test | group        |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
+|:--------------------------|---------:|:-------------|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
+| live_ba_m2ha              |       22 | basal_area   |               0.27  |                   0.364 |   0.596 |       0.513 |      0.298 |          0.458 |              0.343 |                  0.492 |         -0.052 |      -0.073 |          -0.072 |
+| snag_ba_m2ha              |       22 | basal_area   |               0.072 |                   0.14  |   0.174 |       0.115 |     -0.033 |          0.04  |             -0.022 |                  0.058 |          0.023 |      -0.072 |          -0.061 |
+| conifer_ba_fraction       |       22 | composition  |               0.371 |                   0.427 |   0.762 |       0.633 |      0.288 |          0.449 |              0.372 |                  0.495 |          0.23  |       0.254 |           0.275 |
+| top_height_m              |       22 | height       |               0.388 |                   0.437 |   0.816 |       0.668 |      0.81  |          0.829 |              0.808 |                  0.83  |          0.039 |       0.042 |           0.084 |
+| large_tree_density_per_ha |       22 | size_density |               0.084 |                   0.056 |   0.522 |       0.317 |      0.417 |          0.534 |              0.426 |                  0.524 |         -0.115 |       0.09  |          -0.028 |
+| live_tree_density_per_ha  |       22 | size_density |               0.086 |                   0.155 |   0.579 |       0.416 |      0.045 |          0.206 |              0.063 |                  0.201 |         -0.094 |      -0.004 |          -0.062 |
+| qmd_cm                    |       22 | size_density |               0.197 |                   0.206 |   0.649 |       0.546 |      0.473 |          0.632 |              0.484 |                  0.617 |         -0.102 |       0.228 |           0.117 |
 
 ## neon_vst
 
@@ -454,17 +492,3 @@ Per-target metric: **r2**; 12 targets.
 | qmd_cm                    |      270 | size_density |               0.086 |                   0.081 |   0.357 |       0.408 |      0.403 |          0.39  |              0.39  |                  0.388 |          0.036 |       0.249 |           0.16  |
 | small_stem_density_log    |      417 | understory   |               0.305 |                   0.346 |   0.286 |       0.312 |      0.18  |          0.324 |              0.184 |                  0.316 |          0.275 |       0.234 |           0.294 |
 | small_stem_density_per_ha |      417 | understory   |               0.152 |                   0.152 |  -0.001 |       0.034 |     -0.041 |          0.08  |             -0.031 |                  0.086 |          0.121 |      -0.145 |          -0.259 |
-
-## ofo_trees
-
-Per-target metric: **r2**; 7 targets.
-
-| target                    |   n_test | group        |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
-|:--------------------------|---------:|:-------------|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
-| live_ba_m2ha              |       22 | basal_area   |               0.27  |                   0.364 |   0.596 |       0.513 |      0.298 |          0.458 |              0.343 |                  0.492 |         -0.052 |      -0.073 |          -0.072 |
-| snag_ba_m2ha              |       22 | basal_area   |               0.072 |                   0.14  |   0.174 |       0.115 |     -0.033 |          0.04  |             -0.022 |                  0.058 |          0.023 |      -0.072 |          -0.061 |
-| conifer_ba_fraction       |       22 | composition  |               0.371 |                   0.427 |   0.762 |       0.633 |      0.288 |          0.449 |              0.372 |                  0.495 |          0.23  |       0.254 |           0.275 |
-| top_height_m              |       22 | height       |               0.388 |                   0.437 |   0.816 |       0.668 |      0.81  |          0.829 |              0.808 |                  0.83  |          0.039 |       0.042 |           0.084 |
-| large_tree_density_per_ha |       22 | size_density |               0.084 |                   0.056 |   0.522 |       0.317 |      0.417 |          0.534 |              0.426 |                  0.524 |         -0.115 |       0.09  |          -0.028 |
-| live_tree_density_per_ha  |       22 | size_density |               0.086 |                   0.155 |   0.579 |       0.416 |      0.045 |          0.206 |              0.063 |                  0.201 |         -0.094 |      -0.004 |          -0.062 |
-| qmd_cm                    |       22 | size_density |               0.197 |                   0.206 |   0.649 |       0.546 |      0.473 |          0.632 |              0.484 |                  0.617 |         -0.102 |       0.228 |           0.117 |
