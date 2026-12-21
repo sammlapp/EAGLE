@@ -1316,3 +1316,14 @@ User: rebuild OFO with trees re-selected in each plot's own disc; PNW CMS: accep
 - Computed AEF, NAIP, ForPT and lidR features, tuned the light l2 (pnw_cms 1), ran and spliced the light probes with and without location.
 - Documented expansion and the USFS Region 1 dominance-type rule (`data_cleaning/pnw_cms/README.md`); the species task waits for the user's choice.
 - Fixed `15_datasets_html.py` for per-plot radii and rebuilt `datasets/overview.html`.
+
+## 2026-12-21 (PNW CMS dominant species task)
+
+### Prompt
+
+User: keep OFO's published split; make the dominant-species classification task from plots where one species has >= 60% of the basal area, with the usual "all" and ">= 20" class sets.
+
+### Actions
+
+- `data_cleaning/pnw_cms/06_export.py` writes the label `dominant_species` and `dominant_species_counts.csv`; task `pnw_cms_species` added in `eagle_bench/tasks.py` (features of `pnw_cms`).
+- Ran light probes (5 feature sets) and full probes (AEF, NAIP, ForPT, location, SatCLIP), spliced into `results/`; docs and `datasets/overview.html` updated.

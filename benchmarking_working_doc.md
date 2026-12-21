@@ -216,6 +216,7 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 |
 | ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 |
 | pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 |
+| pnw_cms_species (bal_acc), 2026-12-21 | **0.332** | 0.287 | 0.268 | 0.286 | 0.250 | 0.207 |
 | neon_vst (r2), l2 = 1 (2026-12-17, 13 targets) | 0.253 | 0.269 | 0.386 | 0.411 | **0.415** | 0.119 |
 
 Observations (light probe; not final numbers):
@@ -265,6 +266,7 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | blm_aim (mean_r2) | 0.223 | **+0.278 [+0.26, +0.30]** | **+0.195 [+0.17, +0.21]** | **+0.107 [+0.09, +0.12]** | **+0.128 [+0.11, +0.15]** | **+0.080 [+0.06, +0.10]** |
 | ofo_trees (mean_r2), l2 = 10, 166 plots | 0.208 | **+0.158 [+0.09, +0.50]** | +0.096 [-0.08, +0.24] | **+0.257 [+0.10, +0.75]** | +0.293 [-0.76, +0.59] | +0.295 [-0.85, +0.59] |
 | pnw_cms (mean_r2), l2 = 1, 11 targets | 0.094 | **+0.307 [+0.27, +0.40]** | **+0.151 [+0.10, +0.26]** | **+0.481 [+0.44, +0.62]** | **+0.482 [+0.45, +0.63]** | **+0.484 [+0.45, +0.64]** |
+| pnw_cms_species (bal_acc) | 0.207 | **+0.127 [+0.05, +0.25]** | +0.044 [-0.04, +0.14] | +0.068 [-0.01, +0.14] | **+0.086 [+0.02, +0.16]** | +0.069 [-0.01, +0.15] |
 | neon_vst (mean_r2), l2 = 1, 13 targets | 0.119 | +0.172 [+0.00, +0.29] | +0.147 [-0.10, +0.28] | **+0.271 [+0.16, +0.38]** | **+0.339 [+0.23, +0.54]** | **+0.350 [+0.25, +0.55]** |
 
 **neon_vst** (2026-12-17; 1,081 train / 397 test units with lidar, 8 test sites; per target in
@@ -284,6 +286,14 @@ location -0.37 -> 0.005, ForPT 0.27 -> 0.59, NAIP -0.22 -> 0.08, but lidR+terrai
 - pnw_cms, test R2: top height ForPT 0.84, lidR 0.82, AEF 0.60, NAIP 0.39; live basal area ForPT 0.71, lidR 0.71, AEF 0.51, NAIP 0.29; conifer share
   ForPT 0.40, lidR 0.04, AEF 0.25, NAIP 0.14. Snag basal area is not predicted by any set (<= 0.10). AEF imagery is a median 7 y
   after the survey (NAIP 1 y), which counts against AEF. 9 plots have no lidar features (2 test).
+- pnw_cms_species, **full probe** (balanced accuracy; chance 0.33 / 0.06):
+
+  | classes | AEF | ForPT | NAIP | location RFF | SatCLIP L10 / L40 | gain over location: AEF | ForPT | NAIP |
+  |---|---|---|---|---|---|---|---|---|
+  | >= 20 (3 species) | 0.722 | **0.724** | 0.570 | 0.569 | 0.549 / 0.564 | **+0.156 [+0.01, +0.40]** | **+0.243 [+0.05, +0.44]** | +0.038 [-0.11, +0.23] |
+  | all (16 species) | **0.332** | 0.322 | 0.291 | 0.171 | 0.161 / 0.188 | **+0.146 [+0.05, +0.26]** | **+0.101 [+0.03, +0.19]** | +0.068 [-0.03, +0.18] |
+
+  ForPT + location scores 0.810 on the 3 species. "All" is noisy: 9 of the 16 species have fewer than 10 plots in train or in test.
 - ofo_trees: top height ForPT 0.76, lidR 0.72, AEF 0.42, NAIP 0.46; live basal area ForPT 0.73, lidR 0.62, AEF 0.57, NAIP 0.54. Intervals are still wide
   (49 test plots, few cells): only AEF's and ForPT's gains exclude zero. 4 train plots have no lidar features.
 
@@ -396,6 +406,8 @@ Details and paths in `CLAUDE.md` (Known data issues).
   points were already there).
 - Light l2 tuned on train rows: ofo_trees 10 (unchanged), pnw_cms 1. Light probes (+loc) of all sets spliced; the other 17 tasks'
   scores are unchanged. Full probes not run.
+- New task `pnw_cms_species` (dominant species, >= 60% of live basal area; 1,175 plots, 16 species, 3 with >= 20 in both splits):
+  light and full probes done in interactive job 25541234 (Results); lidR light only, as for every task.
 - `15_datasets_html.py` failed on per-plot radii (column dropped before use): fixed, `datasets/overview.html` rebuilt.
 
 ### 2026-12-21 (NCSA Delta): radius per plot
