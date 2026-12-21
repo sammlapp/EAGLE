@@ -1293,3 +1293,13 @@ User: PNW CMS shows we need a variable plot size per row; add radius as a plot-l
 ### Actions
 
 - Registry field `radius_col`; `Task.df.radius_m`; per-row radii in `04`, `05`, `09`, `02`, `14`, `15` and `validate_datasets.py`; `pnw_cms/06_export.py` writes `radius_m`. PNW CMS not exported or registered (targets, split, StJoe, datum open). Candidate review in `benchmarking_working_doc.md`.
+
+## 2026-12-21 (full probes of the coarser NLCD tasks)
+
+### Prompt
+
+User: the NLCD results are not yet in `summary.md` and `results.html` in `baseline_eval/results/`.
+
+### Actions
+
+- Only light probes had been run (`results/light/`). Ran the full probes of `nlcd_level1` and `nlcd_forest` for every model with full results (new `full_task_delta.sbatch`, run inside allocation 25541234) and spliced them; `07_unified_summary.py` lists tasks in benchmark order.

@@ -12,6 +12,9 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from eagle_bench.tasks import TASKS  # noqa: E402
+
 RESULTS = Path(__file__).resolve().parent / "results"
 SUPERSEDED = {"alphaearth"}  # old NLCD-only run (disc + centre); alphaearth_center replaces it
 PRIMARY = dict(multiclass="bal_acc", multilabel="mean_auroc", regression="mean_r2")
@@ -39,7 +42,7 @@ def build(RESULTS=RESULTS):
     """DataFrame with one row per (task, min_count) and one score column per model in RESULTS/*/summary.csv.
 
     Models with several poolings for a task (AEF disc and centre) get one column per pooling ("model/pooling").
-    Rows are ordered by the task order of the first summary, then group rows, then per-target rows.
+    Rows are in benchmark task order (eagle_bench.tasks), then group rows, then per-target rows.
     """
     cols = {}
     for f in sorted(RESULTS.glob("*/summary.csv")):
@@ -68,7 +71,7 @@ def build(RESULTS=RESULTS):
     table.insert(0, "score", [PRIMARY.get(kinds.get(t), "r2") if " " not in t else
                               ("mean r2 (group)" if "[" in t else "r2") for t, _ in table.index])
     table = table.reset_index().rename(columns={"min_count": "min_count (0 = n/a)"})
-    order = {t: i for i, t in enumerate(pd.read_csv(next(RESULTS.glob("*/summary.csv")))["task"].unique())}
+    order = {t: i for i, t in enumerate(TASKS)}
     rank = lambda t: (order.get(t.split(" ")[0], len(order)), 0 if " " not in t else 1 if "[" in t else 2)  # noqa: E731
     table = table.sort_values(["task", "min_count (0 = n/a)"], key=lambda s: s.map(rank) if s.name == "task" else s,
                               ascending=[True, False])

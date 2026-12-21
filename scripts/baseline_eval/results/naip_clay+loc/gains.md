@@ -1,4 +1,4 @@
-# naip_clay+loc: what the features add beyond location
+# naip_clay: what the features add beyond location
 
 Three linear probes per task on the same rows (those with features): location alone (192 random Fourier features), the features alone, and both (blocks scaled to equal total variance). `gain` = both - location, with a 95% cluster-bootstrap interval over 0.25-degree cells of test rows; `p_gain_le0` = share of bootstrap replicates with gain <= 0; `loc_adds` = both - features. Method: docstring of scripts/baseline_eval/02_linear_probe.py.
 
@@ -6,6 +6,10 @@ Three linear probes per task on the same rows (those with features): location al
 |:-------------------------|------------:|:-----------|-----------:|-----------:|--------------------:|-------:|:-----------------|-------------:|-----------:|:------------------|----------:|---------:|---------------:|-----------------:|
 | nlcd                     |          20 | bal_acc    |      0.306 |      0.606 |               0.629 |  0.323 | [+0.257, +0.384] |        0     |      0.023 | [-0.026, +0.067]  |       443 |      449 |            301 |                0 |
 | nlcd                     |           1 | bal_acc    |      0.216 |      0.524 |               0.496 |  0.28  | [+0.224, +0.337] |        0     |     -0.028 | [-0.077, +0.017]  |       443 |      449 |            400 |                0 |
+| nlcd_level1              |          20 | bal_acc    |      0.383 |      0.707 |               0.679 |  0.296 | [+0.247, +0.345] |        0     |     -0.028 | [-0.059, +0.002]  |       443 |      449 |            378 |                0 |
+| nlcd_level1              |           1 | bal_acc    |      0.293 |      0.671 |               0.64  |  0.347 | [+0.282, +0.410] |        0     |     -0.031 | [-0.076, +0.014]  |       443 |      449 |            401 |                0 |
+| nlcd_forest              |          20 | bal_acc    |      0.601 |      0.877 |               0.874 |  0.272 | [+0.216, +0.329] |        0     |     -0.003 | [-0.029, +0.026]  |       424 |      431 |            388 |                0 |
+| nlcd_forest              |           1 | bal_acc    |      0.601 |      0.877 |               0.874 |  0.272 | [+0.216, +0.329] |        0     |     -0.003 | [-0.029, +0.026]  |       424 |      431 |            388 |                0 |
 | lfrdb_ecosys             |          20 | bal_acc    |      0.252 |      0.37  |               0.405 |  0.153 | [+0.072, +0.201] |        0.002 |      0.035 | [+0.004, +0.080]  |      3966 |     3711 |             44 |              350 |
 | lfrdb_ecosys             |           1 | bal_acc    |      0.047 |      0.129 |               0.141 |  0.094 | [+0.065, +0.124] |        0     |      0.012 | [+0.004, +0.040]  |      3966 |     3711 |             51 |              350 |
 | lfrdb_nvc_group          |          20 | bal_acc    |      0.157 |      0.264 |               0.298 |  0.14  | [+0.080, +0.176] |        0     |      0.034 | [+0.006, +0.072]  |      3966 |     3710 |             48 |              350 |

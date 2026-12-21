@@ -301,6 +301,8 @@ capped at 100 m). lidR to add.
 | task | metric | AlphaEarth | location RFF | SatCLIP L10 | SatCLIP L40 | Clay NAIP | ForPT |
 |---|---|---|---|---|---|---|---|
 | nlcd | bal. acc. | **0.738** | 0.306 | 0.402 | 0.396 | 0.606 | 0.415 |
+| nlcd_level1 (2026-12-21; 6 of 8 classes) | bal. acc. | **0.776** | 0.383 | 0.441 | 0.424 | 0.707 | 0.527 |
+| nlcd_forest (2026-12-21) | bal. acc. | **0.924** | 0.601 | 0.684 | 0.747 | 0.877 | 0.914 |
 | lfrdb_ecosys | bal. acc. | **0.571** | 0.283 | 0.244 | 0.220 | 0.370 | 0.381 |
 | lfrdb_nvc_group | bal. acc. | **0.437** | 0.146 | 0.179 | 0.198 | 0.264 | 0.289 |
 | nps_vmi_macrogroup | bal. acc. | **0.466** | 0.271 | 0.245 | 0.285 | 0.365 | 0.297 |
@@ -397,7 +399,10 @@ Details and paths in `CLAUDE.md` (Known data issues).
   25543353 cancelled) and spliced. Forest: lidR metrics (0.909) level with AEF (0.911), ForPT 0.840, NAIP 0.788, location 0.653.
   Every feature set gains over location on both tasks (all intervals above zero).
 - Old `nlcd` scores reproduced exactly except ForPT + location (0.283 -> 0.286; run on 4 instead of 8 threads, cause not checked).
-- Full (CV) probes of the two new tasks not run. In-training evaluation (pre-training) still uses `nlcd` only.
+- Full (CV) probes of the two new tasks run the same day for every model with full results (AEF, NAIP, ForPT, each with and without
+  location; location; SatCLIP L10 / L40) with the new `scripts/baseline_eval/full_task_delta.sbatch` (user: results missing from
+  `results/summary.md`); other tasks' full rows unchanged. No full lidR results exist for any task. `07_unified_summary.py` now
+  orders rows by benchmark task order. In-training evaluation (pre-training) still uses `nlcd` only.
 
 ### 2026-12-18 (NCSA Delta): AOP retry, PNW CMS feature preparation
 

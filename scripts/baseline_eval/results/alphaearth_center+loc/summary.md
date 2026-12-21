@@ -1,4 +1,4 @@
-# alphaearth_center+loc: linear probe results
+# alphaearth_center: linear probe results
 
 Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows whose survey year is outside the imagery years and uses the nearest available year. `score` is the macro average over classes / species / targets; the range columns give the lowest - highest per-class (F1), per-species (AUROC, AP) or per-target (R2) value.
 
@@ -8,6 +8,10 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:--------------------|--------:|:-----------------------|------------:|:-----------|----------:|---------:|-----------------:|--------------------:|----------:|-----------:|------:|---------:|------------:|
 | nlcd                |   0.688 | 0.50 - 0.82            |          20 | center+loc |       443 |      449 |                0 |               0.187 |     0.688 |      0.69  | 0.706 |    0.125 |           8 |
 | nlcd                |   0.509 | 0.20 - 0.79            |           1 | center+loc |       443 |      449 |                0 |               0.187 |     0.509 |      0.476 | 0.502 |    0.067 |          15 |
+| nlcd_level1         |   0.73  | 0.54 - 0.83            |          20 | center+loc |       443 |      449 |                0 |               0.187 |     0.73  |      0.724 | 0.743 |    0.167 |           6 |
+| nlcd_level1         |   0.737 | 0.41 - 0.82            |           1 | center+loc |       443 |      449 |                0 |               0.187 |     0.737 |      0.698 | 0.744 |    0.125 |           8 |
+| nlcd_forest         |   0.923 | 0.85 - 0.94            |          20 | center+loc |       424 |      431 |                0 |               0.191 |     0.923 |      0.896 | 0.916 |    0.5   |           2 |
+| nlcd_forest         |   0.923 | 0.85 - 0.94            |           1 | center+loc |       424 |      431 |                0 |               0.191 |     0.923 |      0.896 | 0.916 |    0.5   |           2 |
 | lfrdb_ecosys        |   0.554 | 0.11 - 0.89            |          20 | center+loc |      4041 |     3986 |                0 |               0.996 |     0.554 |      0.531 | 0.602 |    0.045 |          22 |
 | lfrdb_ecosys        |   0.238 | 0.00 - 1.00            |           1 | center+loc |      4041 |     3986 |                0 |               0.996 |     0.238 |      0.184 | 0.297 |    0.009 |         112 |
 | lfrdb_nvc_group     |   0.404 | 0.00 - 0.88            |          20 | center+loc |      4041 |     3985 |                0 |               0.996 |     0.404 |      0.37  | 0.417 |    0.037 |          27 |

@@ -1,3 +1,4 @@
 # light-probe l2 per task, tuned on train rows by 14_tune_light_l2.py (others: 1e-2)
-ofo_trees: 10.0
 neon_vst: 1.0
+ofo_trees: 10.0
+pnw_cms: 1.0

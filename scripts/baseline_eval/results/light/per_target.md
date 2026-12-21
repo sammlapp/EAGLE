@@ -464,15 +464,15 @@ Per-target metric: **r2**; 8 targets.
 
 Per-target metric: **r2**; 7 targets.
 
-| target                    |   n_test | group        |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
-|:--------------------------|---------:|:-------------|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
-| live_ba_m2ha              |       22 | basal_area   |               0.27  |                   0.364 |   0.596 |       0.513 |      0.298 |          0.458 |              0.343 |                  0.492 |         -0.052 |      -0.073 |          -0.072 |
-| snag_ba_m2ha              |       22 | basal_area   |               0.072 |                   0.14  |   0.174 |       0.115 |     -0.033 |          0.04  |             -0.022 |                  0.058 |          0.023 |      -0.072 |          -0.061 |
-| conifer_ba_fraction       |       22 | composition  |               0.371 |                   0.427 |   0.762 |       0.633 |      0.288 |          0.449 |              0.372 |                  0.495 |          0.23  |       0.254 |           0.275 |
-| top_height_m              |       22 | height       |               0.388 |                   0.437 |   0.816 |       0.668 |      0.81  |          0.829 |              0.808 |                  0.83  |          0.039 |       0.042 |           0.084 |
-| large_tree_density_per_ha |       22 | size_density |               0.084 |                   0.056 |   0.522 |       0.317 |      0.417 |          0.534 |              0.426 |                  0.524 |         -0.115 |       0.09  |          -0.028 |
-| live_tree_density_per_ha  |       22 | size_density |               0.086 |                   0.155 |   0.579 |       0.416 |      0.045 |          0.206 |              0.063 |                  0.201 |         -0.094 |      -0.004 |          -0.062 |
-| qmd_cm                    |       22 | size_density |               0.197 |                   0.206 |   0.649 |       0.546 |      0.473 |          0.632 |              0.484 |                  0.617 |         -0.102 |       0.228 |           0.117 |
+| target                    |   n_test | group        |   alphaearth_center |   alphaearth_center+loc |   alphaearth_center__tmp |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |
+|:--------------------------|---------:|:-------------|--------------------:|------------------------:|-------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|
+| live_ba_m2ha              |       47 | basal_area   |               0.27  |                   0.364 |                    0.569 |   0.596 |       0.513 |      0.298 |          0.458 |              0.343 |                  0.492 |         -0.052 |      -0.073 |          -0.072 |
+| snag_ba_m2ha              |       47 | basal_area   |               0.072 |                   0.14  |                   -0.017 |   0.174 |       0.115 |     -0.033 |          0.04  |             -0.022 |                  0.058 |          0.023 |      -0.072 |          -0.061 |
+| conifer_ba_fraction       |       40 | composition  |               0.371 |                   0.427 |                    0.081 |   0.762 |       0.633 |      0.288 |          0.449 |              0.372 |                  0.495 |          0.23  |       0.254 |           0.275 |
+| top_height_m              |       42 | height       |               0.388 |                   0.437 |                    0.42  |   0.816 |       0.668 |      0.81  |          0.829 |              0.808 |                  0.83  |          0.039 |       0.042 |           0.084 |
+| large_tree_density_per_ha |       47 | size_density |               0.084 |                   0.056 |                    0.259 |   0.522 |       0.317 |      0.417 |          0.534 |              0.426 |                  0.524 |         -0.115 |       0.09  |          -0.028 |
+| live_tree_density_per_ha  |       47 | size_density |               0.086 |                   0.155 |                    0.499 |   0.579 |       0.416 |      0.045 |          0.206 |              0.063 |                  0.201 |         -0.094 |      -0.004 |          -0.062 |
+| qmd_cm                    |       26 | size_density |               0.197 |                   0.206 |                    0.074 |   0.649 |       0.546 |      0.473 |          0.632 |              0.484 |                  0.617 |         -0.102 |       0.228 |           0.117 |
 
 ## neon_vst
 
@@ -492,3 +492,21 @@ Per-target metric: **r2**; 12 targets.
 | qmd_cm                    |      270 | size_density |               0.086 |                   0.081 |   0.357 |       0.408 |      0.403 |          0.39  |              0.39  |                  0.388 |          0.036 |       0.249 |           0.16  |
 | small_stem_density_log    |      417 | understory   |               0.305 |                   0.346 |   0.286 |       0.312 |      0.18  |          0.324 |              0.184 |                  0.316 |          0.275 |       0.234 |           0.294 |
 | small_stem_density_per_ha |      417 | understory   |               0.152 |                   0.152 |  -0.001 |       0.034 |     -0.041 |          0.08  |             -0.031 |                  0.086 |          0.121 |      -0.145 |          -0.259 |
+
+## pnw_cms
+
+Per-target metric: **r2**; 11 targets.
+
+| target                    |   n_test | group        |   alphaearth_center__tmp |
+|:--------------------------|---------:|:-------------|-------------------------:|
+| live_ba_m2ha              |      640 | basal_area   |                    0.507 |
+| snag_ba_m2ha              |      640 | basal_area   |                    0.096 |
+| conifer_ba_fraction       |      611 | composition  |                    0.254 |
+| height_sd_m               |      411 | height       |                    0.464 |
+| lorey_height_m            |      440 | height       |                    0.554 |
+| max_height_m              |      463 | height       |                    0.574 |
+| top_height_m              |      463 | height       |                    0.598 |
+| ba_gini                   |      553 | size_density |                    0.229 |
+| large_tree_density_per_ha |      640 | size_density |                    0.429 |
+| live_tree_density_per_ha  |      640 | size_density |                    0.244 |
+| qmd_cm                    |      586 | size_density |                    0.457 |

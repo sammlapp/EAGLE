@@ -1,4 +1,4 @@
-# naip_clay+loc: linear probe results
+# naip_clay: linear probe results
 
 Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows whose survey year is outside the imagery years and uses the nearest available year. `score` is the macro average over classes / species / targets; the range columns give the lowest - highest per-class (F1), per-species (AUROC, AP) or per-target (R2) value.
 
@@ -8,6 +8,10 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:--------------------|--------:|:-----------------------|------------:|:--------------|----------:|---------:|-----------------:|--------------------:|----------:|-----------:|------:|---------:|------------:|
 | nlcd                |   0.629 | 0.40 - 0.73            |          20 | naip_r15m+loc |       443 |      449 |                0 |               0.094 |     0.629 |      0.628 | 0.641 |    0.125 |           8 |
 | nlcd                |   0.496 | 0.16 - 0.71            |           1 | naip_r15m+loc |       443 |      449 |                0 |               0.094 |     0.496 |      0.473 | 0.511 |    0.067 |          15 |
+| nlcd_level1         |   0.679 | 0.54 - 0.81            |          20 | naip_r15m+loc |       443 |      449 |                0 |               0.094 |     0.679 |      0.676 | 0.701 |    0.167 |           6 |
+| nlcd_level1         |   0.64  | 0.39 - 0.77            |           1 | naip_r15m+loc |       443 |      449 |                0 |               0.094 |     0.64  |      0.597 | 0.659 |    0.125 |           8 |
+| nlcd_forest         |   0.874 | 0.77 - 0.91            |          20 | naip_r15m+loc |       424 |      431 |                0 |               0.094 |     0.874 |      0.841 | 0.87  |    0.5   |           2 |
+| nlcd_forest         |   0.874 | 0.77 - 0.91            |           1 | naip_r15m+loc |       424 |      431 |                0 |               0.094 |     0.874 |      0.841 | 0.87  |    0.5   |           2 |
 | lfrdb_ecosys        |   0.405 | 0.00 - 0.89            |          20 | naip_r50m+loc |      3966 |     3711 |              350 |               0.448 |     0.405 |      0.37  | 0.499 |    0.045 |          22 |
 | lfrdb_ecosys        |   0.141 | 0.00 - 0.59            |           1 | naip_r50m+loc |      3966 |     3711 |              350 |               0.448 |     0.141 |      0.109 | 0.246 |    0.01  |          96 |
 | lfrdb_nvc_group     |   0.298 | 0.00 - 0.88            |          20 | naip_r50m+loc |      3966 |     3710 |              350 |               0.448 |     0.298 |      0.265 | 0.358 |    0.037 |          27 |
