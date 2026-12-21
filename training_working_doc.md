@@ -299,6 +299,10 @@ without links are cited from memory and not checked.
   unaffected: `tile_index()` / square sampling stay 3DEP only, and 3DEP fetches are unchanged (refetch test identical).
   Also noted: the 3DEP registry lags the bucket by 25 products (next steps).
 
+- 2026-12-21: new registry table `pnw_cms` (benchmark only, not an in-training eval task); its `exclude_path` adds 2,674 plots in WA, OR
+  and ID to `EVAL_SITES`. OFO table rebuilt with 166 plots (its exclusion list of 287 plots is unchanged). Existing runs are
+  unaffected unless their location sample is redrawn.
+
 - 2026-12-17: new registry table `neon_vst` (NEON vegetation structure, benchmark only, not an in-training eval task;
   benchmarking doc). Its `exclude_path` lists 2,286 NEON unit centres and plot centroids, so `EVAL_SITES` now also
   excludes the NEON plots from pre-training sampling (existing runs unaffected unless their location sample is redrawn).

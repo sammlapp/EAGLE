@@ -181,5 +181,5 @@ pnw_cms:
   exclude_path: datasets/PNW_CMS_eval/pnw_cms_all_plots.parquet
   source_crs: "LATITUDE / LONGITUDE of PlotData.csv (RDS-2020-0026); datum not stated by the provider, taken as WGS84 (accepted by the user 2026-12-21)"
   crs_status: assumed
-  notes: fixed-area forest plots (trees >= 12.7 cm DBH), one row each, disc = the plot; lidar from 3DEP and NOAA Digital Coast (lidar_source); most surveys predate AlphaEarth / NAIP (median gap 7 y); heights measured, never imputed; targets chosen in data_cleaning/pnw_cms/targets.yaml
+  notes: fixed-area forest plots (trees >= 12.7 cm DBH), one row each, disc = the plot; lidar from 3DEP and NOAA Digital Coast (lidar_source); imagery is later than the survey (median gap AlphaEarth 7 y, NAIP 1 y); heights measured, never imputed; targets chosen in data_cleaning/pnw_cms/targets.yaml
   radius_col: radius_m

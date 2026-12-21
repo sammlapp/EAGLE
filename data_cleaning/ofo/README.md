@@ -23,17 +23,19 @@ Targets are chosen in `targets.yaml`; after editing it rerun `02_export.py` and 
 
 ## Survey unit and filters
 
-One 30 m disc per plot at the plot centre (user, 2026-11-29): the same footprint as the features, and no tiny plots.
-Whole-plot footprints may be revisited later (working doc, 2026-11-29 proposal).
+One disc per plot at the plot centre: the largest inside the plot polygon, rounded down to 0.1 m, at least 11 m, capped at
+30 m (`radius_m`; user, 2026-12-21; before that a fixed 30 m disc). Trees are selected and per-ha values computed with that
+disc, and the features use the same one. Tree counts were recomputed independently with geodesic distances: equal except 1-2
+edge trees in 8 plots (UTM scale). The 105 plots still at 30 m kept their values.
 
 | step | plots | dropped | why |
 |---|---|---|---|
 | raw | 287 | | |
 | stem-mapped (>= 90% distinct tree coordinates) | 279 | 8 | metrics need tree positions; OHDS2024 records many trees per point |
-| 30 m disc inside the plot polygon (1 m tolerance) | 142 | 137 | nothing was measured outside the plot; most plots are 0.04-0.3 ha |
-| covered by a 3DEP product | 134 | 8 | |
-| year gap <= 3 | 116 | 18 | protocol default (`catalog/year_gap_counts.csv`: N=0..5 gives 4, 73, 106, 116, 125, 126) |
-| at least one target (02_export) | 109 | 7 | WADNR2023 has no live/dead status |
+| disc of >= 11 m inside the plot polygon | 203 | 76 | smaller plots hold too few trees >= 25.4 cm; nothing was measured outside the plot |
+| covered by a 3DEP product | 195 | 8 | |
+| year gap <= 3 | 177 | 18 | protocol default (`catalog/year_gap_counts.csv`: N=0..5 gives 39, 119, 153, 177, 186, 187) |
+| at least one target (02_export) | 166 | 11 | WADNR2023 has no live/dead status |
 
 ## Tree rules
 
@@ -51,6 +53,6 @@ Whole-plot footprints may be revisited later (working doc, 2026-11-29 proposal).
 
 ## Outputs
 
-- `datasets/raw/OFO_trees/derived/plots_disc30.parquet` (all year gaps), `plots_all.parquet` (287 plots, fixed coordinates)
+- `datasets/raw/OFO_trees/derived/plots_disc.parquet` (all year gaps), `plots_all.parquet` (287 plots, fixed coordinates)
 - `datasets/OFO_trees_eval/` (see its README): eval table, `targets.csv`, split counts, `ofo_all_plots.parquet` (pre-training
   exclusion of all 287 plots via the registry `exclude_path`), figures

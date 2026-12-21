@@ -45,7 +45,7 @@ Reusable code is in [`src/eagle_bench/`](../../src/eagle_bench/README.md); the s
   locations in both train and test: 20 gives the well-sampled classes, 1 gives all of them.
 - **Area per location (radius).** Each table has an analysis radius (the plot radius for plot surveys, otherwise
   chosen per dataset; default 50 m). A survey whose plots differ in size can give each row its own radius (registry
-  `radius_col`, protocol column `radius_m`; none registered yet, `pnw_cms` will be the first). Features that describe an area (aerial imagery, lidar) are averaged over a disc of
+  `radius_col`, protocol column `radius_m`: `ofo_trees`, `pnw_cms`). Features that describe an area (aerial imagery, lidar) are averaged over a disc of
   that radius around the location. Features of a single point (AlphaEarth centre pixel, location encodings) use the
   point. Lidar is capped at the cookie's 100 m, so for BBS (150 m) and SatBird (300 m) lidar covers a smaller area than
   the aerial imagery.
@@ -86,10 +86,11 @@ split. Radius: analysis radius, with the lidar radius in brackets where it is ca
 | `snapshot_usa_occurrence` | **mammal species occupancy** (species detected by camera traps; mostly mammals) | SnapShot USA: a coordinated nationwide camera-trap survey of mammals ([README](../../datasets/SNAPSHOT_USA_eval/README.md)) | 1,595 / 1,814 locations | 159 species | 100 |
 | `satbird_winter_occupancy` | **winter bird species occupancy** (reported in winter birding checklists) | SatBird: eBird citizen-science checklists pooled at birding hotspots, packaged as a benchmark ([README](../../datasets/SATBIRD_USA_winter_eval/README.md)) | 34,327 / 6,187 hotspots | 587 species | 300 (lidar 100) |
 | `blm_aim` | **rangeland vegetation measurements**: plant cover and bare-ground gaps (%), vegetation heights (cm), plant species richness | Bureau of Land Management Assessment, Inventory and Monitoring: standardised rangeland field plots, Landscape Monitoring Framework design ([README](../../datasets/BLM_AIM_eval/README.md)) | 4,962 / 4,949 plots | 8 measurements in 3 groups (cover and gaps, height, richness) | 22.9 |
-| `ofo_trees` | **forest structure**: tree basal area (m²/ha) and number of trees per plot | Open Forest Observatory: forest field plots with mapped trees ([notebook](../../data_cleaning/ofo/)) | 146 / 51 plots | 2 measurements | 30 |
+| `ofo_trees` | **forest structure**: basal area, conifer share, tree size and density, top height | Open Forest Observatory: field plots with mapped trees ([README](../../datasets/OFO_trees_eval/README.md)) | 117 / 49 plots | 7 measurements in 4 groups | 11-30, per plot |
+| `pnw_cms` | **forest structure**: basal area, conifer share, tree size and density, measured heights | PNW CMS: fixed-area inventory plots in WA, OR, ID ([README](../../datasets/PNW_CMS_eval/README.md)) | 938 / 640 plots | 11 measurements in 4 groups | 11.3-17.9, per plot |
 
 Butterflies has no dataset README yet; its ingestion is in the linked notebook. VegBench is
-documented in its cleaning README. The OFO measurements are under review (working doc, open questions).
+documented in its cleaning README.
 
 ## Baseline feature sets
 

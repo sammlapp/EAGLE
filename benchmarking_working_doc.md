@@ -7,11 +7,17 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **Variable radius, which other tasks (2026-12-21)**: OFO recommended (needs the table rebuilt at each plot's inscribed disc:
-  177 stem-mapped, lidar-matched plots hold a disc >= 11 m, vs 116 at 30 m); NPS VMI not (1,634 of 6,264 rows have plot
-  dimensions, 2.8-40 m); VegBench and LFRDB have no plot size in the eval table (raw files not on Delta).
-- **PNW CMS plots (`pnw_cms`, 2026-12-17)**: targets, split (test share 0.39), StJoe (0.56 pts/m2, no return numbers), datum. Lidar sources and gap decided (3DEP + NOAA,
-  N = 3 -> 1,659 plots). Details: `data_cleaning/pnw_cms/README.md`, "Decisions needed".
+- **PNW CMS dominant species (`pnw_cms_species`, 2026-12-21): which rule?** USFS Region 1 rule on live basal area (>= 60% one species;
+  else two with >= 80% together and > 20% each; ...; else mix) on the 1,525 plots with live trees: 1,184 single species, 211
+  two, 60 three, 70 mix. As a classification (single-species plots) only 3 classes have >= 20 plots in train and test (PSME, PIPO,
+  ABGR), 7 have >= 10. As a multilabel task ("species holds >= 20% of live basal area", the rule's component threshold) all 1,525
+  plots count and 8 species have >= 20; at >= 40%, 5 species and 47 plots without any. Claude suggests the 20% multilabel.
+- **OFO split (2026-12-21)**: with the small Eshom2020 plots, 8 test plots are 300-500 m from a train plot (none before). OFO's
+  published split kept; alternatives: move Eshom2020 to one side, or a spatial split.  
+Keep published split.
+- **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); VegBench and
+  LFRDB have no plot size in the eval table (raw files not on Delta).  
+
 
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
 - **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
@@ -22,14 +28,9 @@ open questions, results and the dated log. Newest first in each log.
 
 0000. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
       (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
-      Rerun `src/streaming/3dep/fetch_3dep_metadata.py` then the `leaf_on` steps (`datasets/USGS_3dep/README.md`); it changes
+      Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
-      eval-site exclusion afterwards, and note it in both working docs.
-000. **PNW CMS (`pnw_cms`)**: draft `targets.yaml` and `06_export.py` ready; cookies submitted 2026-12-18 (job 25482921, sites
-     `als_cache/sites_pnw_cms.parquet`), then cookie check 25482928 (radius / datum evidence). After the user's decisions:
-     `06_export.py` -> `datasets/PNW_CMS_eval/`,
-     registry entry + task, features (lidR, ForPT at the chosen radius; AEF / NAIP with their year gap reported), light probes.
-
+      eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]
 00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
     **AOP cookies complete** (job 25436493 + retry 2026-12-18; 19 GB in `$WORK/benchmarking/aop_cache`): 2,045 of 2,048 ok,
     3 empty (SOAP 2026-04 2, LAJA 2018-05 1: no points in the disc although a tile is listed; accepted). Two more SOAP 2026-04
@@ -46,9 +47,8 @@ open questions, results and the dated log. Newest first in each log.
    Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every
    model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m), except the committed `+loc` runs
    (AEF, NAIP: 8 targets).
-0b. **OFO trees rebuilt 2026-11-29** (109 plots, one 30 m disc each, 8 grouped targets). Light probes (l2 = 10) and the full
-   `+loc` runs for AEF and NAIP use the new table; the plain full results (AEF, NAIP, ForPT, location) are still the old
-   table (2 targets, 197 rows) and stale. No feature work needed (3 cookies empty).
+0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:
+   full probes of both (the full OFO results still use old tables); the PNW species task (open questions).
 1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full
    probes (none run for lidR), then gradient boosting.
 1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data
@@ -77,6 +77,12 @@ open questions, results and the dated log. Newest first in each log.
    AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
 
 ## Decisions (user)
+
+- **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live
+  trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).
+  Species count dropped. StJoe dropped (0.56 pts/m2, no return numbers). Test share 0.41 and the unstated datum accepted.
+- **OFO survey unit (2026-12-21, user; replaces 2026-11-29):** each plot's largest inscribed disc at its centre, 11-30 m; trees and
+  metrics recomputed in it.
 
 - **Radius per plot (2026-12-21, user):** a table may give each row its own analysis radius (registry `radius_col`, column
   `radius_m`, rounded to 0.1 m); lidR, ForPT and NAIP use it, `Task.df.radius_m` carries it. Tables without it keep one
@@ -159,18 +165,6 @@ each site is several TB, so it would stream (fetch, embed, keep only the pooled 
 Suggested order: ForPT / lidR now at min(task radius, 100 m) from the existing cache (13 of 15 tasks exact, BBS and
 SatBird labelled as capped); then the tiled path for BBS and SatBird, first checked on SnapShot (100 m: one cookie vs
 tiles).
-
-## Proposal: OFO features on the whole plot footprint (Claude, 2026-11-29, for review)
-
-Labels stay whole-plot per-hectare summaries (DBH >= 25.4 cm basis); every feature set is computed on the same plot
-polygon instead of a disc. Lidar cookies are UTM-centred on the site (`eagle_als.fetch`), so the polygon is projected to
-the cookie's UTM zone and shifted by the centre: lidR metrics use the points inside it; encoders (ForPT, our LitePT)
-run on the full cookie as context and mean-pool only the points inside the polygon; AlphaEarth averages the 10 m pixels
-inside it; NAIP Clay chips (154-256 m) stay as they are. Generic form: an optional footprint geometry per eval row,
-falling back to the registry radius disc; features keyed by site + footprint instead of site + radius.
-182 of 197 matched plots lie inside their 100 m cookie; 15 need a larger cookie (STEF2018 8 up to 226 m, JLHZ2019 3,
-SJGEO2018, EP2018, SSMT2024 1 each). One Eshom2020 polygon is 20.8 km from its plot coordinates (data error).
-Plot area 0.02-4 ha stays: report results by plot size class, consider area weights in the probe.
 
 ## Feature sets
 
@@ -654,7 +648,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ### 2026-11-29 (NCSA Delta)
 
-- Proposal: OFO features on the whole plot footprint (section above); waiting for the user's decision.
+- Proposal: OFO features on the whole plot footprint (superseded 2026-12-21 by one inscribed disc per plot).
 
 ### 2026-11-28 (NCSA Delta)
 
