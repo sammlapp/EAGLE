@@ -220,7 +220,7 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | neon_vst (r2), l2 = 1 (12 targets) | 0.275 | 0.297 | 0.415 | 0.446 | **0.448** | 0.125 | 0.123 | -0.234 |
 
 Observations (light probe; not final numbers):
-- SatCLIP (added 2026-12-21) scores like the location RFF baseline on most tasks: within 0.03 on 15 of 20 for L10. It is a second
+- SatCLIP (added 2026-12-21) scores like the location RFF baseline on most tasks: within 0.03 on 16 of 20 (L10) and 15 of 20 (L40). It is a second
   location-only baseline, not a competitor to the imagery and lidar features. L40 is negative on neon_vst (-0.23, L10 0.12). The
   l2 values of ofo_trees, neon_vst and pnw_cms were tuned without SatCLIP and are used as they are.
 - AEF is best on every classification task, on 3 of 4 occurrence tasks and on blm_aim; NAIP Clay second. ForPT and
