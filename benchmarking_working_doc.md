@@ -12,9 +12,6 @@ open questions, results and the dated log. Newest first in each log.
   two, 60 three, 70 mix. As a classification (single-species plots) only 3 classes have >= 20 plots in train and test (PSME, PIPO,
   ABGR), 7 have >= 10. As a multilabel task ("species holds >= 20% of live basal area", the rule's component threshold) all 1,525
   plots count and 8 species have >= 20; at >= 40%, 5 species and 47 plots without any. Claude suggests the 20% multilabel.
-- **OFO split (2026-12-21)**: with the small Eshom2020 plots, 8 test plots are 300-500 m from a train plot (none before). OFO's
-  published split kept; alternatives: move Eshom2020 to one side, or a spatial split.  
-Keep published split.
 - **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); VegBench and
   LFRDB have no plot size in the eval table (raw files not on Delta).  
 
@@ -81,6 +78,7 @@ Keep published split.
 - **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live
   trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).
   Species count dropped. StJoe dropped (0.56 pts/m2, no return numbers). Test share 0.41 and the unstated datum accepted.
+- **OFO split (2026-12-21, user):** OFO's published split kept, although 8 Eshom2020 test plots are 300-500 m from a train plot.
 - **OFO survey unit (2026-12-21, user; replaces 2026-11-29):** each plot's largest inscribed disc at its centre, 11-30 m; trees and
   metrics recomputed in it.
 
