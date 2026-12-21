@@ -1303,3 +1303,16 @@ User: the NLCD results are not yet in `summary.md` and `results.html` in `baseli
 ### Actions
 
 - Only light probes had been run (`results/light/`). Ran the full probes of `nlcd_level1` and `nlcd_forest` for every model with full results (new `full_task_delta.sbatch`, run inside allocation 25541234) and spliced them; `07_unified_summary.py` lists tasks in benchmark order.
+
+## 2026-12-21 (OFO rebuild, PNW CMS registration)
+
+### Prompt
+
+User: rebuild OFO with trees re-selected in each plot's own disc; PNW CMS: accept test share and datum, drop StJoe, imputed heights and `n_species_live`; explain expansion and find an established rule for dominant species.
+
+### Actions
+
+- Rebuilt `datasets/OFO_trees_eval/` (166 plots), exported and registered `datasets/PNW_CMS_eval/` (1,578 plots), both with `radius_col: radius_m`.
+- Computed AEF, NAIP, ForPT and lidR features, tuned the light l2 (pnw_cms 1), ran and spliced the light probes with and without location.
+- Documented expansion and the USFS Region 1 dominance-type rule (`data_cleaning/pnw_cms/README.md`); the species task waits for the user's choice.
+- Fixed `15_datasets_html.py` for per-plot radii and rebuilt `datasets/overview.html`.

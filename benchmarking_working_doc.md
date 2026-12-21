@@ -195,7 +195,7 @@ Notes per model:
 
 ### Light probe, all models (2026-11-29, interactive job 24782747)
 
-One fit per task at l2 = 1e-2 (tuned per task where set in `light_l2.yaml`: ofo_trees 10, neon_vst 1), all classes, features only (decision below). Tables:
+One fit per task at l2 = 1e-2 (tuned per task where set in `light_l2.yaml`: ofo_trees 10, neon_vst 1, pnw_cms 1), all classes, features only (decision below). Tables:
 `scripts/baseline_eval/results/light/summary.md` (task scores, blm_aim and ofo_trees per target) and
 `results/light/per_target.md` (per-target spread: full per-target table for tasks with <= 16 targets; for the others
 quartiles of per-class F1 / per-species AUROC and the 3 best and worst targets with >= 10 positive test rows).
@@ -219,7 +219,8 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | snapshot_usa_occurrence (auroc) | **0.771** | 0.694 | 0.655 | 0.725 | 0.696 | 0.746 |
 | satbird_winter_occupancy (auroc) | **0.925** | 0.912 | 0.791 | 0.808 | 0.724 | 0.893 |
 | blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 |
-| ofo_trees (r2), l2 = 10 (2026-12-17) | 0.216 | 0.080 | **0.587** | 0.359 | 0.327 | 0.005 |
+| ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 |
+| pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 |
 | neon_vst (r2), l2 = 1 (2026-12-17, 13 targets) | 0.253 | 0.269 | 0.386 | 0.411 | **0.415** | 0.119 |
 
 Observations (light probe; not final numbers):
@@ -235,7 +236,8 @@ Observations (light probe; not final numbers):
   terrain) and also poor on cover (lidR 0.03-0.05, +terrain 0.13-0.25, below location alone 0.16-0.38) and on
   herbaceous height (<= 0.07). The 22.9 m AIM plots are sparse shrubland, where 3DEP returns little cover signal.
   OFO has only 22 test plots.
-- (The OFO numbers in the bullets above and below are from 2026-11-29 at l2 = 1e-2; the table has the l2 = 10 rerun.)
+- (The OFO numbers in the bullets above and below are from 2026-11-29: old 109-plot table, l2 = 1e-2. The table row is the
+  166-plot rebuild at l2 = 10; not comparable, the test set changed from 23 to 49 plots.)
 - **OFO with the light probe is unreliable for wide features**: 86 training plots and a fixed l2 give strongly
   negative R2 (NAIP 1024-d: snag BA -0.99; location top height -1.85). OFO needs the CV-tuned l2 (full probe).
 - BBS per species (AUROC; route-level table, 2026-12-01): AEF median 0.93 (q10 0.74), NAIP 0.88 (0.67), ForPT 0.72 (0.49). The
@@ -266,7 +268,8 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | snapshot_usa_occurrence (mean_auroc) | 0.746 | **+0.008 [+0.00, +0.03]** | -0.030 [-0.05, +0.00] | -0.055 [-0.07, -0.02] | +0.009 [-0.00, +0.03] | +0.014 [-0.00, +0.03] |
 | satbird_winter_occupancy (mean_auroc) | 0.893 | **+0.037 [+0.03, +0.04]** | **+0.037 [+0.03, +0.04]** | **+0.012 [+0.01, +0.02]** | **+0.018 [+0.02, +0.02]** | **+0.014 [+0.01, +0.02]** |
 | blm_aim (mean_r2) | 0.223 | **+0.278 [+0.26, +0.30]** | **+0.195 [+0.17, +0.21]** | **+0.107 [+0.09, +0.12]** | **+0.128 [+0.11, +0.15]** | **+0.080 [+0.06, +0.10]** |
-| ofo_trees (mean_r2), l2 = 10 | 0.005 | +0.264 [-3.35, +0.63] | +0.043 [-1.41, +0.27] | +0.452 [-6.14, +0.80] | +0.466 [-6.02, +0.94] | +0.452 [-4.59, +1.11] |
+| ofo_trees (mean_r2), l2 = 10, 166 plots | 0.208 | **+0.158 [+0.09, +0.50]** | +0.096 [-0.08, +0.24] | **+0.257 [+0.10, +0.75]** | +0.293 [-0.76, +0.59] | +0.295 [-0.85, +0.59] |
+| pnw_cms (mean_r2), l2 = 1, 11 targets | 0.094 | **+0.307 [+0.27, +0.40]** | **+0.151 [+0.10, +0.26]** | **+0.481 [+0.44, +0.62]** | **+0.482 [+0.45, +0.63]** | **+0.484 [+0.45, +0.64]** |
 | neon_vst (mean_r2), l2 = 1, 13 targets | 0.119 | +0.172 [+0.00, +0.29] | +0.147 [-0.10, +0.28] | **+0.271 [+0.16, +0.38]** | **+0.339 [+0.23, +0.54]** | **+0.350 [+0.25, +0.55]** |
 
 **neon_vst** (2026-12-17; 1,081 train / 397 test units with lidar, 8 test sites; per target in
@@ -282,13 +285,20 @@ for ForPT and lidR (+0.27 to +0.35), borderline for AEF and NAIP (intervals touc
 OFO at its tuned l2 = 10 (the 2026-11-30 retune had never been committed: `light_l2.yaml` existed only in a stash):
 location -0.37 -> 0.005, ForPT 0.27 -> 0.59, NAIP -0.22 -> 0.08, but lidR+terrain 0.61 -> 0.36 (one l2 for all sets).
 
+**pnw_cms and rebuilt ofo_trees** (2026-12-21, each plot's own radius; per target in `results/light/per_target.md`):
+- pnw_cms, test R2: top height ForPT 0.84, lidR 0.82, AEF 0.60, NAIP 0.39; live basal area ForPT 0.71, lidR 0.71, AEF 0.51, NAIP 0.29; conifer share
+  ForPT 0.40, lidR 0.04, AEF 0.25, NAIP 0.14. Snag basal area is not predicted by any set (<= 0.10). AEF imagery is a median 7 y
+  after the survey (NAIP 1 y), which counts against AEF. 9 plots have no lidar features (2 test).
+- ofo_trees: top height ForPT 0.76, lidR 0.72, AEF 0.42, NAIP 0.46; live basal area ForPT 0.73, lidR 0.62, AEF 0.57, NAIP 0.54. Intervals are still wide
+  (49 test plots, few cells): only AEF's and ForPT's gains exclude zero. 4 train plots have no lidar features.
+
 Observations (light, not final):
 - Every feature set adds beyond location on all 9 vegetation-class tasks and blm_aim; AEF adds most everywhere
   (+0.10 to +0.36 bal. acc.; blm_aim +0.28 R2). The lidar sets add +0.03 to +0.12 bal. acc. on the vegetation classes,
   about as much as NAIP Clay there; lidR + terrain adds more than lidR alone (terrain carries elevation).
 - Occurrence: small gains on BBS and SatBird for all but ForPT (AEF and NAIP +0.04 AUROC on SatBird); on butterflies
   nothing adds and ForPT / lidR make it worse (fixed-l2 overfitting on a small table); Snapshot USA only AEF (+0.008).
-- ofo_trees: intervals are meaningless (22 test plots in few cells: a bootstrap R2 on 2-3 resampled cells explodes);
+- ofo_trees (old 109-plot table): intervals were meaningless (22 test plots in few cells: a bootstrap R2 on 2-3 resampled cells explodes);
   location alone is R2 -0.38 at the fixed l2. Use the full probe for OFO.
 - Fixed-l2 caveat: the block weights (1/sqrt(d) per block) were rescaled for the light probe, see the log.
 
@@ -381,6 +391,17 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): OFO rebuilt, PNW CMS registered, features and light probes
+
+- OFO: one inscribed disc per plot (11-30 m), trees and metrics recomputed; 109 -> 166 plots. PNW CMS: 1,578 plots, 11 targets,
+  measured heights only, no StJoe, no species count. All sites were already in the cookie cache; site table updated (old one:
+  `als_cache/sites_before_pnw_cms_20261221.parquet`).
+- Features for both: ForPT job 25543934; lidR, NAIP and probes in interactive job 25541234; AEF from Earth Engine (pnw_cms; ofo_trees
+  points were already there).
+- Light l2 tuned on train rows: ofo_trees 10 (unchanged), pnw_cms 1. Light probes (+loc) of all sets spliced; the other 17 tasks'
+  scores are unchanged. Full probes not run.
+- `15_datasets_html.py` failed on per-plot radii (column dropped before use): fixed, `datasets/overview.html` rebuilt.
 
 ### 2026-12-21 (NCSA Delta): radius per plot
 

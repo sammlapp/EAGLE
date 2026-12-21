@@ -187,7 +187,7 @@ def build(task_names):
                  "n_lidar": int(t.df["als_site_id"].notna().sum()) if has_als else None,
                  "frac_year_clipped": clean(t.meta.get("frac_year_clipped")), **tg}
         d = by_table.setdefault(table, {"frames": [], "tasks": []})
-        d["frames"].append(t.df[["lat", "lon", "year", "is_test"]])
+        d["frames"].append(t.df[["lat", "lon", "year", "is_test", "radius_m"]])
         d["tasks"].append(entry)
 
     datasets = []
@@ -200,7 +200,7 @@ def build(task_names):
         yrs = df["year"].dropna()
         datasets.append({
             "table": table, "title": TABLE_TITLES.get(table, table), "heading": heading, "readme": readme,
-            "path": spec["path"], "radius": radius_label(registry.row_radii(df, table)),
+            "path": spec["path"], "radius": radius_label(df["radius_m"]),
             "radius_set": "radius" in spec or "radius_col" in spec, "crs": spec.get("source_crs"), "crs_status": spec.get("crs_status"),
             "split": spec.get("split"), "notes": spec.get("notes"), "figures": figures(folder),
             "years": year_counts(df), "year_range": [clean(yrs.min()), clean(yrs.max())] if len(yrs) else None,

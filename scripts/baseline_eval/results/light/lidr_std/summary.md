@@ -29,40 +29,52 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 
 ## regression (score = mean_r2)
 
-| task      |   score |   r2__cover_gap |   r2__height |   r2__richness |   r2__basal_area |   r2__size_density |   r2__understory |   r2__composition | r2 range (per target)   |   min_count | pooling       |   n_train |   n_test |   n_no_embedding |   frac_year_clipped |   mean_r2 |   mean_spearman |   n_targets |
-|:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:--------------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
-| blm_aim   |     nan |           0.042 |        0.233 |          0.047 |          nan     |            nan     |          nan     |           nan     | 0.02 - 0.55             |         nan | cookie_r22.9m |      4511 |     4456 |              944 |               0.094 |     0.114 |           0.283 |           8 |
-| ofo_trees |     nan |         nan     |        0.81  |        nan     |            0.132 |              0.312 |          nan     |             0.288 | -0.03 - 0.81            |         nan | cookie_r30m   |        82 |       23 |                4 |               0     |     0.328 |           0.594 |           7 |
-| neon_vst  |     nan |         nan     |        0.734 |        nan     |            0.381 |              0.384 |            0.069 |           nan     | -0.04 - 0.78            |         nan | cookie_r11.3m |      1081 |      397 |              102 |               0.328 |     0.448 |           0.713 |          12 |
+| task      |   score |   r2__cover_gap |   r2__height |   r2__richness |   r2__basal_area |   r2__size_density |   r2__understory |   r2__composition | r2 range (per target)   |   min_count | pooling            |   n_train |   n_test |   n_no_embedding |   frac_year_clipped |   mean_r2 |   mean_spearman |   n_targets |
+|:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:-------------------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
+| blm_aim   |     nan |           0.042 |        0.233 |          0.047 |          nan     |            nan     |          nan     |           nan     | 0.02 - 0.55             |         nan | cookie_r22.9m      |      4511 |     4456 |              944 |               0.094 |     0.114 |           0.283 |           8 |
+| ofo_trees |     nan |         nan     |        0.724 |        nan     |            0.309 |              0.379 |          nan     |            -0.059 | -0.06 - 0.72            |         nan | cookie_r11.1-30m   |       113 |       49 |                4 |               0     |     0.346 |           0.606 |           7 |
+| neon_vst  |     nan |         nan     |        0.734 |        nan     |            0.381 |              0.384 |            0.069 |           nan     | -0.04 - 0.78            |         nan | cookie_r11.3m      |      1081 |      397 |              102 |               0.328 |     0.448 |           0.713 |          12 |
+| pnw_cms   |     nan |         nan     |        0.805 |        nan     |            0.402 |              0.497 |          nan     |             0.045 | 0.04 - 0.83             |         nan | cookie_r11.3-17.9m |       931 |      638 |                9 |               0.978 |     0.55  |           0.748 |          11 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
 
-| task      | pooling       | group        | target                    |     r2 |   spearman |     rmse |   test_std |   n_train |   n_test |
-|:----------|:--------------|:-------------|:--------------------------|-------:|-----------:|---------:|-----------:|----------:|---------:|
-| blm_aim   | cookie_r22.9m | cover_gap    | TotalFoliarCover_pct      |  0.038 |      0.196 |   22.228 |     22.668 |      4511 |     4456 |
-| blm_aim   | cookie_r22.9m | cover_gap    | AH_ShrubCover_pct         |  0.046 |      0.254 |   13.325 |     13.645 |      4511 |     4456 |
-| blm_aim   | cookie_r22.9m | cover_gap    | AH_SagebrushCover_pct     |  0.053 |      0.221 |   11.856 |     12.181 |      4511 |     4456 |
-| blm_aim   | cookie_r22.9m | cover_gap    | GapCover_101_plus_pct     |  0.029 |      0.189 |   26.017 |     26.399 |      4057 |     4026 |
-| blm_aim   | cookie_r22.9m | height       | Hgt_Woody_Avg_cm          |  0.553 |      0.639 |   48.672 |     72.772 |      4139 |     4112 |
-| blm_aim   | cookie_r22.9m | height       | Hgt_Shrub_Avg_cm          |  0.129 |      0.443 |   24.243 |     25.975 |      3976 |     3910 |
-| blm_aim   | cookie_r22.9m | height       | Hgt_Herbaceous_Avg_cm     |  0.017 |      0.121 |   12.241 |     12.347 |      4426 |     4371 |
-| blm_aim   | cookie_r22.9m | richness     | NumSpp_Total_n            |  0.047 |      0.204 |    7.63  |      7.814 |      4511 |     4456 |
-| ofo_trees | cookie_r30m   | basal_area   | live_ba_m2ha              |  0.298 |      0.567 |   15.81  |     18.864 |        75 |       22 |
-| ofo_trees | cookie_r30m   | basal_area   | snag_ba_m2ha              | -0.033 |      0.267 |    6.897 |      6.785 |        73 |       22 |
-| ofo_trees | cookie_r30m   | composition  | conifer_ba_fraction       |  0.288 |      0.564 |    0.186 |      0.221 |        74 |       22 |
-| ofo_trees | cookie_r30m   | size_density | qmd_cm                    |  0.473 |      0.768 |    9.694 |     13.359 |        74 |       22 |
-| ofo_trees | cookie_r30m   | size_density | large_tree_density_per_ha |  0.417 |      0.478 |   17.329 |     22.69  |        75 |       22 |
-| ofo_trees | cookie_r30m   | size_density | live_tree_density_per_ha  |  0.045 |      0.539 |  106.861 |    109.35  |        75 |       22 |
-| ofo_trees | cookie_r30m   | height       | top_height_m              |  0.81  |      0.973 |    2.632 |      6.031 |        72 |       22 |
-| neon_vst  | cookie_r11.3m | basal_area   | live_ba_m2ha              |  0.626 |      0.875 |   10.329 |     16.88  |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | basal_area   | snag_ba_m2ha              |  0.136 |      0.596 |    3.844 |      4.135 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | size_density | live_tree_density_per_ha  |  0.476 |      0.827 |  245.822 |    339.619 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | size_density | qmd_cm                    |  0.403 |      0.725 |    8.441 |     10.926 |       764 |      254 |
-| neon_vst  | cookie_r11.3m | size_density | large_tree_density_per_ha |  0.398 |      0.607 |   18.579 |     23.938 |      1080 |      397 |
-| neon_vst  | cookie_r11.3m | size_density | ba_gini                   |  0.261 |      0.584 |    0.12  |      0.14  |       718 |      237 |
-| neon_vst  | cookie_r11.3m | understory   | small_stem_density_per_ha | -0.041 |      0.377 | 3151.25  |   3087.89  |      1073 |      397 |
-| neon_vst  | cookie_r11.3m | understory   | small_stem_density_log    |  0.18  |      0.374 |    3.255 |      3.594 |      1073 |      397 |
-| neon_vst  | cookie_r11.3m | height       | top_height_m              |  0.773 |      0.9   |    3.383 |      7.107 |       821 |      218 |
-| neon_vst  | cookie_r11.3m | height       | max_height_m              |  0.784 |      0.919 |    3.832 |      8.245 |       821 |      218 |
-| neon_vst  | cookie_r11.3m | height       | lorey_height_m            |  0.783 |      0.931 |    3.33  |      7.148 |       744 |      202 |
-| neon_vst  | cookie_r11.3m | height       | height_sd_m               |  0.598 |      0.841 |    1.846 |      2.91  |       702 |      189 |
+| task      | pooling            | group        | target                    |     r2 |   spearman |     rmse |   test_std |   n_train |   n_test |
+|:----------|:-------------------|:-------------|:--------------------------|-------:|-----------:|---------:|-----------:|----------:|---------:|
+| blm_aim   | cookie_r22.9m      | cover_gap    | TotalFoliarCover_pct      |  0.038 |      0.196 |   22.228 |     22.668 |      4511 |     4456 |
+| blm_aim   | cookie_r22.9m      | cover_gap    | AH_ShrubCover_pct         |  0.046 |      0.254 |   13.325 |     13.645 |      4511 |     4456 |
+| blm_aim   | cookie_r22.9m      | cover_gap    | AH_SagebrushCover_pct     |  0.053 |      0.221 |   11.856 |     12.181 |      4511 |     4456 |
+| blm_aim   | cookie_r22.9m      | cover_gap    | GapCover_101_plus_pct     |  0.029 |      0.189 |   26.017 |     26.399 |      4057 |     4026 |
+| blm_aim   | cookie_r22.9m      | height       | Hgt_Woody_Avg_cm          |  0.553 |      0.639 |   48.672 |     72.772 |      4139 |     4112 |
+| blm_aim   | cookie_r22.9m      | height       | Hgt_Shrub_Avg_cm          |  0.129 |      0.443 |   24.243 |     25.975 |      3976 |     3910 |
+| blm_aim   | cookie_r22.9m      | height       | Hgt_Herbaceous_Avg_cm     |  0.017 |      0.121 |   12.241 |     12.347 |      4426 |     4371 |
+| blm_aim   | cookie_r22.9m      | richness     | NumSpp_Total_n            |  0.047 |      0.204 |    7.63  |      7.814 |      4511 |     4456 |
+| ofo_trees | cookie_r11.1-30m   | basal_area   | live_ba_m2ha              |  0.62  |      0.911 |   17.635 |     28.621 |       105 |       47 |
+| ofo_trees | cookie_r11.1-30m   | basal_area   | snag_ba_m2ha              | -0.003 |      0.112 |    9.364 |      9.351 |       103 |       47 |
+| ofo_trees | cookie_r11.1-30m   | composition  | conifer_ba_fraction       | -0.059 |      0.329 |    0.403 |      0.391 |       102 |       40 |
+| ofo_trees | cookie_r11.1-30m   | size_density | qmd_cm                    |  0.302 |      0.472 |   12.11  |     14.493 |        96 |       26 |
+| ofo_trees | cookie_r11.1-30m   | size_density | large_tree_density_per_ha |  0.508 |      0.717 |   18.086 |     25.775 |       105 |       47 |
+| ofo_trees | cookie_r11.1-30m   | size_density | live_tree_density_per_ha  |  0.327 |      0.829 |  105.482 |    128.548 |       105 |       47 |
+| ofo_trees | cookie_r11.1-30m   | height       | top_height_m              |  0.724 |      0.87  |    4.908 |      9.34  |        87 |       42 |
+| neon_vst  | cookie_r11.3m      | basal_area   | live_ba_m2ha              |  0.626 |      0.875 |   10.329 |     16.88  |      1080 |      397 |
+| neon_vst  | cookie_r11.3m      | basal_area   | snag_ba_m2ha              |  0.136 |      0.596 |    3.844 |      4.135 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m      | size_density | live_tree_density_per_ha  |  0.476 |      0.827 |  245.822 |    339.619 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m      | size_density | qmd_cm                    |  0.403 |      0.725 |    8.441 |     10.926 |       764 |      254 |
+| neon_vst  | cookie_r11.3m      | size_density | large_tree_density_per_ha |  0.398 |      0.607 |   18.579 |     23.938 |      1080 |      397 |
+| neon_vst  | cookie_r11.3m      | size_density | ba_gini                   |  0.261 |      0.584 |    0.12  |      0.14  |       718 |      237 |
+| neon_vst  | cookie_r11.3m      | understory   | small_stem_density_per_ha | -0.041 |      0.377 | 3151.25  |   3087.89  |      1073 |      397 |
+| neon_vst  | cookie_r11.3m      | understory   | small_stem_density_log    |  0.18  |      0.374 |    3.255 |      3.594 |      1073 |      397 |
+| neon_vst  | cookie_r11.3m      | height       | top_height_m              |  0.773 |      0.9   |    3.383 |      7.107 |       821 |      218 |
+| neon_vst  | cookie_r11.3m      | height       | max_height_m              |  0.784 |      0.919 |    3.832 |      8.245 |       821 |      218 |
+| neon_vst  | cookie_r11.3m      | height       | lorey_height_m            |  0.783 |      0.931 |    3.33  |      7.148 |       744 |      202 |
+| neon_vst  | cookie_r11.3m      | height       | height_sd_m               |  0.598 |      0.841 |    1.846 |      2.91  |       702 |      189 |
+| pnw_cms   | cookie_r11.3-17.9m | basal_area   | live_ba_m2ha              |  0.713 |      0.878 |   21.16  |     39.495 |       931 |      638 |
+| pnw_cms   | cookie_r11.3-17.9m | basal_area   | snag_ba_m2ha              |  0.091 |      0.364 |   11.688 |     12.258 |       931 |      638 |
+| pnw_cms   | cookie_r11.3-17.9m | composition  | conifer_ba_fraction       |  0.045 |      0.408 |    0.228 |      0.234 |       906 |      609 |
+| pnw_cms   | cookie_r11.3-17.9m | size_density | live_tree_density_per_ha  |  0.364 |      0.702 |  210.159 |    263.599 |       931 |      638 |
+| pnw_cms   | cookie_r11.3-17.9m | size_density | qmd_cm                    |  0.695 |      0.859 |   12.448 |     22.529 |       866 |      584 |
+| pnw_cms   | cookie_r11.3-17.9m | size_density | large_tree_density_per_ha |  0.544 |      0.766 |   36.529 |     54.115 |       931 |      638 |
+| pnw_cms   | cookie_r11.3-17.9m | size_density | ba_gini                   |  0.383 |      0.661 |    0.13  |      0.166 |       824 |      552 |
+| pnw_cms   | cookie_r11.3-17.9m | height       | top_height_m              |  0.82  |      0.909 |    6.724 |     15.861 |       760 |      461 |
+| pnw_cms   | cookie_r11.3-17.9m | height       | max_height_m              |  0.815 |      0.901 |    8.847 |     20.584 |       760 |      461 |
+| pnw_cms   | cookie_r11.3-17.9m | height       | lorey_height_m            |  0.832 |      0.908 |    7.087 |     17.303 |       727 |      438 |
+| pnw_cms   | cookie_r11.3-17.9m | height       | height_sd_m               |  0.751 |      0.875 |    3.61  |      7.236 |       689 |      410 |

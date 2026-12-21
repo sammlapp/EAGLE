@@ -232,8 +232,8 @@ two species if together >= 80% and each > 20%; else three likewise; else a mix. 
 direction lowers the lidar-field height correlation (`catalog/cookie_check_offset.csv`).
 
 6. ~~Imagery years~~ **decided 2026-12-18 (user): evaluate AlphaEarth and NAIP anyway, and report the year gap.**
-   AlphaEarth starts in 2017 (`emb_year` = survey year clipped to 2017-2025, also the target year for NAIP). Gap, AlphaEarth
-   year minus survey year, over the 1,657 export plots: **median 7 y** (train and test alike), range 0-15 y:
+   AlphaEarth starts in 2017 (`emb_year` = survey year clipped to 2017-2025; NAIP uses 2010-2021). Gap, AlphaEarth
+   year minus survey year, over 1,657 plots (before StJoe was dropped): **median 7 y** (train and test alike), range 0-15 y:
 
    | gap (y) | 0 | 1 | 2 | 3 | 7 | 8 | 9 | 10 | 13 | 14 | 15 |
    |---|---|---|---|---|---|---|---|---|---|---|---|
