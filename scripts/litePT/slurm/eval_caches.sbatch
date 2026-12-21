@@ -13,5 +13,8 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Fetch and pack the cookie caches of the in-training evaluation tasks" "$@"
+job_log_keep '\] site status' 20
 source scripts/litePT/env.sh
+job_log_output "$EAGLE_SCRATCH/cache"
 python scripts/litePT/build_eval_caches.py --workers 48 "$@"

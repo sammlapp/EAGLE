@@ -11,7 +11,10 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "SSL sanity check: overfit a tiny pool of cookies (the loss should fall without collapse)" "$@"
+job_log_keep '^\[ssl\] (step|training complete)' 3
 source scripts/litePT/env.sh
+job_log_output "$EAGLE_SCRATCH/runs/overfit_test_$SLURM_JOB_ID"
 RUN=overfit_test_${SLURM_JOB_ID:-local}
 python scripts/litePT/train_ssl.py --config scripts/litePT/configs/ssl_litept_s.py --opts \
   data_mode=cache "cache_dirs=['$EAGLE_SCRATCH/cache/sites']" max_samples=8 batch_size=4 num_workers=7 \

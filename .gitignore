@@ -69,3 +69,7 @@ src/streaming/3dep/mpc_copc.ipynb
 scripts/3dep/*.laz
 # core dumps (e.g. PDAL worker aborts on Delta)
 core.*
+
+# written by the Slurm jobs (scripts/slurm/job_log.sh), one per cluster
+/SLURM_JOB_LOG.md
+/slurm-*.out

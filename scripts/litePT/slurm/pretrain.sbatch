@@ -23,10 +23,14 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "SSL pre-training of LitePT-S on streamed 3DEP" "$@"
+job_log_keep '^\[pretrain\] run|^\[ssl\] (resumed|stop requested|training complete)' 6
+job_log_keep '^\[eval\]' 3
+job_log_keep '^\[ssl\] (step|saved)' 2
 echo "[pretrain] $(hostname), job ${SLURM_JOB_ID:-local}, LOCAL=${LOCAL:-unset}"
 # environment and evaluation cookies onto node-local disk (/ocean can stall on many small reads)
 source scripts/litePT/stage_local.sh sites nlcd
-trap 'rm -rf /dev/shm/eagle_pool_*' EXIT
+trap 'rc=$?; rm -rf /dev/shm/eagle_pool_*; job_log_finish $rc' EXIT
 
 NGPU=$(nvidia-smi -L | wc -l)
 RUN=ssl_s_pool_v1
@@ -38,6 +42,7 @@ done
 LIMIT_H=$(squeue -h -j "${SLURM_JOB_ID}" -o %l | awk -F'[-:]' '{ if (NF == 4) print $1 * 24 + $2 + $3 / 60; else if (NF == 3) print $1 + $2 / 60; else print $1 / 60 }')
 MAX_H=$(awk -v h="$LIMIT_H" 'BEGIN { print (h > 1 ? h - 0.5 : h * 0.8) }')
 nvidia-smi -L
+job_log_output "$EAGLE_SCRATCH/runs/$RUN"
 echo "[pretrain] run $RUN: $NGPU GPUs, $(nproc) CPUs, max_hours $MAX_H"
 
 python -m torch.distributed.run --standalone --nproc-per-node "$NGPU" scripts/litePT/train_ssl.py \

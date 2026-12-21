@@ -22,7 +22,12 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Compute lidR standard + terrain metrics of the cached eval cookies" "$@"
+job_log_keep '^\[lidr\] r='
+job_log_keep '^\[lidr\] [0-9]+/[0-9]+' 1
+job_log_keep '^\[lidr\] batch .* failed' 5
 W=/work/hdd/bjud/sammlapp/benchmarking
+job_log_output "$W/features/lidr_stdmetrics"
 echo "[lidr_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 ulimit -c 0
 ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src \

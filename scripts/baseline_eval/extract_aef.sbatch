@@ -15,6 +15,9 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Extract AlphaEarth embeddings for the benchmark tasks (COG route), then run the linear probe" "$@"
+job_log_keep '^\[extract\]' 4
+job_log_keep '^\[probe\] .*(mean_|bal_acc=)' 20
 source scripts/litePT/env.sh            # puts src/ on PYTHONPATH; swap for the env that has rasterio
 export PROJ_NETWORK=OFF
 python scripts/baseline_eval/01_extract_aef.py --workers 32 "$@"

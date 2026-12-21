@@ -13,7 +13,11 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Pool Clay v1.5 NAIP embeddings per eval point" "$@"
+job_log_keep '^\[naip\] pooled' 20
+job_log_keep '^\[naip\] [0-9]+/[0-9]+ files' 1
 W=/work/hdd/bjud/sammlapp/benchmarking
+job_log_output "$W/features/naip_clay"
 echo "[naip_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src \
     python scripts/baseline_eval/09_fetch_naip_clay.py --out "$W/naip_clay" --workers 32 "$@" 2>&1 | tee -a "$W/naip_clay/fetch.log"

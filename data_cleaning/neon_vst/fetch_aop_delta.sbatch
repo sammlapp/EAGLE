@@ -17,6 +17,9 @@
 set -euo pipefail
 W=/work/hdd/bjud/sammlapp/benchmarking
 cd "${SLURM_SUBMIT_DIR:-$HOME/EAGLE}"
+source scripts/slurm/job_log.sh "Fetch NEON AOP lidar cookies for the NEON VST plots" "$@"
+job_log_keep '^\[aop\] ([0-9]+ units|processed|--max-hours)'
+job_log_output "$W/aop_cache"
 echo "[aop_delta] $(date) start on $(hostname)"
 ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src \
     python data_cleaning/neon_vst/05_fetch_aop.py --out "$W/aop_cache" --tmp "$W/aop_cache/tmp" --workers 8 \

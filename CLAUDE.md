@@ -18,6 +18,14 @@ both: note it in both docs. (The claude.ai working-notes artifact is retired as 
 
 - Commit regularly with descriptive messages (user's git identity is set in the repo config); pull before
   starting (`git pull --rebase`): the user pushes dataset changes in parallel.
+- **Slurm job log (user, 2026-12-21):** every Slurm job must write a human-interpretable entry to `SLURM_JOB_LOG.md` (repo
+  root; one per cluster, not in git): what it was for, how it ended, what it accomplished (counts, scores), where the
+  outputs are. Batch scripts do this with `source scripts/slurm/job_log.sh "<purpose>" "$@"` right after the `cd` to the
+  repo, plus `job_log_keep '<regex>' [n]` (stdout lines to copy), `job_note "<text>"` and `job_log_output <path>`; do
+  the same in new scripts and in `sbatch --wrap` jobs (usage in the header of `job_log.sh`). Write entries for someone who
+  has not seen the job: plain sentences and totals, not raw logs.
+  At the start of a session run `bash scripts/slurm/recent_jobs.sh [days] [entries]`: running and finished jobs, jobs that
+  left no entry (e.g. killed), newest entries.
 - Append a `PROMPT_ACTION_LOG.md` entry after meaningful changes; keep the working doc and this file up to date.
 
 ## Pre-training (Bridges-2)

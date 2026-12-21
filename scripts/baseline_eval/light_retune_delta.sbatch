@@ -14,6 +14,10 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Tune the light-probe l2, then rerun every light probe (features, +location, location alone)" "$@"
+job_log_keep '^\[tune\]' 20
+job_log_keep '^\[(summary|per_target|html)\] wrote' 3
+job_log_output "scripts/baseline_eval/light_l2.yaml, scripts/baseline_eval/results/light/ (check and commit)"
 run() { ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src "$@"; }
 echo "[retune] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 run python scripts/baseline_eval/14_tune_light_l2.py "$@"

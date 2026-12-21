@@ -18,6 +18,9 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Run linear probes on one feature set" "$@"
+job_log_keep '^\[probe\] .*(mean_|bal_acc=)' 20
+job_log_output "scripts/baseline_eval/results/ (check and commit)"
 echo "[probe_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src \
     python scripts/baseline_eval/02_linear_probe.py --n-jobs "$SLURM_CPUS_PER_TASK" "$@"

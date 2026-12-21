@@ -1261,3 +1261,14 @@ User: evaluate AEF / NAIP on PNW CMS with the year gap reported; drop dead_ba_fr
 ### Actions
 
 - `targets.yaml` of neon_vst, ofo, pnw_cms; `ofo/02_export.py` and `pnw_cms/06_export.py` compute the conifer fraction; NEON and OFO tables re-exported (same rows and split). New `light_task_delta.sbatch`, submitted for neon_vst and ofo_trees.
+
+## 2026-12-21 (Slurm job log)
+
+### Prompt
+
+User: set up a Slurm job log where jobs record their completion, outputs and what they accomplished, and note in CLAUDE.md that our jobs should write to it. (Then: do not run real Slurm jobs for this.)
+
+### Actions
+
+- New `scripts/slurm/job_log.sh` (sourced by the batch scripts; writes `SLURM_JOB_LOG.md`, git-ignored) and `scripts/slurm/recent_jobs.sh` (overview from squeue, sacct and the log). Added to all sbatch scripts except `scripts/naip/cluster/slurm_node.sbatch`. `run_lidar_cache.sh` now returns the fetch's exit status (was always 0).
+- Tested locally with simulated jobs only; five test jobs had been submitted before the user's note and were cancelled while pending. Log backfilled with the jobs of 2026-12-17/18.

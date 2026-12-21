@@ -37,4 +37,7 @@ echo "[run_lidar_cache] $(date) start on $(hostname), $WORKERS workers, log $LOG
 "${PY[@]}" -m eagle_als.cache \
     --sites "$OUT/sites.parquet" --out "$OUT" --id-col als_site_id --workers "$WORKERS" "$@" 2>&1 \
     | grep --line-buffered -v "PDAL Error" >> "$LOG"
-echo "[run_lidar_cache] $(date) exit ${PIPESTATUS[0]}" | tee -a "$LOG"
+RC=${PIPESTATUS[0]}
+grep -E '^\[cache\] (task|reached|finished)' "$LOG"   # totals to stdout, for the Slurm job log
+echo "[run_lidar_cache] $(date) exit $RC" | tee -a "$LOG"
+exit "$RC"

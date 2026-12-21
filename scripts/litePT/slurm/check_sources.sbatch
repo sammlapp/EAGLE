@@ -10,6 +10,8 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Fetch and validate lidar for labeled datasets, write *_als_available tables" "$@"
+job_log_keep '\] (rows kept|[0-9]+ rows)' 20
 source scripts/litePT/env.sh
 if [[ "${1:-}" == --* ]]; then
   python scripts/litePT/check_lidar_sources.py --workers ${EAGLE_WORKERS:-48} "$@"

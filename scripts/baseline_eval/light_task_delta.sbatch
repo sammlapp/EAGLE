@@ -15,13 +15,18 @@
 set -euo pipefail
 [ $# -gt 0 ] || { echo "usage: light_task_delta.sbatch <task> [<task> ...]"; exit 1; }
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Rerun the light probes of the given tasks for every feature set and splice them into results/light/" "$@"
+job_log_keep '^\[light_task\] ==|^\[(probe|loc)\] .*(mean_|bal_acc=)' 60
+job_log_output "scripts/baseline_eval/results/light/ (check and commit)"
 E=scripts/baseline_eval
 run() { ~/.pixi/bin/pixi run --manifest-path envs/eagle-bench/pixi.toml env PYTHONPATH=src python "$@"; }
 echo "[light_task] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 for m in alphaearth_center naip_clay forpt lidr_std_terrain lidr_std; do
+  echo "[light_task] == $m (features only, then +location)"
   run $E/02_linear_probe.py --features $m --light --tasks "$@" --model ${m}__tmp --n-jobs "$SLURM_CPUS_PER_TASK"
   run $E/02_linear_probe.py --features $m --light --with-location --tasks "$@" --model ${m}__tmp --n-jobs "$SLURM_CPUS_PER_TASK"
 done
+echo "[light_task] == location alone"
 run $E/06_location_baseline.py --light --tasks "$@" --model location_rff__tmp --n-jobs "$SLURM_CPUS_PER_TASK"
 # splice only after every probe succeeded
 for m in alphaearth_center naip_clay forpt lidr_std_terrain lidr_std; do

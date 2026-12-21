@@ -12,6 +12,8 @@
 #SBATCH --output=/ocean/projects/bio260075p/sammlapp/eagle/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "GPU memory / throughput benchmark of the LitePT-S SSL config" "$@"
+job_log_keep '^\[bench\]' 20
 source scripts/litePT/env.sh
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
 nvidia-smi

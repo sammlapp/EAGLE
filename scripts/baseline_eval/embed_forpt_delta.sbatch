@@ -18,7 +18,10 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Compute ForPT embeddings of the cached eval cookies" "$@"
+job_log_keep '^\[forpt\] (r=|[0-9]+/[0-9]+ embedded)' 6
 W=/work/hdd/bjud/sammlapp/benchmarking
+job_log_output "$W/features/forpt"
 echo "[forpt_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader -l 10 | sed -u 's/^/#gpu /' &
@@ -27,5 +30,6 @@ ulimit -c 0
 ~/.pixi/bin/pixi run --manifest-path envs/litept-gpu/pixi.toml env PYTHONPATH=src OMP_NUM_THREADS=4 \
     python scripts/baseline_eval/04_embed_forpt.py --cache "$W/als_cache" --out "$W/features/forpt" \
     --weights "$W/forpt_weights/epoch_30.pth" --io-workers "$((SLURM_CPUS_PER_TASK - 2))" "$@"
+job_note "Cookies without an embedding (empty disc or error): $(grep -cE '^\[forpt\] [^ ]+: [A-Za-z]+(Error|Exception):' "$(readlink -f /proc/$$/fd/1)" || true)"
 kill $SMI 2>/dev/null || true
 echo "[forpt_delta] $(date) done"

@@ -17,6 +17,9 @@
 #SBATCH --output=/work/hdd/bjud/sammlapp/benchmarking/logs/%x-%j.out
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
+source scripts/slurm/job_log.sh "Fetch the 3DEP cookies of the benchmark sites that are not cached yet" "$@"
+job_log_keep '^\[cache\]'
+job_log_output /work/hdd/bjud/sammlapp/benchmarking/als_cache
 echo "[cache_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
 BENCH=/work/hdd/bjud/sammlapp/benchmarking WORKERS=${WORKERS:-64} \
     bash scripts/baseline_eval/run_lidar_cache.sh --max-hours 3.7 "$@"
