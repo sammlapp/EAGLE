@@ -1,8 +1,18 @@
 # PNW CMS forest inventory plots (RDS-2020-0026)
 
-**Status (2026-12-21): exported to `datasets/PNW_CMS_eval/` and registered as `pnw_cms`: 1,578 plots (938 train, 640 test), 11
-targets, each plot's own radius.** Lidar = USGS 3DEP + NOAA Digital Coast EPTs (user decision 2026-12-17). Unless noted, the
-counts below are for the 1,659 plots paired with lidar within 3 y; the export drops 2 suspect tallies and StJoe (79).
+**Status (2026-12-21): ingestion complete.** All decisions are made (end of this file) and nothing is left to fetch or compute.
+
+| step | state |
+|---|---|
+| eval table `datasets/PNW_CMS_eval/` | 1,578 plots (938 train, 640 test), each with its own radius (11.3-17.9 m) |
+| tasks | `pnw_cms` (11 regression targets) and `pnw_cms_species` (dominant species, 1,175 plots, 16 species) |
+| lidar cookies (USGS 3DEP + NOAA Digital Coast) | fetched and checked against the field data (07) |
+| features at each plot's radius | AlphaEarth and NAIP: all plots; ForPT and lidR: 1,569. The other 9 have no usable lidar at the plot: BuncoRoush 3, CFLRA 2, FSVeg 4 |
+| light probes, with and without location | done for both tasks |
+| full (CV) probes | `pnw_cms_species` done (not lidR); `pnw_cms` not run (final numbers only) |
+
+Scores: `scripts/baseline_eval/results/`. Two plot counts appear below: **1,659** = plots paired with lidar within 3 y (output of 02);
+**1,578** = the eval table, after dropping StJoe (79) and 2 plots with suspect tallies.
 
 Field plots used by Hudak et al. (2020) to map aboveground biomass across the northwestern USA from lidar, Landsat,
 topography and climate. Every plot is a fixed-area plot with a differentially corrected GNSS centre, measured within
@@ -75,8 +85,9 @@ locations to LATITUDE and LONGITUDE, if needed"); `crs_status: unverified`. NAD8
 NAD27 origin would shift points by ~100 m in this region. Evidence that the coordinates are good: the provider fitted
 these plots against their lidar (R2 = 0.8 for biomass), and 1,607 of the 1,659 paired plots below fall on that same
 lidar acquisition; NOAA cookies of 6 test plots gave canopy heights (HAG p99 in a 50 m disc) in line with field top
-heights. Worth confirming with the authors before export, and a quick check is possible after caching: correlate
-`top_height_m` with the cookie's canopy height p95 at 0 m vs shifted offsets. `check_lonlat`: all 2,680 inside the
+heights. Checked on all cookies (07, `catalog/cookie_check_offset.csv`): the correlation between lidar canopy height and field top
+height is highest at the given coordinates (0.79) and falls when the plots are shifted 10 m (0.73-0.75) or 80 m (0.51-0.56) in
+any direction, so an unnoticed NAD27 origin is ruled out. Accepted as is (user, 2026-12-21). `check_lonlat`: all 2,680 inside the
 metadata bounding box, none swapped (`catalog/crs_check.csv`). Precision: most coordinates have 6-13 decimals (projected
 then converted); 6 plots have < 4 decimals and are dropped.
 
@@ -89,20 +100,23 @@ then converted); 6 plots have < 4 decimals and are dropped.
 | >= 4 decimals on lat and lon | 2,674 | 6 | 2-3 decimals (110-1,100 m) cannot place a 7-18 m plot (BuncoRoush, CampDawson, Homestead, TepeeCreek, PREF_FIA, 1 FSVeg) |
 | (kept) plots without tree records | 91 | 0 | zero-tree plots, FVS convention; comments say grassy field, meadow, clearcut, "no trees" |
 | footprint of a 3DEP or NOAA EPT with a collection year | 2,127 | 547 | `match_3dep(sources=("AWS", "NOAA"))` |
-| lidar gap <= 3 y | **1,659** | 468 | repo standard |
-| of the dropped: lidar within 3 y exists, but only as plain LAZ tiles | | 368 | not streamable: dropped (user, 2026-12-17); `catalog/dropped_laz_only_plots.csv` |
+| lidar gap <= 3 y | 1,659 | 468 | repo standard |
+| no suspect tally (06) | 1,657 | 2 | ColvilleNF2017, see the flags below |
+| not StJoe (06) | **1,578** | 79 | 0.56 lidar points/m2 and no return numbers (user, 2026-12-21) |
+| of the 468: lidar within 3 y exists, but only as plain LAZ tiles | | 368 | not streamable: dropped (user, 2026-12-17); `catalog/dropped_laz_only_plots.csv` |
 
 ## Lidar pairing (02; `catalog/match_by_project.csv`, `catalog/year_gap_counts.csv`)
 
 Sources (user decision 2026-12-17): **USGS 3DEP EPT** (`s3://usgs-lidar-public`, the repo default) and **NOAA Digital
 Coast EPT** (`s3://noaa-nos-coastal-lidar-pds`, product names `NOAA_DC_<id>`), both streamed by `eagle_als.fetch`.
+Counts in this section are for the 1,659 paired plots; the eval table has 218 3DEP plots (no StJoe) and 1,360 NOAA plots.
 Nearest collection year over both; tie -> 3DEP. Column `lidar_source` = `usgs_3dep` / `noaa_dc`. Source notes
 (access, noise classes, density, returns): `data_cleaning/LIDAR_SOURCES.md`.
 
 | N (max gap, y) | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | plots | 288 | 552 | 1,629 | 1,659 | 1,666 | 1,772 |
-| train / test (provisional split) | 185 / 103 | 327 / 225 | 986 / 643 | 1,004 / 655 | 1,004 / 662 | 1,044 / 728 |
+| train / test | 185 / 103 | 327 / 225 | 986 / 643 | 1,004 / 655 | 1,004 / 662 | 1,044 / 728 |
 | (3DEP only, for reference) | 95 | 198 | 296 | 297 | 398 | 533 |
 
 | source | plots (gap <= 3) | projects |
@@ -114,11 +128,12 @@ Nearest collection year over both; tie -> 3DEP. Column `lidar_source` = `usgs_3d
 - Signed gaps (lidar minus inventory): -3 (30), -2 (1,061), -1 (223), 0 (288), +1 (41), +2 (16). Many flights span two
   calendar years and the start year is recorded (CoosBay: South Coast flown 2008-05 to 2009-04, inventory 2010), so the
   -2 peak is partly bookkeeping. N = 3 stays the rule (larger N adds few plots: 1,772 at N = 5).
-- Provisional split (standard `spatial_split`, 0.25 deg blocks): 80 blocks, 37 test; **test share 0.39** (below the 0.45
-  tolerance: CoosBay's 886 plots are 514 train / 372 test, and several projects fall almost entirely on one side, e.g.
-  Damon 97 / 1, MoscowMtn2003 0 / 84). Keep the protocol split and report this, or decide otherwise at export.
-- Plot radius in the 1,659: 12.7 m (CoosBay 886), 11.3 m (310), 17.9 m (FSVeg, Fremont-Winema 208), 16.9 m (Ochoco 141),
-  16.1 m (StJoe, Colville 114).
+- In the eval table: gap 0 y 246 plots, 1 y 225, 2 y 1,077, 3 y 30.
+- Split: standard `spatial_split`, 0.25 degree blocks; **test share 0.41** (938 / 640), below the 0.45 tolerance and accepted by the user
+  (2026-12-21). CoosBay is 514 train / 372 test, and several projects fall almost entirely on one side, e.g. Damon 97 / 1,
+  MoscowMtn2003 0 / 84 (`datasets/PNW_CMS_eval/split_projects.csv`).
+- Plot radius in the eval table: 12.7 m (CoosBay 886), 11.3 m (310), 17.9 m (FSVeg, Fremont-Winema 208), 16.9 m (Ochoco 141),
+  16.1 m (Colville 33).
 
 ### Dropped: lidar only as plain LAZ tiles (368 plots; `catalog/dropped_laz_only_plots.csv`, from 04)
 
@@ -169,10 +184,10 @@ only), so noise is not removed from their cookies, and at most 4 returns (Fremon
 | height outliers | 110 records (HT = 500 ft PSME; 1-4 ft on 7 in trees; ...) | robust z > 5 per variant x species (MAD floored at 0.12) or > 100 m -> `ht_m` NaN, record kept |
 | crown ratio column holds the height | BuncoRoush2017, Homestead2017 (CRRATIO == HT on 43%; values up to 157) | crown ratio of these projects -> NaN (928 records) |
 | height to top-kill > total height | 145 records (mostly OchocoNF, 1-7 ft above) | flag `httopk_above_ht` only |
-| tally records | 5 records with TREE_COUNT 46-246 where it is a count (ColvilleNF2017, CFLRA), e.g. 246 trees of 9 in DBH on a 1/5-acre plot | plot flag `suspect_tally` (4 plots; **2 in the set**, Colville): drop at export |
+| tally records | 5 records with TREE_COUNT 46-246 where it is a count (ColvilleNF2017, CFLRA), e.g. 246 trees of 9 in DBH on a 1/5-acre plot | plot flag `suspect_tally` (4 plots; **2 in the set**, Colville): dropped at export |
 | odd per-acre values | Damon: 22 records with TREE_COUNT 2.4-60.6 instead of 10 | used as given (trees per acre); plot size from the usual value |
 | plot size for 4 FSVeg stands | TREE_COUNT = 24 only (1/24 acre?) | radius from the project's usual 1/4 acre; ambiguous |
-| R6 plot sizes larger than the paper says | inferred 1,012 m2 (FSVeg, Fremont-Winema) and 899 m2 (Ochoco) vs "169 to 809 m2" in the paper | densities are right either way (TREE_COUNT is per acre); only the disc radius is uncertain (349 plots in the set). Worth confirming with the authors |
+| R6 plot sizes larger than the paper says | inferred 1,012 m2 (FSVeg, Fremont-Winema) and 899 m2 (Ochoco) vs "169 to 809 m2" in the paper | densities are right either way (TREE_COUNT is per acre); only the disc radius is uncertain (349 plots in the set) |
 | repeat measurements | MoscowMtn2003 / MoscowMtn2009: ~80 plots re-measured 6 y later at < 2 m | split groups by location; only the 2003 visit survives N <= 3 |
 | burned / dead stands | CascadeEastZone: median dead share of basal area 1.0 (post-fire) | dropped (LAZ-only) |
 | no noise class in the lidar | sampled NOAA flights 2007-2013 (classes 1/2 only; CoosBay, Ochoco West, Damon) | cookies keep noise points; feature code should be robust (HAG bounds, quantiles) |
@@ -180,36 +195,37 @@ only), so noise is not removed from their cookies, and at most 4 returns (Fremon
 | datum not stated | all | see Coordinates |
 | FVS-only fields | DG, HTG, damage, TREEVALUE, AGE, PV codes, CONDID: 70-100% missing | not used |
 
-## Candidate targets (plot-level, trees >= 12.7 cm DBH)
+## Targets (plot-level, trees >= 12.7 cm DBH)
 
-All computed in `01_build_plots.py` (`plots_metric.parquet`); live = HISTORY 0-5, snag = 6-9 (dead at the inventory).
-n and median over the 1,659 paired plots (gap <= 3 y).
+All computed in `01_build_plots.py` (`plots_metric.parquet`); live = HISTORY 0-5, snag = 6-9 (dead at the inventory). n and median
+over the 1,578 plots of the eval table. The 11 targets of `pnw_cms` (`targets.yaml`; user, 2026-12-18 / 21) are in the first table.
 
-| target | definition | NEON / OFO | n | median |
-|---|---|---|---|---|
-| `live_ba_m2ha` | live basal area | both | 1,659 | 33.3 |
-| `snag_ba_m2ha` | standing-dead basal area | both | 1,659 | 1.1 |
-| `dead_ba_fraction` (**left out**, user 2026-12-18: redundant with snag basal area) | snag / (live + snag) basal area | NEON | 1,612 | 0.03 (mean 0.11) |
-| `live_tree_density_per_ha` | live trees per ha | both | 1,659 | 297 |
-| `qmd_cm` | quadratic mean DBH of live trees (>= 3 trees) | both | 1,537 | 36.0 |
-| `large_tree_density_per_ha` | live trees >= 50 cm per ha | NEON | 1,659 | 24.7 |
-| `very_large_tree_density_per_ha` | live trees >= 75 cm per ha | OFO (> 75 cm) | 1,659 | 0 (mean 19.7) |
-| `ba_gini` | Gini of live tree basal area, expansion-weighted (>= 5 trees) | NEON | 1,461 | 0.43 |
-| `top_height_m` | mean height of the tallest 100 live trees / ha | both | see `targets.csv` | |
-| `max_height_m` | tallest live tree | NEON | see `targets.csv` | |
-| `lorey_height_m` | basal-area-weighted mean height (>= 3 trees) | NEON | see `targets.csv` | |
-| `height_sd_m` | SD of live tree heights (>= 5 trees) | NEON | see `targets.csv` | |
-| `conifer_ba_m2ha`, `hardwood_ba_m2ha`, `conifer_ba_fraction` | live basal area by softwood / hardwood | OFO | 1,606 | conifer share 1.0; 98 plots hardwood-dominated |
-| `top_species`, `top_species_ba_fraction` | species with the most live basal area, and its share | new | 1,606 | metadata |
-| `dominant_species` | that species if its share is >= 60% (label of `pnw_cms_species`) | new | see `dominant_species_counts.csv` | 16 species |
-| `mean_crown_ratio_pct` | expansion-weighted mean crown ratio | new | 1,464 | 52 |
+| target | group | definition | NEON / OFO | n | median |
+|---|---|---|---|---|---|
+| `live_ba_m2ha` | basal area | live basal area | both | 1,578 | 33.2 |
+| `snag_ba_m2ha` | basal area | standing-dead basal area | both | 1,578 | 1.0 (mean 6.1) |
+| `conifer_ba_fraction` | composition | softwood share of live basal area | OFO | 1,523 | 1.0 (mean 0.90) |
+| `live_tree_density_per_ha` | size, density | live trees per ha | both | 1,578 | 297 |
+| `qmd_cm` | size, density | quadratic mean DBH of live trees (>= 3 trees) | both | 1,457 | 36.7 |
+| `large_tree_density_per_ha` | size, density | live trees >= 50 cm per ha | NEON | 1,578 | 29.7 |
+| `ba_gini` | size, density | Gini of live tree basal area, expansion-weighted (>= 5 trees) | NEON | 1,382 | 0.43 |
+| `top_height_m` | height | mean height of the tallest 100 live trees / ha | both | 1,223 | 30.5 |
+| `max_height_m` | height | tallest live tree | NEON | 1,223 | 38.7 |
+| `lorey_height_m` | height | basal-area-weighted mean height (>= 3 trees) | NEON | 1,167 | 30.7 |
+| `height_sd_m` | height | SD of live tree heights (>= 5 trees) | NEON | 1,100 | 8.2 |
+
+Heights are measured only, never imputed (rule under "Data quality flags").
+
+| other column | use |
+|---|---|
+| `dominant_species` | label of `pnw_cms_species` (below) |
+| `top_species`, `top_species_ba_fraction` | metadata: species with the most live basal area, and its share |
+| `dead_ba_fraction` | computed, left out: redundant with snag basal area (user, 2026-12-18) |
+| `very_large_tree_density_per_ha` (>= 75 cm), `conifer_ba_m2ha`, `hardwood_ba_m2ha`, `mean_crown_ratio_pct` | computed in 01, not targets |
 
 Not available: small-stem / regeneration density (trees < 12.7 cm removed), downed wood, understory. Possible but not
 computed: aboveground biomass (the paper's target; needs FVS-FFE or the Jenkins / NSVB equations per species; the
 provider's plot AGB is not published), canopy base height (97% missing), stand age (98% missing).
-
-Chosen set (`targets.yaml`, user 2026-12-18 / 21): basal area (live, snag), conifer share of live basal area, size and density
-(density, QMD, trees >= 50 cm, Gini), measured heights (top, Lorey, max, SD). No imputed heights, no species count.
 
 ### Expansion (what "trees per ha" means)
 
@@ -230,13 +246,14 @@ have a dominant species; four species (8 plots) occur in only one split and are 
 `data_cleaning/DATASET_INGESTION.md`), leaving 1,175 plots (706 train, 469 test). "All" = 16 species; ">= 20 in train and test" = 3
 (Pseudotsuga menziesii, Pinus ponderosa, Abies grandis; 577 / 349 plots). Counts: `dominant_species_counts.csv`.
 
-## Decisions
+## Decisions (all made; user)
 
-1. **Targets**: as above (user 2026-12-21). 2. **Radius**: each plot's own (`radius_m`). 3. **Split**: protocol split kept, test share
-0.41 (user). 4. **StJoe**: dropped (user). 5. **Datum**: accepted as unverified (user); shifting the plots 10 m in any
-direction lowers the lidar-field height correlation (`catalog/cookie_check_offset.csv`).
-
-6. ~~Imagery years~~ **decided 2026-12-18 (user): evaluate AlphaEarth and NAIP anyway, and report the year gap.**
+1. **Lidar** (2026-12-17): 3DEP and NOAA Digital Coast EPTs, gap <= 3 y; plots with lidar only as plain LAZ tiles dropped.
+2. **Targets** (2026-12-18 / 21): the 11 above; heights measured only; no species count. Dominant species as a separate task.
+3. **Radius** (2026-12-21): each plot's own (`radius_m`).
+4. **Split** (2026-12-21): protocol split kept, test share 0.41.
+5. **StJoe** (2026-12-21): dropped. **Datum**: accepted as unverified.
+6. **Imagery years** (2026-12-18): evaluate AlphaEarth and NAIP anyway, and report the year gap.
    AlphaEarth starts in 2017 (`emb_year` = survey year clipped to 2017-2025; NAIP uses 2010-2021). Gap, AlphaEarth
    year minus survey year, over 1,657 plots (before StJoe was dropped): **median 7 y** (train and test alike), range 0-15 y:
 
@@ -248,4 +265,4 @@ direction lowers the lidar-field height correlation (`catalog/cookie_check_offse
    (1,578 plots, 2026-12-21): median 1 y, range 0-9 (0 y 222, 1 y 1,062, 2-4 y 210, 7-9 y 84). Quote the gap next to the scores: harvest, fire and
    growth since the survey count against the imagery sets, while lidar is within 3 y.
 
-Lidar sources (3DEP + NOAA; LAZ-only plots dropped) and the year gap (N = 3) are decided (2026-12-17).
+Not explained, no effect on the setup: 4 Damon plots with uneven tree-count factors (above).

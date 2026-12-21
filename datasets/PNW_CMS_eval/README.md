@@ -16,3 +16,4 @@ provenance, filters and caveats). Trees < 12.7 cm DBH were removed by the provid
 - Heights are measured, never imputed: NaN unless >= 90% of the live trees have a height, and for FremontWinemaNF (provider mixed
   in predicted heights). 760 train / 463 test plots have a top height.
 - CoosBay is 886 of the 1,578 plots, and each project has one plot size, so plot size and project are confounded.
+- 9 plots have no usable lidar at the plot (BuncoRoush 3, CFLRA 2, FSVeg 4), so lidar-based features cover 1,569 plots; imagery features cover all.
