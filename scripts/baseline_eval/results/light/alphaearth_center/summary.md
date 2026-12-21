@@ -27,6 +27,7 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | butterflies_occurrence   |   0.734 |     0.388 | 0.00 - 1.00                 | 0.01 - 1.00              |           1 | center    |       136 |      129 |                0 |               0.343 |        0.734 |             0.136 |         215 |
 | snapshot_usa_occurrence  |   0.771 |     0.156 | 0.15 - 1.00                 | 0.00 - 1.00              |           1 | center    |      1595 |     1814 |                0 |               0     |        0.771 |             0.035 |         150 |
 | satbird_winter_occupancy |   0.925 |     0.425 | 0.16 - 1.00                 | 0.00 - 1.00              |           1 | center    |     34327 |     6187 |                0 |               0     |        0.925 |             0.087 |         587 |
+| satbird_summer_occupancy |   0.937 |     0.411 | 0.12 - 1.00                 | 0.00 - 0.95              |           1 | center    |     75846 |    16575 |                0 |               0     |        0.937 |             0.074 |         614 |
 
 ## regression (score = mean_r2)
 

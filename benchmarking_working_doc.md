@@ -93,8 +93,8 @@ Dec 21 2026 notes
    `datasets/SATBIRD_USA_summer_eval/`, on HF), **registered** as `satbird_summer` / task `satbird_summer_occupancy`
    (benchmark only: no in-training `eval_tasks` entry, user 2026-11-30). **Features all done** (checked 2026-12-18):
    cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 cookies), ForPT 24805579 (59,825/59,827,
-   finished 2026-12-02), AEF 2026-11-30. **Probes never run**: next, light probes (with and without `--with-location`)
-   `--tasks satbird_summer_occupancy` for every model, then splice into the light tables. BBS and butterflies
+   finished 2026-12-02), AEF 2026-11-30. **Light probes done 2026-12-21** (job 25546717, all models, +location; Results).
+   Full probes not run. BBS and butterflies
    notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
 4. AlphaEarth diagnostics (plan at the end): deferred (user, 2026-11-29: not now).
 5. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),
@@ -248,6 +248,7 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | butterflies_occurrence (auroc) | 0.734 | 0.725 | 0.529 | 0.585 | 0.531 | **0.779** | 0.771 | 0.762 |
 | snapshot_usa_occurrence (auroc) | **0.771** | 0.694 | 0.655 | 0.725 | 0.696 | 0.746 | 0.767 | 0.748 |
 | satbird_winter_occupancy (auroc) | **0.925** | 0.912 | 0.791 | 0.808 | 0.724 | 0.893 | 0.899 | 0.897 |
+| satbird_summer_occupancy (auroc), 2026-12-21 | **0.937** | 0.928 | 0.814 | 0.830 | 0.745 | 0.904 | 0.904 | 0.911 |
 | blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 | 0.199 | 0.254 |
 | ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 | 0.216 | 0.248 |
 | pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 | 0.066 | 0.047 |
@@ -301,6 +302,7 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | butterflies_occurrence (mean_auroc) | 0.779 | -0.006 [-0.02, +0.01] | +0.010 [-0.00, +0.03] | -0.044 [-0.07, -0.02] | -0.025 [-0.04, -0.00] | -0.030 [-0.05, -0.01] |
 | snapshot_usa_occurrence (mean_auroc) | 0.746 | **+0.008 [+0.00, +0.03]** | -0.030 [-0.05, +0.00] | -0.055 [-0.07, -0.02] | +0.009 [-0.00, +0.03] | +0.014 [-0.00, +0.03] |
 | satbird_winter_occupancy (mean_auroc) | 0.893 | **+0.037 [+0.03, +0.04]** | **+0.037 [+0.03, +0.04]** | **+0.012 [+0.01, +0.02]** | **+0.018 [+0.02, +0.02]** | **+0.014 [+0.01, +0.02]** |
+| satbird_summer_occupancy (mean_auroc), 2026-12-21 | 0.904 | **+0.038 [+0.04, +0.04]** | **+0.040 [+0.04, +0.04]** | **+0.020 [+0.02, +0.02]** | **+0.022 [+0.02, +0.02]** | **+0.016 [+0.02, +0.02]** |
 | blm_aim (mean_r2) | 0.223 | **+0.278 [+0.26, +0.30]** | **+0.195 [+0.17, +0.21]** | **+0.107 [+0.09, +0.12]** | **+0.128 [+0.11, +0.15]** | **+0.080 [+0.06, +0.10]** |
 | ofo_trees (mean_r2), l2 = 10, 166 plots | 0.208 | **+0.158 [+0.09, +0.50]** | +0.096 [-0.08, +0.24] | **+0.257 [+0.10, +0.75]** | +0.293 [-0.76, +0.59] | +0.295 [-0.85, +0.59] |
 | pnw_cms (mean_r2), l2 = 1, 11 targets | 0.094 | **+0.307 [+0.27, +0.40]** | **+0.151 [+0.10, +0.26]** | **+0.481 [+0.44, +0.62]** | **+0.482 [+0.45, +0.63]** | **+0.484 [+0.45, +0.64]** |
@@ -434,6 +436,17 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): SatBird summer light probes
+
+- User: the summer task is ready for the benchmark; how much lidar cache would it need? Checked: no fetch needed, the cookies
+  and all 5 feature sets were already done (2026-12-02). Summer sites with lidar: 103,063 of 107,863 (4,637 empty, 161 too
+  few points, 2 errors, 2 with a cookie but no features), about 840 GB of cookies (8.1 MB each, from 1,500 sampled);
+  45,293 of the 47,631 winter sites are shared, the 59,827 summer-only cookies are about 490 GB. Whole cache 146,420 ok
+  cookies, about 1.2 TB; `/work/hdd/bjud` 1.68 of 2.93 TB used.
+- Light probes `light_task_delta.sbatch satbird_summer_occupancy` (job 25546717, 32 CPUs, 43 min), all models, spliced;
+  21 light tasks now. Mean AUROC (614 species): AEF 0.937 (+loc 0.943), NAIP 0.928 (0.944), ForPT 0.814 (0.924),
+  lidR std+terrain 0.830 (0.926), lidR std 0.745 (0.920), location 0.904, SatCLIP L10 0.904, L40 0.911. Same order as winter.
 
 ### 2026-12-21 (NCSA Delta): NEON VST docs consolidated, small-stem density log only
 

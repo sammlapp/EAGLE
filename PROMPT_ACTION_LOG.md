@@ -1347,3 +1347,8 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 - Actions: README rewritten (status table, decisions, products, site coverage); PLANNING.md removed; `targets.yaml` without
   the raw small-stem density, `04_export.py` rerun (11 targets); light probes job 25546499; working doc next step 00 holds
   the open NEON decisions; CLAUDE.md status row updated.
+
+## 2026-12-21: SatBird summer light probes
+- Prompt: satbird summer ready for the benchmark? fetch tiles, features, light probes; how much space for the lidar cache?
+- Actions: checked cookies and features (done since 2026-12-02; ~840 GB of cookies for summer, ~490 GB not shared with winter);
+  light probes job 25546717 (all models, +location, SatCLIP), spliced; working doc results/log and CLAUDE.md status updated.

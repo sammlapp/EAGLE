@@ -512,6 +512,44 @@ Highest and lowest auroc per model (targets with >= 10 positive test rows; value
 | satclip_l10           | Patagioenas_leucocephala 1.00 (12); Ortalis_vetula 1.00 (41); Pitangus_sulphuratus 1.00 (92)        | Columba_livia 0.55 (2562); Accipiter_striatus 0.59 (2142); Bubo_virginianus 0.60 (1668)       |
 | satclip_l40           | Ortalis_vetula 1.00 (41); Pitangus_sulphuratus 1.00 (92); Peucaea_carpalis 1.00 (47)                | Columba_livia 0.57 (2562); Accipiter_striatus 0.59 (2142); Bubo_virginianus 0.60 (1668)       |
 
+## satbird_summer_occupancy
+
+Per-target metric: **auroc**; 614 targets.
+
+| model                 |   n_targets |   mean |   q10 |   q25 |   median |   q75 |   q90 |   n (n_test >= 10) |   mean (n_test >= 10) |
+|:----------------------|------------:|-------:|------:|------:|---------:|------:|------:|-------------------:|----------------------:|
+| alphaearth_center     |         614 |  0.937 | 0.837 | 0.91  |    0.961 | 0.987 | 0.996 |                560 |                 0.937 |
+| alphaearth_center+loc |         614 |  0.943 | 0.851 | 0.919 |    0.968 | 0.991 | 0.998 |                560 |                 0.944 |
+| forpt                 |         612 |  0.814 | 0.688 | 0.757 |    0.831 | 0.879 | 0.925 |                559 |                 0.821 |
+| forpt+loc             |         612 |  0.924 | 0.811 | 0.884 |    0.953 | 0.986 | 0.997 |                559 |                 0.926 |
+| lidr_std              |         612 |  0.745 | 0.62  | 0.678 |    0.748 | 0.816 | 0.884 |                559 |                 0.745 |
+| lidr_std+loc          |         612 |  0.92  | 0.801 | 0.878 |    0.948 | 0.987 | 0.997 |                559 |                 0.92  |
+| lidr_std_terrain      |         612 |  0.83  | 0.685 | 0.759 |    0.842 | 0.917 | 0.954 |                559 |                 0.827 |
+| lidr_std_terrain+loc  |         612 |  0.926 | 0.814 | 0.89  |    0.956 | 0.987 | 0.997 |                559 |                 0.926 |
+| location_rff          |         614 |  0.904 | 0.757 | 0.851 |    0.939 | 0.985 | 0.996 |                560 |                 0.905 |
+| naip_clay             |         614 |  0.928 | 0.84  | 0.898 |    0.95  | 0.98  | 0.994 |                560 |                 0.931 |
+| naip_clay+loc         |         614 |  0.944 | 0.859 | 0.921 |    0.968 | 0.99  | 0.998 |                560 |                 0.946 |
+| satclip_l10           |         614 |  0.904 | 0.766 | 0.852 |    0.935 | 0.982 | 0.994 |                560 |                 0.903 |
+| satclip_l40           |         614 |  0.911 | 0.776 | 0.863 |    0.944 | 0.985 | 0.996 |                560 |                 0.91  |
+
+Highest and lowest auroc per model (targets with >= 10 positive test rows; value, n_test in brackets):
+
+| model                 | highest                                                                                           | lowest                                                                                       |
+|:----------------------|:--------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------|
+| alphaearth_center     | Uria_aalge 1.00 (55); Cerorhinca_monocerata 1.00 (26); Setophaga_chrysoparia 1.00 (17)            | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.66 (7867); Cathartes_aura 0.67 (10628)   |
+| alphaearth_center+loc | Icterus_pectoralis 1.00 (18); Amazilia_yucatanensis 1.00 (49); Icterus_gularis 1.00 (12)          | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.67 (7867); Cathartes_aura 0.69 (10628)   |
+| forpt                 | Cerorhinca_monocerata 1.00 (23); Fratercula_cirrhata 1.00 (12); Icterus_gularis 0.99 (12)         | Sula_leucogaster 0.55 (17); Cathartes_aura 0.56 (10120); Accipiter_cooperii 0.57 (3586)      |
+| forpt+loc             | Pitangus_sulphuratus 1.00 (103); Amazilia_yucatanensis 1.00 (49); Setophaga_chrysoparia 1.00 (16) | Accipiter_cooperii 0.61 (3586); Cathartes_aura 0.64 (10120); Buteo_jamaicensis 0.64 (7491)   |
+| lidr_std              | Fratercula_cirrhata 0.99 (12); Cerorhinca_monocerata 0.98 (23); Icterus_gularis 0.97 (12)         | Gymnogyps_californianus 0.50 (18); Cathartes_aura 0.55 (10120); Coragyps_atratus 0.55 (2687) |
+| lidr_std+loc          | Pitangus_sulphuratus 1.00 (103); Setophaga_chrysoparia 1.00 (16); Turdus_grayi 1.00 (45)          | Accipiter_cooperii 0.60 (3586); Columba_livia 0.63 (4001); Cathartes_aura 0.63 (10120)       |
+| lidr_std_terrain      | Icterus_gularis 1.00 (12); Leucosticte_atrata 0.99 (14); Cerorhinca_monocerata 0.99 (23)          | Cathartes_aura 0.56 (10120); Accipiter_cooperii 0.56 (3586); Bubo_virginianus 0.57 (1564)    |
+| lidr_std_terrain+loc  | Pitangus_sulphuratus 1.00 (103); Setophaga_chrysoparia 1.00 (16); Amazilia_yucatanensis 1.00 (49) | Accipiter_cooperii 0.61 (3586); Cathartes_aura 0.63 (10120); Buteo_jamaicensis 0.64 (7491)   |
+| location_rff          | Pitangus_sulphuratus 1.00 (103); Icterus_pectoralis 1.00 (18); Turdus_grayi 1.00 (45)             | Columba_livia 0.56 (4190); Accipiter_cooperii 0.59 (3772); Cathartes_aura 0.62 (10628)       |
+| naip_clay             | Setophaga_chrysoparia 1.00 (17); Empidonax_fulvifrons 1.00 (26); Junco_phaeonotus 1.00 (65)       | Cathartes_aura 0.65 (10628); Accipiter_cooperii 0.66 (3772); Buteo_jamaicensis 0.68 (7867)   |
+| naip_clay+loc         | Setophaga_chrysoparia 1.00 (17); Pitangus_sulphuratus 1.00 (103); Ortalis_vetula 1.00 (50)        | Accipiter_cooperii 0.66 (3772); Cathartes_aura 0.68 (10628); Buteo_jamaicensis 0.69 (7867)   |
+| satclip_l10           | Pitangus_sulphuratus 1.00 (103); Amazilia_yucatanensis 1.00 (49); Icterus_pectoralis 1.00 (18)    | Cathartes_aura 0.57 (10628); Accipiter_cooperii 0.59 (3772); Columba_livia 0.59 (4190)       |
+| satclip_l40           | Icterus_pectoralis 1.00 (18); Pitangus_sulphuratus 1.00 (103); Amazilia_yucatanensis 1.00 (49)    | Columba_livia 0.60 (4190); Cathartes_aura 0.60 (10628); Accipiter_cooperii 0.62 (3772)       |
+
 ## blm_aim
 
 Per-target metric: **r2**; 8 targets.
@@ -576,21 +614,3 @@ Per-target metric: **r2**; 11 targets.
 | large_tree_density_per_ha |      640 | size_density |               0.429 |                   0.42  |   0.611 |       0.59  |      0.544 |          0.567 |              0.555 |                  0.569 |          0.075 |       0.242 |           0.217 |         0.064 |        -0.051 |
 | live_tree_density_per_ha  |      640 | size_density |               0.244 |                   0.2   |   0.428 |       0.407 |      0.364 |          0.394 |              0.366 |                  0.387 |         -0.037 |       0.082 |           0.018 |         0.018 |        -0.022 |
 | qmd_cm                    |      586 | size_density |               0.457 |                   0.451 |   0.656 |       0.644 |      0.695 |          0.718 |              0.696 |                  0.716 |          0.082 |       0.36  |           0.307 |         0.086 |         0.044 |
-
-## satbird_summer_occupancy
-
-Per-target metric: **auroc**; 614 targets.
-
-| model                      |   n_targets |   mean |   q10 |   q25 |   median |   q75 |   q90 |   n (n_test >= 10) |   mean (n_test >= 10) |
-|:---------------------------|------------:|-------:|------:|------:|---------:|------:|------:|-------------------:|----------------------:|
-| alphaearth_center__tmp     |         614 |  0.937 | 0.837 | 0.91  |    0.961 | 0.987 | 0.996 |                560 |                 0.937 |
-| alphaearth_center__tmp+loc |         614 |  0.943 | 0.851 | 0.919 |    0.968 | 0.991 | 0.998 |                560 |                 0.944 |
-| naip_clay__tmp             |         614 |  0.928 | 0.84  | 0.898 |    0.95  | 0.98  | 0.994 |                560 |                 0.931 |
-
-Highest and lowest auroc per model (targets with >= 10 positive test rows; value, n_test in brackets):
-
-| model                      | highest                                                                                     | lowest                                                                                     |
-|:---------------------------|:--------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------|
-| alphaearth_center__tmp     | Uria_aalge 1.00 (55); Cerorhinca_monocerata 1.00 (26); Setophaga_chrysoparia 1.00 (17)      | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.66 (7867); Cathartes_aura 0.67 (10628) |
-| alphaearth_center__tmp+loc | Icterus_pectoralis 1.00 (18); Amazilia_yucatanensis 1.00 (49); Icterus_gularis 1.00 (12)    | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.67 (7867); Cathartes_aura 0.69 (10628) |
-| naip_clay__tmp             | Setophaga_chrysoparia 1.00 (17); Empidonax_fulvifrons 1.00 (26); Junco_phaeonotus 1.00 (65) | Cathartes_aura 0.65 (10628); Accipiter_cooperii 0.66 (3772); Buteo_jamaicensis 0.68 (7867) |
