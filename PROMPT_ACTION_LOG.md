@@ -1352,3 +1352,11 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 - Prompt: satbird summer ready for the benchmark? fetch tiles, features, light probes; how much space for the lidar cache?
 - Actions: checked cookies and features (done since 2026-12-02; ~840 GB of cookies for summer, ~490 GB not shared with winter);
   light probes job 25546717 (all models, +location, SatCLIP), spliced; working doc results/log and CLAUDE.md status updated.
+
+## 2026-12-21 (Delta): neon_vst 3DEP fallback past empty plot discs
+
+- Prompt: adopt the fallback (next 3DEP product / survey within +-3 y when the 11.3 m disc is empty); asked whether it
+  changes matching for other tasks (no: opt-in `eagle_als.match.footprint_candidates`, used only by neon_vst's 03).
+- Actions: `03b_disc_check.py`, fallback in `03_match_lidar.py` (events with a target only; 3DEP before NOAA), 04 rerun
+  (1,582 units, 100 moved, 64 to another survey); cookies 25548403, lidR 25548408, ForPT 25548409, NAIP 25548410, AEF;
+  light probes 25548450 (lidR 0.50, ForPT 0.46 mean R2). Docs: README, working doc, CLAUDE.md.

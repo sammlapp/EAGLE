@@ -35,7 +35,7 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:----------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
 | blm_aim   |     nan |           0.288 |        0.172 |          0.145 |          nan     |            nan     |          nan     |           nan     | 0.12 - 0.38             |         nan | location  |      4962 |     4949 |                0 |               0.094 |     0.227 |           0.482 |           8 |
 | ofo_trees |     nan |         nan     |        0.367 |        nan     |            0.281 |              0.099 |          nan     |             0.233 | -0.28 - 0.54            |         nan | location  |       117 |       49 |                0 |               0     |     0.208 |           0.448 |           7 |
-| neon_vst  |     nan |         nan     |        0.199 |        nan     |            0.022 |              0.067 |            0.275 |           nan     | 0.01 - 0.27             |         nan | location  |      1163 |      417 |                0 |               0.328 |     0.126 |           0.367 |          11 |
+| neon_vst  |     nan |         nan     |        0.206 |        nan     |            0.017 |              0.066 |            0.277 |           nan     | -0.00 - 0.28            |         nan | location  |      1163 |      419 |                0 |               0.314 |     0.127 |           0.37  |          11 |
 | pnw_cms   |     nan |         nan     |        0.147 |        nan     |            0.091 |              0.032 |          nan     |             0.13  | -0.04 - 0.19            |         nan | location  |       938 |      640 |                0 |               0.978 |     0.094 |           0.318 |          11 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
@@ -57,17 +57,17 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | ofo_trees | location  | size_density | large_tree_density_per_ha |  0.174 |      0.583 |  23.427 |     25.775 |       109 |       47 |
 | ofo_trees | location  | size_density | live_tree_density_per_ha  |  0.404 |      0.701 |  99.242 |    128.548 |       109 |       47 |
 | ofo_trees | location  | height       | top_height_m              |  0.367 |      0.666 |   7.431 |      9.34  |        88 |       42 |
-| neon_vst  | location  | basal_area   | live_ba_m2ha              |  0.034 |      0.368 |  16.45  |     16.74  |      1162 |      417 |
-| neon_vst  | location  | basal_area   | snag_ba_m2ha              |  0.009 |      0.247 |   4.125 |      4.143 |      1162 |      417 |
-| neon_vst  | location  | size_density | live_tree_density_per_ha  |  0.019 |      0.355 | 332.136 |    335.281 |      1162 |      417 |
-| neon_vst  | location  | size_density | qmd_cm                    |  0.036 |      0.233 |  10.526 |     10.721 |       803 |      270 |
-| neon_vst  | location  | size_density | large_tree_density_per_ha |  0.085 |      0.286 |  23.047 |     24.097 |      1162 |      417 |
-| neon_vst  | location  | size_density | ba_gini                   |  0.128 |      0.358 |   0.129 |      0.139 |       749 |      253 |
-| neon_vst  | location  | understory   | small_stem_density_log    |  0.275 |      0.479 |   3.04  |      3.57  |      1155 |      417 |
-| neon_vst  | location  | height       | top_height_m              |  0.149 |      0.258 |   6.471 |      7.016 |       877 |      235 |
-| neon_vst  | location  | height       | max_height_m              |  0.225 |      0.476 |   7.156 |      8.128 |       877 |      235 |
-| neon_vst  | location  | height       | lorey_height_m            |  0.169 |      0.365 |   6.425 |      7.048 |       783 |      218 |
-| neon_vst  | location  | height       | height_sd_m               |  0.251 |      0.607 |   2.452 |      2.834 |       733 |      205 |
+| neon_vst  | location  | basal_area   | live_ba_m2ha              |  0.038 |      0.399 |  16.472 |     16.791 |      1162 |      419 |
+| neon_vst  | location  | basal_area   | snag_ba_m2ha              | -0.004 |      0.197 |   4.107 |      4.099 |      1162 |      419 |
+| neon_vst  | location  | size_density | live_tree_density_per_ha  |  0.001 |      0.337 | 334.079 |    334.326 |      1162 |      419 |
+| neon_vst  | location  | size_density | qmd_cm                    |  0.042 |      0.242 |  10.528 |     10.758 |       803 |      273 |
+| neon_vst  | location  | size_density | large_tree_density_per_ha |  0.092 |      0.289 |  23.341 |     24.499 |      1162 |      419 |
+| neon_vst  | location  | size_density | ba_gini                   |  0.127 |      0.367 |   0.129 |      0.139 |       751 |      256 |
+| neon_vst  | location  | understory   | small_stem_density_log    |  0.277 |      0.459 |   3.026 |      3.558 |      1155 |      419 |
+| neon_vst  | location  | height       | top_height_m              |  0.162 |      0.272 |   6.51  |      7.112 |       873 |      235 |
+| neon_vst  | location  | height       | max_height_m              |  0.237 |      0.504 |   7.135 |      8.17  |       873 |      235 |
+| neon_vst  | location  | height       | lorey_height_m            |  0.175 |      0.408 |   6.467 |      7.118 |       783 |      219 |
+| neon_vst  | location  | height       | height_sd_m               |  0.249 |      0.597 |   2.506 |      2.892 |       735 |      206 |
 | pnw_cms   | location  | basal_area   | live_ba_m2ha              |  0.162 |      0.46  |  36.119 |     39.445 |       938 |      640 |
 | pnw_cms   | location  | basal_area   | snag_ba_m2ha              |  0.021 |      0.148 |  12.113 |     12.242 |       938 |      640 |
 | pnw_cms   | location  | composition  | conifer_ba_fraction       |  0.13  |      0.513 |   0.218 |      0.233 |       912 |      611 |

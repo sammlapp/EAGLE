@@ -69,8 +69,8 @@ Status 2026-12-21. "User" marks the user's decisions; the rest are findings.
 | 03 lidar match | done: 1,692 units with 3DEP (`lidar_set` "3dep"), 356 AOP only, 226 with neither; 3DEP fallback 2026-12-21 (100 units moved) |
 | 04 eval table | done: `datasets/NEON_vst_eval/`, 1,582 units (1,163 train / 419 test), 1,171 plots, 32 sites, 11 targets (1,580 before the fallback) |
 | 05 3DEP cookies | done: job 25435787, 1,692 sites in the shared cache; 100 fallback cookies job 25548403 |
-| 06 3DEP features | fallback units: lidR 25548408, ForPT 25548409, NAIP 25548410, AlphaEarth (64 changed surveys) done 2026-12-21. Before: lidR r11.3 1,492/1,492 (25435789), ForPT 1,478/1,492 (25435790), NAIP 1,447/1,580 (25435791; 133 in no NAIP cell), AlphaEarth 1,580/1,580 |
-| light probes | done for all feature sets, SatCLIP and location (+loc); light l2 = 1; rerun for the 11 targets and the fallback (2026-12-21) |
+| 06 3DEP features | 2026-12-21 after the fallback: lidR and ForPT 1,578/1,582, NAIP 1,449/1,582 (jobs 25548408-10), AlphaEarth 1,582 (64 changed surveys re-extracted); 03b: no new empty disc. Before: lidR r11.3 1,492/1,492 (25435789), ForPT 1,478/1,492 (25435790), NAIP 1,447/1,580 (25435791; 133 in no NAIP cell), AlphaEarth 1,580/1,580 |
+| light probes | done for all feature sets, SatCLIP and location (+loc); light l2 = 1; rerun for the 11 targets and the fallback (job 25548450, 2026-12-21): mean R2 lidR 0.50, ForPT 0.46, NAIP 0.34, AEF 0.31, location 0.13 |
 | 07 AOP cookies | done 2026-12-18: 2,045 of 2,048 ok, 3 empty, 19 GB in `$WORK/benchmarking/aop_cache` (job 25436493 + retry) |
 | AOP features, AOP probes | not started (working doc, next step 00) |
 

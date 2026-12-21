@@ -31,9 +31,9 @@ Dec 21 2026 notes
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
       eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]
 00. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,
-    light l2 = 1). 3DEP fallback adopted (decision above): features for the 100 moved units in jobs 25548403 (cookies) ->
-    25548408 (lidR) / 25548409 (ForPT), NAIP 25548410, AlphaEarth done; then `03b_disc_check.py` (expect no new fallback),
-    light probes `light_task_delta.sbatch neon_vst`, commit `results/light/`, refresh the neon_vst numbers below. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
+    light l2 = 1). 3DEP fallback adopted and **done** 2026-12-21 (decision above): features for the 100 moved units (jobs
+    25548403-10, AEF directly; 03b found no new empty disc, min 770 points), light probes 25548450 committed. Lidar
+    features now for 1,578 of 1,582 units. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
     and decisions: `data_cleaning/neon_vst/README.md`. Remaining, in order:
     a. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features
        (lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).
@@ -250,7 +250,7 @@ lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl
 | ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 | 0.216 | 0.248 |
 | pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 | 0.066 | 0.047 |
 | pnw_cms_species (bal_acc), 2026-12-21 | **0.332** | 0.287 | 0.268 | 0.286 | 0.250 | 0.207 | 0.188 | 0.224 |
-| neon_vst (r2), l2 = 1 (12 targets) | 0.275 | 0.297 | 0.415 | 0.446 | **0.448** | 0.125 | 0.123 | -0.234 |
+| neon_vst (r2), l2 = 1 (2026-12-21: 11 targets, 3DEP fallback) | 0.307 | 0.343 | 0.459 | 0.495 | **0.497** | 0.127 | 0.133 | -0.256 |
 
 Observations (light probe; not final numbers):
 - SatCLIP (added 2026-12-21) scores like the location RFF baseline on most tasks: within 0.03 on 16 of 20 (L10) and 15 of 20 (L40). It is a second
@@ -304,18 +304,17 @@ rows, 500 replicates); **bold** = interval above zero. Files: `results/light/<mo
 | ofo_trees (mean_r2), l2 = 10, 166 plots | 0.208 | **+0.158 [+0.09, +0.50]** | +0.096 [-0.08, +0.24] | **+0.257 [+0.10, +0.75]** | +0.293 [-0.76, +0.59] | +0.295 [-0.85, +0.59] |
 | pnw_cms (mean_r2), l2 = 1, 11 targets | 0.094 | **+0.307 [+0.27, +0.40]** | **+0.151 [+0.10, +0.26]** | **+0.481 [+0.44, +0.62]** | **+0.482 [+0.45, +0.63]** | **+0.484 [+0.45, +0.64]** |
 | pnw_cms_species (bal_acc) | 0.207 | **+0.127 [+0.05, +0.25]** | +0.044 [-0.04, +0.14] | +0.068 [-0.01, +0.14] | **+0.086 [+0.02, +0.16]** | +0.069 [-0.01, +0.15] |
-| neon_vst (mean_r2), l2 = 1, 13 targets | 0.119 | +0.172 [+0.00, +0.29] | +0.147 [-0.10, +0.28] | **+0.271 [+0.16, +0.38]** | **+0.339 [+0.23, +0.54]** | **+0.350 [+0.25, +0.55]** |
+| neon_vst (mean_r2), l2 = 1, 11 targets, 3DEP fallback (2026-12-21) | 0.126 | **+0.220 [+0.03, +0.36]** | **+0.239 [+0.01, +0.40]** | **+0.325 [+0.21, +0.48]** | **+0.401 [+0.29, +0.65]** | **+0.415 [+0.30, +0.65]** |
 
-**neon_vst** (2026-12-17; 1,081 train / 397 test units with lidar, 8 test sites; per target in
-`results/light/per_target.md`): the lidar sets lead (mean R2 over 13 targets: lidR 0.41, ForPT 0.39, NAIP 0.27, AEF 0.25, location 0.12).
-Heights: lidR R2 0.77-0.78 for Lorey / top / max height (ForPT 0.68-0.72, AEF 0.28-0.41); live basal area lidR 0.63,
-ForPT 0.60, NAIP 0.49, AEF 0.43; height SD lidR 0.60; QMD 0.40; large-tree density 0.40; basal-area Gini 0.26. Not
-predicted by anything: dead basal-area share (|R2| < 0.05), snag basal area (<= 0.19, NAIP best) and small-stem
-density (AEF 0.15, the rest <= 0; heavy tail). On a log scale (`small_stem_density_log` = ln(1 + stems/ha), added as a
-13th target): R2 0.18-0.31 for every set, but location alone is 0.28 and location + features 0.30-0.35 (AEF best),
-and Spearman is unchanged (0.37-0.48 vs 0.37-0.58 raw): understory density is mostly geography here. Table numbers
-above use the 13 targets (raw and log both in). Gains over location are clearly positive
-for ForPT and lidR (+0.27 to +0.35), borderline for AEF and NAIP (intervals touch 0; 8 test sites).
+**neon_vst** (2026-12-21: 11 targets, small-stem density on a log scale only, 3DEP fallback; 1,162 train / 416 test units
+with lidar of 1,582, 8 test sites; per target in `results/light/per_target.md`): the lidar sets lead (mean R2: lidR 0.50,
+lidR + terrain 0.50, ForPT 0.46, NAIP 0.34, AEF 0.31, location 0.13). Heights: lidR R2 0.78-0.79 for Lorey / top / max
+height (ForPT 0.69-0.73, AEF 0.32-0.46); live basal area lidR 0.62, ForPT 0.59, NAIP 0.50, AEF 0.45; height SD lidR 0.60;
+QMD 0.42; large-tree density 0.40; basal-area Gini 0.27. Snag basal area stays poor (<= 0.16). Small-stem density (log):
+AEF 0.31, lidR 0.19, location alone 0.28, location + features 0.32-0.35: understory density is mostly geography here.
+Gains over location are positive for every set (lidR +0.42, ForPT +0.33; AEF and NAIP +0.22-0.24 with lower bounds near 0;
+8 test sites). Before the fallback and the target change (13 targets, 1,478 units with lidar) lidR was 0.41, ForPT 0.39:
+part of the rise is the dropped raw small-stem target (R2 <= 0), part the 100 recovered units.
 OFO at its tuned l2 = 10 (the 2026-11-30 retune had never been committed: `light_l2.yaml` existed only in a stash):
 location -0.37 -> 0.005, ForPT 0.27 -> 0.59, NAIP -0.22 -> 0.08, but lidR+terrain 0.61 -> 0.36 (one l2 for all sets).
 
@@ -452,7 +451,8 @@ Details and paths in `CLAUDE.md` (Known data issues).
 - Open NEON decisions consolidated in next step 00.
 - 3DEP fallback for empty discs measured (98 of 102 recoverable at 11.3 m) and adopted (user): `footprint_candidates` in
   `eagle_als.match` (opt-in, other tasks unchanged), `03b_disc_check.py`, fallback in 03. 100 eval units moved (64 to another
-  survey; event restricted to ones with a target), 1,582 units. Cookie / feature jobs 25548403-10, AEF extracted directly.
+  survey; event restricted to ones with a target), 1,582 units. Cookie / feature jobs 25548403-10, AEF extracted directly;
+  03b: no new empty disc. Light probes 25548450: lidR 0.50, ForPT 0.46, NAIP 0.34, AEF 0.31, location 0.13 (mean R2).
 - User: small-stem density on a log scale only. `targets.yaml` edited, `04_export.py` rerun (1,580 units, 11 targets, split
   unchanged); light probes job 25546499 (`light_task_delta.sbatch neon_vst`).
 
