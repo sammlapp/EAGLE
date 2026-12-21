@@ -8,6 +8,7 @@ provenance, filters and caveats). Trees < 12.7 cm DBH were removed by the provid
 |---|---|
 | `pnw_cms_eval.parquet` | `plot_id`, `lat`, `lon`, `year`, `radius_m` (the plot's radius, 11.3-17.9 m; features use this disc), targets, `test_split`, plot and lidar metadata (`lidar_source`: 3DEP or NOAA Digital Coast) |
 | `targets.csv` | the 11 regression targets with unit, group, description, counts (from `data_cleaning/pnw_cms/targets.yaml`) |
+| `dominant_species_counts.csv` | plots per dominant species and split: label `dominant_species` of the task `pnw_cms_species` (species with >= 60% of live basal area; null otherwise) |
 | `split_projects.csv` | plots per project and split |
 | `imagery_year_gap.csv` | AlphaEarth year minus survey year: median 7 y (0-15). NAIP image year minus survey year: median 1 y (0-9). Quote them next to imagery scores |
 | `pnw_cms_all_plots.parquet` | all 2,674 plots with usable coordinates, kept out of pre-training (`exclude_path`) |

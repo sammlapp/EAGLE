@@ -200,7 +200,8 @@ n and median over the 1,659 paired plots (gap <= 3 y).
 | `lorey_height_m` | basal-area-weighted mean height (>= 3 trees) | NEON | see `targets.csv` | |
 | `height_sd_m` | SD of live tree heights (>= 5 trees) | NEON | see `targets.csv` | |
 | `conifer_ba_m2ha`, `hardwood_ba_m2ha`, `conifer_ba_fraction` | live basal area by softwood / hardwood | OFO | 1,606 | conifer share 1.0; 98 plots hardwood-dominated |
-| `dominant_species` | species with the most live basal area (classification) | new | 1,606 | 25 species: PSME 830, PIPO 206, ABGR 116, THPL 86, TSHE 70, PICO 53, JUOC 45, LAOC 31, ALRU2 31, ABCO 29, ACMA3 22, PIEN 16 |
+| `top_species`, `top_species_ba_fraction` | species with the most live basal area, and its share | new | 1,606 | metadata |
+| `dominant_species` | that species if its share is >= 60% (label of `pnw_cms_species`) | new | see `dominant_species_counts.csv` | 16 species |
 | `mean_crown_ratio_pct` | expansion-weighted mean crown ratio | new | 1,464 | 52 |
 
 Not available: small-stem / regeneration density (trees < 12.7 cm removed), downed wood, understory. Possible but not
@@ -215,15 +216,19 @@ Chosen set (`targets.yaml`, user 2026-12-18 / 21): basal area (live, snag), coni
 A fixed-area plot samples a known area, so each tallied tree stands for 1 / plot area trees per ha: on a 405 m2 plot
 (0.0405 ha) one tree = 24.7 trees/ha. That factor is `tph`. Basal area per ha = sum(tph x stem basal area), density = sum(tph).
 Means and spreads (QMD, Lorey height, height SD, Gini) weight each record by `tph`; if all trees have the same factor this
-equals the plain mean, and it only matters where a record stands for several trees or small trees had a smaller plot. It is
-sampling arithmetic, not a growth model.
+equals the plain mean, and it only matters where a record stands for several trees or small trees had a smaller plot. Here that is
+CoosBay: in 219 plots the 12.7 cm trees were tallied on a 1/50 acre subplot (5.1 m radius) inside the 1/8 acre plot (12.7 m), so each
+counts 6.26 times; ignoring it would lower their live basal area by 5% (median). At least 98% of the records of every project
+have factor 1 / plot area. Not explained yet: 4 Damon plots with uneven factors. It is sampling arithmetic, not a growth model.
 
-### Dominant species (`pnw_cms_species`, second task, rule not chosen yet)
+### Dominant species (`pnw_cms_species`, classification task on the same table)
 
-The exported `dominant_species` is only the species with the most live basal area, even at a 26% share. Published rule on
-basal area: USFS Region 1 dominance types (Vandendriesche 2013, *A Compendium of NFS Regional Vegetation Classification
-Algorithms*, p. R1-1; Region 3 uses the same thresholds on canopy cover): one species if it has >= 60% of the abundance; else
-two species if together >= 80% and each > 20%; else three likewise; else a mix. Counts: `benchmarking_working_doc.md`.
+Label `dominant_species` = the species with **>= 60% of the live basal area** (user, 2026-12-21); plots without one are left out of
+the task. Threshold from the USFS Region 1 single-species dominance type (Vandendriesche 2013, *A Compendium of NFS Regional
+Vegetation Classification Algorithms*, p. R1-1; Region 3 uses the same 60% on canopy cover). Of the 1,525 plots with live trees, 1,183
+have a dominant species; four species (8 plots) occur in only one split and are dropped (class rule in
+`data_cleaning/DATASET_INGESTION.md`), leaving 1,175 plots (706 train, 469 test). "All" = 16 species; ">= 20 in train and test" = 3
+(Pseudotsuga menziesii, Pinus ponderosa, Abies grandis; 577 / 349 plots). Counts: `dominant_species_counts.csv`.
 
 ## Decisions
 

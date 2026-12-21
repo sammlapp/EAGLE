@@ -10,6 +10,7 @@ eagle_als.registry; the registry entry names it with `radius_col: radius_m`.
 Writes <out> (default datasets/PNW_CMS_eval/):
   pnw_cms_eval.parquet       one row per plot: plot_id, lat, lon, year, radius_m, targets, test_split, plot and lidar metadata
   targets.csv                targets with unit, group, train / test counts, share of zeros (registry `targets`)
+  dominant_species_counts.csv  plots per dominant species and split (label of the task `pnw_cms_species`)
   split_projects.csv         plots per project and split
   imagery_year_gap.csv       plots per gap (years) between the survey and the AlphaEarth year used (2017-2025), and split
   pnw_cms_all_plots.parquet  lat, lon of every downloaded plot with usable coordinates (registry `exclude_path`)
@@ -26,11 +27,27 @@ DERIVED = ROOT / "datasets/raw/PNW_CMS/derived"
 UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index",
          "_pct": "%"}
 META = ["project", "plot_type", "fvs_variant", "plot_area_m2", "footprint_radius_m", "n_subplots",
-        "no_tree_records", "n_live_records", "ht_measured_frac", "dominant_species", "split_block"]
+        "no_tree_records", "n_live_records", "ht_measured_frac", "dominant_species", "top_species", "top_species_ba_fraction", "split_block"]
 LIDAR = ["lidar_source", "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "signed_year_diff", "als_site_id",
          "source_lidar_year", "same_acquisition_year"]
 MAX_GAP = 3
 DROP_PROJECTS = ["StJoe"]  # lidar of 0.56 pts/m2 without return numbers (user, 2026-12-21)
+
+MIN_DOMINANT = 0.6  # share of live basal area that makes one species dominant: USFS Region 1 dominance types (user, 2026-12-21)
+
+
+def dominant_species(d):
+    """Label of `pnw_cms_species`, aligned to the plots `d`: the species (binomial) with >= MIN_DOMINANT of the live basal
+    area, else None (mixed plots, no live trees, unidentified "other" codes). Labels found in only one of train / test are
+    also None (DATASET_INGESTION.md: publish classes with at least 1 row in each)."""
+    names = pd.read_parquet(DERIVED / "trees_metric.parquet", columns=["SPECIES", "scientific_name"]).drop_duplicates()
+    names = names[~names.scientific_name.str.startswith("Other")].set_index("SPECIES").scientific_name
+    lab = d.top_species.map(names.str.split().str[:2].str.join(" ")).where(d.top_species_ba_fraction >= MIN_DOMINANT)
+    n = pd.crosstab(lab, d.test_split)
+    one_split = n.index[(n == 0).any(axis=1)]
+    print(f"[06] dominant_species: {int(lab.notna().sum())} plots with a species >= {MIN_DOMINANT:.0%}; in one split only, "
+          f"label removed: {n.loc[one_split].sum(axis=1).to_dict()}")
+    return lab.mask(lab.isin(one_split)).astype(object).where(lambda x: x.notna(), None)
 
 
 def unit(col):
@@ -66,6 +83,8 @@ def main(out):
     assert not d.plot_id.duplicated().any() and not d.als_site_id.duplicated().any()
     assert (d.n_subplots == 1).all(), "multi-subplot plots: one disc of the subplot radius does not cover them"
     d["radius_m"] = d.plot_radius_m.round(1)
+    d = d.rename(columns={"dominant_species": "top_species", "dominant_species_ba_fraction": "top_species_ba_fraction"})
+    d["dominant_species"] = dominant_species(d)
     cols = ["plot_id", "lat", "lon", "year", "radius_m"] + targets + ["test_split"]
     d = d[cols + [c for c in META + LIDAR if c not in cols]]
     d.to_parquet(out / "pnw_cms_eval.parquet", index=False)
@@ -80,6 +99,10 @@ def main(out):
     t["n_test"] = [int(d.loc[te, c].notna().sum()) for c in targets]
     t["frac_zero"] = [round(float((d[c].dropna() == 0).mean()), 3) for c in targets]
     t.to_csv(out / "targets.csv", index=False)
+    ds = pd.crosstab(d.dominant_species, d.test_split).rename(columns={False: "train", True: "test"})
+    ds = ds.assign(total=ds.sum(axis=1)).sort_values("total", ascending=False)
+    ds.to_csv(out / "dominant_species_counts.csv")
+    print(ds.to_string())
     sp = d.groupby(["project", "test_split"]).size().unstack(fill_value=0).rename(columns={False: "train", True: "test"})
     sp.to_csv(out / "split_projects.csv")
     gap = d.year.clip(2017, 2025) - d.year  # as eagle_bench.tasks.load_task sets emb_year

@@ -7,11 +7,6 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **PNW CMS dominant species (`pnw_cms_species`, 2026-12-21): which rule?** USFS Region 1 rule on live basal area (>= 60% one species;
-  else two with >= 80% together and > 20% each; ...; else mix) on the 1,525 plots with live trees: 1,184 single species, 211
-  two, 60 three, 70 mix. As a classification (single-species plots) only 3 classes have >= 20 plots in train and test (PSME, PIPO,
-  ABGR), 7 have >= 10. As a multilabel task ("species holds >= 20% of live basal area", the rule's component threshold) all 1,525
-  plots count and 8 species have >= 20; at >= 40%, 5 species and 47 plots without any. Claude suggests the 20% multilabel.
 - **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); VegBench and
   LFRDB have no plot size in the eval table (raw files not on Delta).  
 
@@ -45,7 +40,7 @@ open questions, results and the dated log. Newest first in each log.
    model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m), except the committed `+loc` runs
    (AEF, NAIP: 8 targets).
 0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:
-   full probes of both (the full OFO results still use old tables); the PNW species task (open questions).
+   full probes of both (the full OFO results still use old tables).
 1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full
    probes (none run for lidR), then gradient boosting.
 1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data
@@ -78,6 +73,8 @@ open questions, results and the dated log. Newest first in each log.
 - **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live
   trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).
   Species count dropped. StJoe dropped (0.56 pts/m2, no return numbers). Test share 0.41 and the unstated datum accepted.
+- **PNW CMS dominant species (2026-12-21, user):** task `pnw_cms_species` = single species with >= 60% of live basal area; mixed plots
+  ignored; scored with all classes and with classes >= 20 in train and test, as the other datasets.
 - **OFO split (2026-12-21, user):** OFO's published split kept, although 8 Eshom2020 test plots are 300-500 m from a train plot.
 - **OFO survey unit (2026-12-21, user; replaces 2026-11-29):** each plot's largest inscribed disc at its centre, 11-30 m; trees and
   metrics recomputed in it.

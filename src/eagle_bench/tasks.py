@@ -150,6 +150,16 @@ def _nlcd_forest():
     return t
 
 
+@task("pnw_cms_species")
+def _pnw_cms_species():
+    """Dominant tree species of the `pnw_cms` plots: the one with >= 60% of the live basal area (USFS Region 1 dominance
+    type); plots without one are left out. Label made in data_cleaning/pnw_cms/06_export.py."""
+    t = _multiclass("pnw_cms_species", "pnw_cms", "dominant_species", "PNW CMS forest inventory plots (WA, OR, ID): dominant "
+                    "tree species (>= 60% of live basal area)")
+    t.meta["features_of"] = "pnw_cms"
+    return t
+
+
 @task("lfrdb_ecosys")
 def _lfrdb_ecosys():
     return _multiclass("lfrdb_ecosys", "lfrdb", "ecosys", "LANDFIRE reference database: ecological system")

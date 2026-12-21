@@ -88,6 +88,7 @@ split. Radius: analysis radius, with the lidar radius in brackets where it is ca
 | `blm_aim` | **rangeland vegetation measurements**: plant cover and bare-ground gaps (%), vegetation heights (cm), plant species richness | Bureau of Land Management Assessment, Inventory and Monitoring: standardised rangeland field plots, Landscape Monitoring Framework design ([README](../../datasets/BLM_AIM_eval/README.md)) | 4,962 / 4,949 plots | 8 measurements in 3 groups (cover and gaps, height, richness) | 22.9 |
 | `ofo_trees` | **forest structure**: basal area, conifer share, tree size and density, top height | Open Forest Observatory: field plots with mapped trees ([README](../../datasets/OFO_trees_eval/README.md)) | 117 / 49 plots | 7 measurements in 4 groups | 11-30, per plot |
 | `pnw_cms` | **forest structure**: basal area, conifer share, tree size and density, measured heights | PNW CMS: fixed-area inventory plots in WA, OR, ID ([README](../../datasets/PNW_CMS_eval/README.md)) | 938 / 640 plots | 11 measurements in 4 groups | 11.3-17.9, per plot |
+| `pnw_cms_species` | **dominant tree species** (>= 60% of live basal area) | same PNW CMS plots, those with a dominant species | 706 / 469 plots | 16 species (3 with >= 20 plots in train and test) | 11.3-17.9, per plot |
 
 Butterflies has no dataset README yet; its ingestion is in the linked notebook. VegBench is
 documented in its cleaning README.
