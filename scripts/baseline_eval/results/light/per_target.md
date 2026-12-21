@@ -543,22 +543,21 @@ Per-target metric: **r2**; 7 targets.
 
 ## neon_vst
 
-Per-target metric: **r2**; 12 targets.
+Per-target metric: **r2**; 11 targets.
 
 | target                    |   n_test | group        |   alphaearth_center |   alphaearth_center+loc |   forpt |   forpt+loc |   lidr_std |   lidr_std+loc |   lidr_std_terrain |   lidr_std_terrain+loc |   location_rff |   naip_clay |   naip_clay+loc |   satclip_l10 |   satclip_l40 |
 |:--------------------------|---------:|:-------------|--------------------:|------------------------:|--------:|------------:|-----------:|---------------:|-------------------:|-----------------------:|---------------:|------------:|----------------:|--------------:|--------------:|
-| live_ba_m2ha              |      417 | basal_area   |               0.434 |                   0.442 |   0.601 |       0.591 |      0.626 |          0.637 |              0.632 |                  0.617 |          0.035 |       0.486 |           0.44  |         0.089 |        -0.367 |
-| snag_ba_m2ha              |      417 | basal_area   |               0.128 |                   0.18  |   0.064 |       0.038 |      0.136 |          0.201 |              0.134 |                  0.186 |          0.009 |       0.185 |           0.184 |        -0.038 |        -0.88  |
+| live_ba_m2ha              |      417 | basal_area   |               0.434 |                   0.442 |   0.601 |       0.591 |      0.626 |          0.637 |              0.632 |                  0.617 |          0.034 |       0.486 |           0.44  |         0.089 |        -0.367 |
+| snag_ba_m2ha              |      417 | basal_area   |               0.128 |                   0.18  |   0.065 |       0.038 |      0.136 |          0.201 |              0.134 |                  0.186 |          0.009 |       0.185 |           0.184 |        -0.038 |        -0.879 |
 | height_sd_m               |      205 | height       |               0.33  |                   0.409 |   0.502 |       0.578 |      0.598 |          0.686 |              0.585 |                  0.663 |          0.251 |       0.402 |           0.441 |         0.21  |         0.034 |
 | lorey_height_m            |      218 | height       |               0.284 |                   0.377 |   0.715 |       0.677 |      0.783 |          0.831 |              0.784 |                  0.821 |          0.169 |       0.426 |           0.35  |         0.197 |        -0.184 |
 | max_height_m              |      235 | height       |               0.411 |                   0.485 |   0.676 |       0.667 |      0.784 |          0.829 |              0.781 |                  0.818 |          0.225 |       0.493 |           0.489 |         0.137 |        -0.397 |
-| top_height_m              |      235 | height       |               0.316 |                   0.419 |   0.68  |       0.64  |      0.773 |          0.79  |              0.774 |                  0.785 |          0.15  |       0.395 |           0.362 |         0.061 |        -0.367 |
+| top_height_m              |      235 | height       |               0.316 |                   0.419 |   0.68  |       0.64  |      0.773 |          0.79  |              0.774 |                  0.785 |          0.149 |       0.395 |           0.362 |         0.061 |        -0.367 |
 | ba_gini                   |      253 | size_density |               0.232 |                   0.222 |   0.215 |       0.246 |      0.261 |          0.281 |              0.249 |                  0.267 |          0.128 |       0.134 |           0.171 |         0.168 |        -0.18  |
 | large_tree_density_per_ha |      417 | size_density |               0.275 |                   0.281 |   0.391 |       0.4   |      0.398 |          0.417 |              0.401 |                  0.408 |          0.085 |       0.233 |           0.216 |         0.15  |        -0.26  |
 | live_tree_density_per_ha  |      417 | size_density |               0.352 |                   0.405 |   0.498 |       0.359 |      0.476 |          0.509 |              0.47  |                  0.477 |          0.019 |       0.473 |           0.46  |        -0.002 |         0.004 |
 | qmd_cm                    |      270 | size_density |               0.086 |                   0.081 |   0.357 |       0.408 |      0.403 |          0.39  |              0.39  |                  0.388 |          0.036 |       0.249 |           0.16  |         0.102 |        -0.579 |
 | small_stem_density_log    |      417 | understory   |               0.305 |                   0.346 |   0.286 |       0.312 |      0.18  |          0.324 |              0.184 |                  0.316 |          0.275 |       0.234 |           0.294 |         0.273 |         0.329 |
-| small_stem_density_per_ha |      417 | understory   |               0.152 |                   0.152 |  -0.001 |       0.034 |     -0.041 |          0.08  |             -0.031 |                  0.086 |          0.121 |      -0.145 |          -0.259 |         0.127 |         0.038 |
 
 ## pnw_cms
 
@@ -577,3 +576,21 @@ Per-target metric: **r2**; 11 targets.
 | large_tree_density_per_ha |      640 | size_density |               0.429 |                   0.42  |   0.611 |       0.59  |      0.544 |          0.567 |              0.555 |                  0.569 |          0.075 |       0.242 |           0.217 |         0.064 |        -0.051 |
 | live_tree_density_per_ha  |      640 | size_density |               0.244 |                   0.2   |   0.428 |       0.407 |      0.364 |          0.394 |              0.366 |                  0.387 |         -0.037 |       0.082 |           0.018 |         0.018 |        -0.022 |
 | qmd_cm                    |      586 | size_density |               0.457 |                   0.451 |   0.656 |       0.644 |      0.695 |          0.718 |              0.696 |                  0.716 |          0.082 |       0.36  |           0.307 |         0.086 |         0.044 |
+
+## satbird_summer_occupancy
+
+Per-target metric: **auroc**; 614 targets.
+
+| model                      |   n_targets |   mean |   q10 |   q25 |   median |   q75 |   q90 |   n (n_test >= 10) |   mean (n_test >= 10) |
+|:---------------------------|------------:|-------:|------:|------:|---------:|------:|------:|-------------------:|----------------------:|
+| alphaearth_center__tmp     |         614 |  0.937 | 0.837 | 0.91  |    0.961 | 0.987 | 0.996 |                560 |                 0.937 |
+| alphaearth_center__tmp+loc |         614 |  0.943 | 0.851 | 0.919 |    0.968 | 0.991 | 0.998 |                560 |                 0.944 |
+| naip_clay__tmp             |         614 |  0.928 | 0.84  | 0.898 |    0.95  | 0.98  | 0.994 |                560 |                 0.931 |
+
+Highest and lowest auroc per model (targets with >= 10 positive test rows; value, n_test in brackets):
+
+| model                      | highest                                                                                     | lowest                                                                                     |
+|:---------------------------|:--------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------|
+| alphaearth_center__tmp     | Uria_aalge 1.00 (55); Cerorhinca_monocerata 1.00 (26); Setophaga_chrysoparia 1.00 (17)      | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.66 (7867); Cathartes_aura 0.67 (10628) |
+| alphaearth_center__tmp+loc | Icterus_pectoralis 1.00 (18); Amazilia_yucatanensis 1.00 (49); Icterus_gularis 1.00 (12)    | Accipiter_cooperii 0.64 (3772); Buteo_jamaicensis 0.67 (7867); Cathartes_aura 0.69 (10628) |
+| naip_clay__tmp             | Setophaga_chrysoparia 1.00 (17); Empidonax_fulvifrons 1.00 (26); Junco_phaeonotus 1.00 (65) | Cathartes_aura 0.65 (10628); Accipiter_cooperii 0.66 (3772); Buteo_jamaicensis 0.68 (7867) |

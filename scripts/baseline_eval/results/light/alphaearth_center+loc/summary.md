@@ -34,48 +34,47 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:-----------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
 | blm_aim   |     nan |           0.599 |        0.415 |          0.368 |          nan     |            nan     |          nan     |           nan     | 0.35 - 0.68             |         nan | center+loc |      4650 |     4583 |              678 |               0.094 |     0.501 |           0.702 |           8 |
 | ofo_trees |     nan |         nan     |        0.528 |        nan     |            0.366 |              0.344 |          nan     |             0.275 | 0.02 - 0.71             |         nan | center+loc |       117 |       49 |                0 |               0     |     0.367 |           0.604 |           7 |
-| neon_vst  |     nan |         nan     |        0.422 |        nan     |            0.311 |              0.247 |            0.249 |           nan     | 0.08 - 0.49             |         nan | center+loc |      1163 |      417 |                0 |               0.328 |     0.317 |           0.622 |          12 |
+| neon_vst  |     nan |         nan     |        0.422 |        nan     |            0.311 |              0.247 |            0.346 |           nan     | 0.08 - 0.49             |         nan | center+loc |      1163 |      417 |                0 |               0.328 |     0.331 |           0.633 |          11 |
 | pnw_cms   |     nan |         nan     |        0.562 |        nan     |            0.294 |              0.33  |          nan     |             0.257 | 0.08 - 0.62             |         nan | center+loc |       938 |      640 |                0 |               0.978 |     0.401 |           0.658 |          11 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
 
-| task      | pooling    | group        | target                    |    r2 |   spearman |     rmse |   test_std |   n_train |   n_test |
-|:----------|:-----------|:-------------|:--------------------------|------:|-----------:|---------:|-----------:|----------:|---------:|
-| blm_aim   | center+loc | cover_gap    | TotalFoliarCover_pct      | 0.679 |      0.817 |   12.835 |     22.651 |      4650 |     4583 |
-| blm_aim   | center+loc | cover_gap    | AH_ShrubCover_pct         | 0.56  |      0.76  |    9.093 |     13.702 |      4650 |     4583 |
-| blm_aim   | center+loc | cover_gap    | AH_SagebrushCover_pct     | 0.55  |      0.781 |    8.14  |     12.135 |      4650 |     4583 |
-| blm_aim   | center+loc | cover_gap    | GapCover_101_plus_pct     | 0.607 |      0.783 |   16.553 |     26.392 |      4176 |     4142 |
-| blm_aim   | center+loc | height       | Hgt_Woody_Avg_cm          | 0.47  |      0.62  |   53.045 |     72.87  |      4273 |     4223 |
-| blm_aim   | center+loc | height       | Hgt_Shrub_Avg_cm          | 0.353 |      0.572 |   21.266 |     26.448 |      4103 |     4011 |
-| blm_aim   | center+loc | height       | Hgt_Herbaceous_Avg_cm     | 0.423 |      0.652 |    9.358 |     12.318 |      4563 |     4497 |
-| blm_aim   | center+loc | richness     | NumSpp_Total_n            | 0.368 |      0.628 |    6.23  |      7.837 |      4650 |     4583 |
-| ofo_trees | center+loc | basal_area   | live_ba_m2ha              | 0.713 |      0.869 |   15.331 |     28.621 |       109 |       47 |
-| ofo_trees | center+loc | basal_area   | snag_ba_m2ha              | 0.018 |      0.165 |    9.265 |      9.351 |       107 |       47 |
-| ofo_trees | center+loc | composition  | conifer_ba_fraction       | 0.275 |      0.563 |    0.333 |      0.391 |       106 |       40 |
-| ofo_trees | center+loc | size_density | qmd_cm                    | 0.074 |      0.375 |   13.944 |     14.493 |       100 |       26 |
-| ofo_trees | center+loc | size_density | large_tree_density_per_ha | 0.313 |      0.726 |   21.36  |     25.775 |       109 |       47 |
-| ofo_trees | center+loc | size_density | live_tree_density_per_ha  | 0.645 |      0.8   |   76.62  |    128.548 |       109 |       47 |
-| ofo_trees | center+loc | height       | top_height_m              | 0.528 |      0.729 |    6.414 |      9.34  |        88 |       42 |
-| neon_vst  | center+loc | basal_area   | live_ba_m2ha              | 0.442 |      0.782 |   12.508 |     16.74  |      1162 |      417 |
-| neon_vst  | center+loc | basal_area   | snag_ba_m2ha              | 0.18  |      0.59  |    3.751 |      4.143 |      1162 |      417 |
-| neon_vst  | center+loc | size_density | live_tree_density_per_ha  | 0.405 |      0.676 |  258.727 |    335.281 |      1162 |      417 |
-| neon_vst  | center+loc | size_density | qmd_cm                    | 0.081 |      0.299 |   10.278 |     10.721 |       803 |      270 |
-| neon_vst  | center+loc | size_density | large_tree_density_per_ha | 0.281 |      0.578 |   20.431 |     24.097 |      1162 |      417 |
-| neon_vst  | center+loc | size_density | ba_gini                   | 0.222 |      0.499 |    0.122 |      0.139 |       749 |      253 |
-| neon_vst  | center+loc | understory   | small_stem_density_per_ha | 0.152 |      0.504 | 2786.41  |   3025.61  |      1155 |      417 |
-| neon_vst  | center+loc | understory   | small_stem_density_log    | 0.346 |      0.48  |    2.886 |      3.57  |      1155 |      417 |
-| neon_vst  | center+loc | height       | top_height_m              | 0.419 |      0.784 |    5.347 |      7.016 |       877 |      235 |
-| neon_vst  | center+loc | height       | max_height_m              | 0.485 |      0.78  |    5.832 |      8.128 |       877 |      235 |
-| neon_vst  | center+loc | height       | lorey_height_m            | 0.377 |      0.755 |    5.564 |      7.048 |       783 |      218 |
-| neon_vst  | center+loc | height       | height_sd_m               | 0.409 |      0.741 |    2.179 |      2.834 |       733 |      205 |
-| pnw_cms   | center+loc | basal_area   | live_ba_m2ha              | 0.506 |      0.774 |   27.732 |     39.445 |       938 |      640 |
-| pnw_cms   | center+loc | basal_area   | snag_ba_m2ha              | 0.082 |      0.382 |   11.727 |     12.242 |       938 |      640 |
-| pnw_cms   | center+loc | composition  | conifer_ba_fraction       | 0.257 |      0.592 |    0.201 |      0.233 |       912 |      611 |
-| pnw_cms   | center+loc | size_density | live_tree_density_per_ha  | 0.2   |      0.545 |  235.676 |    263.443 |       938 |      640 |
-| pnw_cms   | center+loc | size_density | qmd_cm                    | 0.451 |      0.689 |   16.679 |     22.52  |       871 |      586 |
-| pnw_cms   | center+loc | size_density | large_tree_density_per_ha | 0.42  |      0.692 |   41.158 |     54.04  |       938 |      640 |
-| pnw_cms   | center+loc | size_density | ba_gini                   | 0.248 |      0.502 |    0.144 |      0.166 |       829 |      553 |
-| pnw_cms   | center+loc | height       | top_height_m              | 0.616 |      0.801 |    9.806 |     15.831 |       760 |      463 |
-| pnw_cms   | center+loc | height       | max_height_m              | 0.589 |      0.774 |   13.175 |     20.541 |       760 |      463 |
-| pnw_cms   | center+loc | height       | lorey_height_m            | 0.574 |      0.764 |   11.267 |     17.27  |       727 |      440 |
-| pnw_cms   | center+loc | height       | height_sd_m               | 0.467 |      0.718 |    5.277 |      7.232 |       689 |      411 |
+| task      | pooling    | group        | target                    |    r2 |   spearman |    rmse |   test_std |   n_train |   n_test |
+|:----------|:-----------|:-------------|:--------------------------|------:|-----------:|--------:|-----------:|----------:|---------:|
+| blm_aim   | center+loc | cover_gap    | TotalFoliarCover_pct      | 0.679 |      0.817 |  12.835 |     22.651 |      4650 |     4583 |
+| blm_aim   | center+loc | cover_gap    | AH_ShrubCover_pct         | 0.56  |      0.76  |   9.093 |     13.702 |      4650 |     4583 |
+| blm_aim   | center+loc | cover_gap    | AH_SagebrushCover_pct     | 0.55  |      0.781 |   8.14  |     12.135 |      4650 |     4583 |
+| blm_aim   | center+loc | cover_gap    | GapCover_101_plus_pct     | 0.607 |      0.783 |  16.553 |     26.392 |      4176 |     4142 |
+| blm_aim   | center+loc | height       | Hgt_Woody_Avg_cm          | 0.47  |      0.62  |  53.045 |     72.87  |      4273 |     4223 |
+| blm_aim   | center+loc | height       | Hgt_Shrub_Avg_cm          | 0.353 |      0.572 |  21.266 |     26.448 |      4103 |     4011 |
+| blm_aim   | center+loc | height       | Hgt_Herbaceous_Avg_cm     | 0.423 |      0.652 |   9.358 |     12.318 |      4563 |     4497 |
+| blm_aim   | center+loc | richness     | NumSpp_Total_n            | 0.368 |      0.628 |   6.23  |      7.837 |      4650 |     4583 |
+| ofo_trees | center+loc | basal_area   | live_ba_m2ha              | 0.713 |      0.869 |  15.331 |     28.621 |       109 |       47 |
+| ofo_trees | center+loc | basal_area   | snag_ba_m2ha              | 0.018 |      0.165 |   9.265 |      9.351 |       107 |       47 |
+| ofo_trees | center+loc | composition  | conifer_ba_fraction       | 0.275 |      0.563 |   0.333 |      0.391 |       106 |       40 |
+| ofo_trees | center+loc | size_density | qmd_cm                    | 0.074 |      0.375 |  13.944 |     14.493 |       100 |       26 |
+| ofo_trees | center+loc | size_density | large_tree_density_per_ha | 0.313 |      0.726 |  21.36  |     25.775 |       109 |       47 |
+| ofo_trees | center+loc | size_density | live_tree_density_per_ha  | 0.645 |      0.8   |  76.62  |    128.548 |       109 |       47 |
+| ofo_trees | center+loc | height       | top_height_m              | 0.528 |      0.729 |   6.414 |      9.34  |        88 |       42 |
+| neon_vst  | center+loc | basal_area   | live_ba_m2ha              | 0.442 |      0.782 |  12.508 |     16.74  |      1162 |      417 |
+| neon_vst  | center+loc | basal_area   | snag_ba_m2ha              | 0.18  |      0.591 |   3.751 |      4.143 |      1162 |      417 |
+| neon_vst  | center+loc | size_density | live_tree_density_per_ha  | 0.405 |      0.676 | 258.726 |    335.281 |      1162 |      417 |
+| neon_vst  | center+loc | size_density | qmd_cm                    | 0.081 |      0.299 |  10.279 |     10.721 |       803 |      270 |
+| neon_vst  | center+loc | size_density | large_tree_density_per_ha | 0.281 |      0.578 |  20.431 |     24.097 |      1162 |      417 |
+| neon_vst  | center+loc | size_density | ba_gini                   | 0.222 |      0.499 |   0.122 |      0.139 |       749 |      253 |
+| neon_vst  | center+loc | understory   | small_stem_density_log    | 0.346 |      0.48  |   2.887 |      3.57  |      1155 |      417 |
+| neon_vst  | center+loc | height       | top_height_m              | 0.419 |      0.784 |   5.348 |      7.016 |       877 |      235 |
+| neon_vst  | center+loc | height       | max_height_m              | 0.485 |      0.78  |   5.832 |      8.128 |       877 |      235 |
+| neon_vst  | center+loc | height       | lorey_height_m            | 0.377 |      0.755 |   5.565 |      7.048 |       783 |      218 |
+| neon_vst  | center+loc | height       | height_sd_m               | 0.409 |      0.741 |   2.179 |      2.834 |       733 |      205 |
+| pnw_cms   | center+loc | basal_area   | live_ba_m2ha              | 0.506 |      0.774 |  27.732 |     39.445 |       938 |      640 |
+| pnw_cms   | center+loc | basal_area   | snag_ba_m2ha              | 0.082 |      0.382 |  11.727 |     12.242 |       938 |      640 |
+| pnw_cms   | center+loc | composition  | conifer_ba_fraction       | 0.257 |      0.592 |   0.201 |      0.233 |       912 |      611 |
+| pnw_cms   | center+loc | size_density | live_tree_density_per_ha  | 0.2   |      0.545 | 235.676 |    263.443 |       938 |      640 |
+| pnw_cms   | center+loc | size_density | qmd_cm                    | 0.451 |      0.689 |  16.679 |     22.52  |       871 |      586 |
+| pnw_cms   | center+loc | size_density | large_tree_density_per_ha | 0.42  |      0.692 |  41.158 |     54.04  |       938 |      640 |
+| pnw_cms   | center+loc | size_density | ba_gini                   | 0.248 |      0.502 |   0.144 |      0.166 |       829 |      553 |
+| pnw_cms   | center+loc | height       | top_height_m              | 0.616 |      0.801 |   9.806 |     15.831 |       760 |      463 |
+| pnw_cms   | center+loc | height       | max_height_m              | 0.589 |      0.774 |  13.175 |     20.541 |       760 |      463 |
+| pnw_cms   | center+loc | height       | lorey_height_m            | 0.574 |      0.764 |  11.267 |     17.27  |       727 |      440 |
+| pnw_cms   | center+loc | height       | height_sd_m               | 0.467 |      0.718 |   5.277 |      7.232 |       689 |      411 |
