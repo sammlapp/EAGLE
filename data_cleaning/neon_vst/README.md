@@ -20,6 +20,8 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
 3. `03_match_lidar.py` -> `derived/unit_event_paired.parquet` (3DEP + nearest AOP flight per unit event),
    `derived/units_selected.parquet` (one event per unit: `lidar_set` "3dep" = closest to 3DEP, |gap| <= 3 y; "aop_only"
    = random 2017+ event with a same-year AOP flight), `derived/als_sites.parquet` (3DEP cookie sites of the "3dep" rows).
+   With `derived/disc_check.parquet` present (step 5b), units whose 3DEP disc is empty fall back to another product /
+   event (below, "3DEP fallback"). `match_3dep` and the other tasks are unchanged.
 4. `04_export.py` -> `datasets/NEON_vst_eval/` (eval table of the "3dep" rows, `targets.csv` from `targets.yaml`, site
    split, exclusion list, figures). Registry table / task `neon_vst` (radius 11.3 m = 400 m2).
 5. 3DEP cookies into the shared eval cache (100 m discs around each unit centre):
@@ -27,6 +29,8 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
    `sbatch scripts/baseline_eval/lidar_cache_delta.sbatch --sites $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
    (the later `--sites` overrides the global table; cached sites are skipped). Also rebuild the global table:
    `03_lidar_sites.py --out $WORK/benchmarking/als_cache/sites.parquet`.
+   5b. `03b_disc_check.py`: points of each selected cookie inside the 11.3 m disc -> `derived/disc_check.parquet`. Then
+   rerun 03 and 04, and step 5 for the new cookie sites; repeat 03b until 03 reports no new fallback.
 6. Features: `lidr_metrics_delta.sbatch --radii 11.3`, `embed_forpt_delta.sbatch --radius-m task --radii 11.3`,
    `naip_clay_delta.sbatch --tasks neon_vst`, `01_extract_aef_ee.py --project eagle-lidar --tasks neon_vst`
    (envs/eagle-bench). Then light probes `--tasks neon_vst`.
@@ -62,11 +66,11 @@ Status 2026-12-21. "User" marks the user's decisions; the rest are findings.
 |---|---|
 | 01 download (`--provisional`) | done 2026-12-17: 42 of 47 terrestrial sites have VST data; 6,858 plot events (702 provisional, 2024-2026) |
 | 02 plot metrics | done: 8,579 unit events, 2,274 units (214 legacy events dropped, below) |
-| 03 lidar match | done: 1,692 units with 3DEP (`lidar_set` "3dep"), 356 AOP only, 226 with neither |
-| 04 eval table | done: `datasets/NEON_vst_eval/`, 1,580 units (1,163 train / 417 test), 1,169 plots, 32 sites, 11 targets |
-| 05 3DEP cookies | done: job 25435787, 1,692 sites in the shared cache |
-| 06 3DEP features | done: lidR r11.3 1,492/1,492 (25435789), ForPT 1,478/1,492 (25435790), NAIP 1,447/1,580 (25435791; 133 in no NAIP cell), AlphaEarth 1,580/1,580 |
-| light probes | done for all feature sets, SatCLIP and location (+loc); light l2 = 1; rerun for the 11 targets as job 25546499 (2026-12-21) |
+| 03 lidar match | done: 1,692 units with 3DEP (`lidar_set` "3dep"), 356 AOP only, 226 with neither; 3DEP fallback 2026-12-21 (100 units moved) |
+| 04 eval table | done: `datasets/NEON_vst_eval/`, 1,582 units (1,163 train / 419 test), 1,171 plots, 32 sites, 11 targets (1,580 before the fallback) |
+| 05 3DEP cookies | done: job 25435787, 1,692 sites in the shared cache; 100 fallback cookies job 25548403 |
+| 06 3DEP features | fallback units: lidR 25548408, ForPT 25548409, NAIP 25548410, AlphaEarth (64 changed surveys) done 2026-12-21. Before: lidR r11.3 1,492/1,492 (25435789), ForPT 1,478/1,492 (25435790), NAIP 1,447/1,580 (25435791; 133 in no NAIP cell), AlphaEarth 1,580/1,580 |
+| light probes | done for all feature sets, SatCLIP and location (+loc); light l2 = 1; rerun for the 11 targets and the fallback (2026-12-21) |
 | 07 AOP cookies | done 2026-12-18: 2,045 of 2,048 ok, 3 empty, 19 GB in `$WORK/benchmarking/aop_cache` (job 25436493 + retry) |
 | AOP features, AOP probes | not started (working doc, next step 00) |
 
@@ -82,6 +86,15 @@ Status 2026-12-21. "User" marks the user's decisions; the rest are findings.
   flight (`lidar_set = aop_only`, for the AOP evaluation). Raw repeat visits are kept (revisit possible).
 - **Split (user, decision 6):** by NEON site, not the 0.25° blocks. 8 test sites (BONA DELA JORN KONZ NIWO SCBI STEI
   UKFS; fixed random site order, seed 0, until 25% of the rows), 417 test units. A second, within-site task is open.
+- **3DEP fallback past empty discs (user, 2026-12-21):** 102 eval units had no lidar features (88 empty cookies, 14 with
+  no point in the 11.3 m disc: plots at collection edges, footprints being coarser than the point clouds). 03 now takes,
+  for a (unit, product) pair with < 20 points in the disc (`derived/disc_check.parquet`, 03b), the best other pair among
+  the unit's events that have a target and every product within +-3 y (`eagle_als.match.footprint_candidates`; 3DEP
+  first, NOAA Digital Coast only when no 3DEP product works; smaller gap, later survey, later flight). 100 eval units
+  moved (64 to another survey event, so their targets changed; gaps 0/1/2/3 y = 26/32/35/7; 19 in test; 1 NOAA, LENO);
+  `lidar_fallback` marks them. 4 stay without lidar (2 DELA, 1 HARV, 1 SCBI: no other product). The eval table grew from
+  1,580 to 1,582 units (two units whose first event had no target). All other units are unchanged (checked field by
+  field). Only this task uses the fallback; other tables keep `match_3dep`'s nearest-year product.
 - **Sites without 3DEP on EPT (user):** kept for the AOP evaluation, dropped from the 3DEP evaluation.
 - **Temporal tolerance (user):** 3DEP +-3 y (repo standard), AOP nearest flight. Disturbance between survey and flight is
   not screened (not done for other tasks either).
@@ -131,7 +144,8 @@ Status 2026-12-21. "User" marks the user's decisions; the rest are findings.
 ### Lidar processing
 
 - **3DEP:** cookies from the shared eval cache (`eagle_als.cache`), 100 m discs around each unit centre. First run (plot
-  centroids, job 25430511): 1,524 sites, 126 empty (8%, plots near collection edges; higher than other tasks' 1.5-3%).
+  centroids, job 25430511): 1,524 sites, 126 empty (8%, plots near collection edges; higher than other tasks' 1.5-3%);
+  handled by the fallback above.
   Leaf state is mixed: of the 3DEP products at these sites 5 are tagged leaf-on, 15 leaf-off, the rest unknown.
 - **AOP (DP1.30003.001):** 100 m discs per selected unit (both lidar sets) at its flight month, in the 3DEP cookie
   format; 1 km tiles are streamed and deleted. Always flown near peak greenness (leaf-on): **compare AOP with 3DEP

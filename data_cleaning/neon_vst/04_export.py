@@ -34,7 +34,7 @@ UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_frac
 META = ["plotID", "subplot", "eventID", "siteID", "domainID", "plotType", "nlcdClass", "eventType", "date",
         "coordinateUncertainty", "sampled_area_trees_m2", "sampled_area_small_m2", "targetTaxaPresent", "treesPresent",
         "shrubsPresent"]
-LIDAR = ["product_name_AWS", "collection_year_AWS", "year_diff_AWS", "als_site_id", "neon_aop_year", "neon_aop_month",
+LIDAR = ["lidar_fallback", "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "als_site_id", "neon_aop_year", "neon_aop_month",
          "year_diff_NEON", "neon_aop_product"]
 
 

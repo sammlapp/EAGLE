@@ -125,3 +125,36 @@ def gap_counts(d, split_col=None, gap_col="year_diff_AWS"):
 def apply_year_gap(matched, max_year_diff=3, gap_col="year_diff_AWS"):
     """The evaluation rows: gap <= max_year_diff (3 is the protocol default; document any other)."""
     return matched[matched[gap_col] <= max_year_diff].copy()
+
+
+def footprint_candidates(df, lat_col="lat", lon_col="lon", year_col="year", max_year_diff=3, sources=("AWS", "NOAA")):
+    """Every lidar product whose footprint contains a row's location, flown within `max_year_diff` years of its year.
+
+    Opt-in fallback for tasks that rematch sites whose nearest-year cookie is empty (collection edges, see the module
+    docstring); match_3dep is unchanged and stays the default for every table. Returns one row per (input row, product):
+    the input index as `row`, `product_name_AWS`, `collection_year_AWS`, `year_diff_AWS` (absolute gap), `lidar_source`
+    ("usgs_3dep" or "noaa_dc"). First user: data_cleaning/neon_vst/03_match_lidar.py (2026-12-21).
+    """
+    import geopandas as gpd
+
+    from eagle_als.fetch import noaa_index, tile_index
+
+    fps = []
+    if "AWS" in sources:
+        a = tile_index().reset_index()
+        fps.append(a[["name", "collection_year", "geometry"]].assign(lidar_source="usgs_3dep"))
+    if "NOAA" in sources:
+        n = noaa_index().reset_index()
+        n = n[n.collection_year.notna()].to_crs(fps[0].crs if fps else n.crs)
+        fps.append(n[["name", "collection_year", "geometry"]].assign(lidar_source="noaa_dc"))
+    fp = gpd.GeoDataFrame(pd.concat(fps, ignore_index=True), crs=fps[0].crs)
+    d = df[[lat_col, lon_col, year_col]].dropna()
+    g = gpd.GeoDataFrame({"row": d.index, "year": d[year_col].to_numpy()},
+                         geometry=gpd.points_from_xy(d[lon_col], d[lat_col]), crs=4326).to_crs(fp.crs)
+    j = gpd.sjoin(g, fp, predicate="within")
+    j["year_diff_AWS"] = (j.collection_year - j.year.round()).abs()
+    j = j[j.year_diff_AWS <= max_year_diff]
+    return pd.DataFrame({"row": j.row.to_numpy(), "product_name_AWS": j.name.to_numpy(),
+                         "collection_year_AWS": j.collection_year.astype(int).to_numpy(),
+                         "year_diff_AWS": j.year_diff_AWS.astype(int).to_numpy(),
+                         "lidar_source": j.lidar_source.to_numpy()})

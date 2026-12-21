@@ -31,8 +31,9 @@ Dec 21 2026 notes
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
       eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]
 00. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,
-    light l2 = 1; light probes for the 11 targets rerun as job 25546499: check, commit `results/light/`, refresh the neon_vst
-    numbers below). **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
+    light l2 = 1). 3DEP fallback adopted (decision above): features for the 100 moved units in jobs 25548403 (cookies) ->
+    25548408 (lidR) / 25548409 (ForPT), NAIP 25548410, AlphaEarth done; then `03b_disc_check.py` (expect no new fallback),
+    light probes `light_task_delta.sbatch neon_vst`, commit `results/light/`, refresh the neon_vst numbers below. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
     and decisions: `data_cleaning/neon_vst/README.md`. Remaining, in order:
     a. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features
        (lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).
@@ -41,14 +42,6 @@ Dec 21 2026 notes
        ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report completely separate results from the 3DEP results, and the task will include all sites with AOP tiles. 
 
     **Open decisions (user):**
-    - *Empty 3DEP cookies*: 1,580 rows but only 1,492 lidR rows; units whose nearest-in-time 3DEP cookie is empty (plots at
-      collection edges, ~8% vs 1.5-3% elsewhere) count as missing. Option: in 03, skip a 3DEP product with an empty disc and
-      take the next one within +-3 y (or the AOP-only set). **Measured 2026-12-21:** 102 eval units lack lidR (88 empty
-      cookies, 14 with no point in the 11.3 m disc); fetching the 11.3 m disc from every other 3DEP / NOAA product within
-      +-3 y of any of the unit's surveys recovers **98** (all but 2 DELA, 1 HARV, 1 SCBI, which have no other product):
-      gaps 0/1/2/3 y = 26/36/32/4, nearly all from 3DEP (NOAA only at LENO), 17 in test, median 5.0 pts/m2 (5%: 3.0). 67 of the 98 would
-      switch to another survey event (the one nearest the new product), so their targets change. Lidar coverage would
-      go from 1,478 to 1,576 of 1,580.
     - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or
       pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for
       sites with few units (< ~20) and a choice of per-site vs pooled scoring. Has to be per-site to evaluate the real world use case: label a few of my plots with ground-truth, use lidar across my study area. We can limit the investigation to sites with >=20 plots, how many is that? The plots can be randomly rather than spatially split, as this fits with the idea of within-study-area interpolation. 
@@ -101,6 +94,10 @@ Dec 21 2026 notes
    AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
 
 ## Decisions (user)
+
+- **NEON 3DEP fallback (2026-12-21, user):** neon_vst units whose 3DEP disc is empty take the next product / survey within
+  +-3 y (`03_match_lidar.py` + `03b_disc_check.py`; `eagle_als.match.footprint_candidates`, opt-in). 100 units moved (64 to
+  another survey), 4 left without lidar; table 1,582 units. Only neon_vst: `match_3dep` and the other tasks are unchanged.
 
 - **NEON small-stem density log only (2026-12-21, user):** `small_stem_density_per_ha` dropped as a target, `small_stem_density_log`
   kept (the log target shows the signal); neon_vst now has 11 targets. Light probes rerun (job 25546499).
@@ -453,6 +450,9 @@ Details and paths in `CLAUDE.md` (Known data issues).
 - `data_cleaning/neon_vst/PLANNING.md` merged into its README ("Completed steps and decisions", product table, site
   lidar-coverage table) and removed; stale parts dropped (cloud-session notes, proposed sheet rows, early laspy probe).
 - Open NEON decisions consolidated in next step 00.
+- 3DEP fallback for empty discs measured (98 of 102 recoverable at 11.3 m) and adopted (user): `footprint_candidates` in
+  `eagle_als.match` (opt-in, other tasks unchanged), `03b_disc_check.py`, fallback in 03. 100 eval units moved (64 to another
+  survey; event restricted to ones with a target), 1,582 units. Cookie / feature jobs 25548403-10, AEF extracted directly.
 - User: small-stem density on a log scale only. `targets.yaml` edited, `04_export.py` rerun (1,580 units, 11 targets, split
   unchanged); light probes job 25546499 (`light_task_delta.sbatch neon_vst`).
 
