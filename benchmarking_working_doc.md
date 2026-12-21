@@ -38,14 +38,20 @@ Dec 21 2026 notes
        (lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).
     b. AOP light probes, compared with 3DEP on the same units (AOP leaf-on vs 3DEP's mixed leaf state, and denser AOP;
        first-return density median 5.8 pts/m2). Also decide whether the 356 "aop_only" units (sites without 3DEP, e.g.
-       ABBY, WREF, SERC) form a larger AOP-only task.
+       ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report completely separate results from the 3DEP results, and the task will include all sites with AOP tiles. 
+
     **Open decisions (user):**
     - *Empty 3DEP cookies*: 1,580 rows but only 1,492 lidR rows; units whose nearest-in-time 3DEP cookie is empty (plots at
       collection edges, ~8% vs 1.5-3% elsewhere) count as missing. Option: in 03, skip a 3DEP product with an empty disc and
-      take the next one within +-3 y (or the AOP-only set).
+      take the next one within +-3 y (or the AOP-only set). **Measured 2026-12-21:** 102 eval units lack lidR (88 empty
+      cookies, 14 with no point in the 11.3 m disc); fetching the 11.3 m disc from every other 3DEP / NOAA product within
+      +-3 y of any of the unit's surveys recovers **98** (all but 2 DELA, 1 HARV, 1 SCBI, which have no other product):
+      gaps 0/1/2/3 y = 26/36/32/4, 82+ from 3DEP, 1 NOAA, 17 in test, median 5.0 pts/m2 (5%: 3.0). 67 of the 98 would
+      switch to another survey event (the one nearest the new product), so their targets change. Lidar coverage would
+      go from 1,478 to 1,576 of 1,580.
     - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or
       pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for
-      sites with few units (< ~20) and a choice of per-site vs pooled scoring.
+      sites with few units (< ~20) and a choice of per-site vs pooled scoring. Has to be per-site to evaluate the real world use case: label a few of my plots with ground-truth, use lidar across my study area. We can limit the investigation to sites with >=20 plots, how many is that? The plots can be randomly rather than spatially split, as this fits with the idea of within-study-area interpolation. 
     - *AGB* (deferred 2026-12-17): needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees;
       would also give a biomass target comparable with other datasets.
     - *RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack
