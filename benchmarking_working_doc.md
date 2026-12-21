@@ -10,11 +10,18 @@ open questions, results and the dated log. Newest first in each log.
 - **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); VegBench and
   LFRDB have no plot size in the eval table (raw files not on Delta).  
 
-
 - **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
 - **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
   location); the *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task
   (12,934 rows) and are stale until the final full probes.
+
+Dec 21 2026 notes
+
+- Sara's suggestion: simpler location only baseline: just k nearest neighbors from the training set
+- Does our 'location' baseline also provide elevation? I think it probably should.
+- Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
+- NEON structural tasks - haven't run on AOP lidar yet, but have light-probing results on 3DEP lidar. Inspect them.
+- inspect VegBench and LFRDB for variable plot size option
 
 ## Next steps
 
@@ -23,16 +30,35 @@ open questions, results and the dated log. Newest first in each log.
       Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes
       3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
       eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]
-00. **NEON VST (`neon_vst`; status 2026-12-18)**: 3DEP-based features + light probes **done** (13 targets, light l2 = 1).
-    **AOP cookies complete** (job 25436493 + retry 2026-12-18; 19 GB in `$WORK/benchmarking/aop_cache`): 2,045 of 2,048 ok,
-    3 empty (SOAP 2026-04 2, LAJA 2018-05 1: no points in the disc although a tile is listed; accepted). Two more SOAP 2026-04
-    cookies have no points in the 11.3 m plot disc. Remaining, in order:
-    a. ~~Fix `05_fetch_aop.py`, refetch the 20 failures~~ **done 2026-12-18**: tiles with different LAZ fields (7), BLAN plots
-       recorded in two UTM zones (5; zone now chosen per plot), ABBY 2019-07 flight misses 5 plots (2018-07 flight used).
-    b. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features.
-    c. AOP light probes, compared with 3DEP on the same units (leaf-on vs 3DEP's mixed leaf state).
-    Open: keep raw or log small-stem density (user); selection that skips empty 3DEP cookies; within-site split task;
-    AGB; rerun with RELEASE-2027; full (CV) probes when final.
+00. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,
+    light l2 = 1; light probes for the 11 targets rerun as job 25546499: check, commit `results/light/`, refresh the neon_vst
+    numbers below). **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
+    and decisions: `data_cleaning/neon_vst/README.md`. Remaining, in order:
+    a. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features
+       (lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).
+    b. AOP light probes, compared with 3DEP on the same units (AOP leaf-on vs 3DEP's mixed leaf state, and denser AOP;
+       first-return density median 5.8 pts/m2). Also decide whether the 356 "aop_only" units (sites without 3DEP, e.g.
+       ABBY, WREF, SERC) form a larger AOP-only task.
+    **Open decisions (user):**
+    - *Empty 3DEP cookies*: 1,580 rows but only 1,492 lidR rows; units whose nearest-in-time 3DEP cookie is empty (plots at
+      collection edges, ~8% vs 1.5-3% elsewhere) count as missing. Option: in 03, skip a 3DEP product with an empty disc and
+      take the next one within +-3 y (or the AOP-only set).
+    - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or
+      pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for
+      sites with few units (< ~20) and a choice of per-site vs pooled scoring.
+    - *AGB* (deferred 2026-12-17): needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees;
+      would also give a biomass target comparable with other datasets.
+    - *RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack
+      of presence records): rerun 01-04, features for changed units and the probes when it is out.
+    - *Full (CV) probes* once the table is final.
+    - *Repeat visits*: now one event per unit (closest to 3DEP); raw repeats kept, could become extra rows grouped by unit
+      in the split (user: revisit later).
+    - Later / future work (user notes): square tiles as well as discs (units are 20 x 20 m squares scored as 11.3 m discs);
+      a tree-level task from the mapped stems (height, crown diameter, live/dead; positions +-0.8 m); more plot targets
+      (canopy cover and gap size, vertical profile, downed woody debris from DP1.10014 + DP1.10010, cover by growth form
+      from DP1.10058, LAI from hemispherical photos); screening disturbance between survey and flight; NEON RGB
+      (`has_rgb` recorded); re-check 3DEP availability for the 9 sites without EPT coverage before publication (with
+      step 0000).
 0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new
    table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:
    cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);
@@ -69,6 +95,9 @@ open questions, results and the dated log. Newest first in each log.
    AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
 
 ## Decisions (user)
+
+- **NEON small-stem density log only (2026-12-21, user):** `small_stem_density_per_ha` dropped as a target, `small_stem_density_log`
+  kept (the log target shows the signal); neon_vst now has 11 targets. Light probes rerun (job 25546499).
 
 - **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live
   trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).
@@ -400,6 +429,14 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ## Log
 
+### 2026-12-21 (NCSA Delta): NEON VST docs consolidated, small-stem density log only
+
+- `data_cleaning/neon_vst/PLANNING.md` merged into its README ("Completed steps and decisions", product table, site
+  lidar-coverage table) and removed; stale parts dropped (cloud-session notes, proposed sheet rows, early laspy probe).
+- Open NEON decisions consolidated in next step 00.
+- User: small-stem density on a log scale only. `targets.yaml` edited, `04_export.py` rerun (1,580 units, 11 targets, split
+  unchanged); light probes job 25546499 (`light_task_delta.sbatch neon_vst`).
+
 ### 2026-12-21 (NCSA Delta): SatCLIP light probes
 
 - User: SatCLIP was missing from the light probes. No reason, `08_satclip_probe.py` had no `--light`: added (same l2 and class set as the
@@ -481,7 +518,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
 ### 2026-12-17 (NCSA Delta): NEON vegetation structure (`neon_vst`) ingested and registered
 
 - Branch `neon-vst`. Raw data on the data partition: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst`. Details,
-  numbers and decisions: `data_cleaning/neon_vst/PLANNING.md` (findings + "Eval table v1"), run order in its README.
+  numbers and decisions: `data_cleaning/neon_vst/README.md` (PLANNING.md merged into it 2026-12-21).
 - `01_download.py`: per site (all-site request hit HTTP 429), token from `$NEON_API_KEY`, `--provisional`: 42 sites,
   6,858 plot events (702 provisional 2024-2026). Provisional data do not carry the issue 117604 fixes for old records
   (presence / sampled-area fields identical): rerun 01-04 with RELEASE-2027.

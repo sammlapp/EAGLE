@@ -11,6 +11,7 @@
 # History: 2026-12-17 first list (user: the ofo_trees set plus Lorey's height, height SD, basal-area Gini, large trees,
 # dead share, small-stem density; AGB deferred). Same day: log-scale small-stem density added (user: try it).
 # 2026-12-18: dead_ba_fraction removed (user: redundant with snag_ba_m2ha); still in units_selected.parquet.
+# 2026-12-21: raw small_stem_density_per_ha removed, log scale only (user: the log target shows the signal); 11 targets.
 targets:
   - column: live_ba_m2ha
     group: basal_area
@@ -36,14 +37,11 @@ targets:
     group: size_density
     description: Gini coefficient of live tree basal area (NaN with fewer than 5 trees)
     why: size inequality, a structural complexity index
-  - column: small_stem_density_per_ha
-    group: understory
-    description: live small trees (DBH < 10 cm) and saplings (DBH < 1 cm, ddh > 1 cm) per hectare of nested sampled area
-    why: tree regeneration under the canopy; heavy right tail, compare on a log scale
   - column: small_stem_density_log
     group: understory
-    description: ln(1 + small_stem_density_per_ha) (computed in 04_export.py)
-    why: same target on a log scale; the raw density's heavy tail dominates squared error
+    description: ln(1 + small_stem_density_per_ha) (computed in 04_export.py); small_stem_density_per_ha = live small trees
+      (DBH < 10 cm) and saplings (DBH < 1 cm, ddh > 1 cm) per hectare of nested sampled area
+    why: tree regeneration under the canopy; log scale only (raw density 0 to ~80,000/ha, its tail dominates squared error)
   - column: top_height_m
     group: height
     description: mean height of the tallest 100 trees per hectare (4 trees in 400 m2)

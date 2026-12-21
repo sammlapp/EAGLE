@@ -5,8 +5,7 @@ live_tree_density_per_ha,trees/ha,size_density,live trees (individuals) >= 10 cm
 qmd_cm,cm,size_density,quadratic mean DBH of live stems >= 10 cm (NaN with fewer than 3),"average tree size, independent of area",803,270,0.0
 large_tree_density_per_ha,trees/ha,size_density,live trees >= 50 cm DBH (multi-bole trees by sqrt of summed squared bole DBH) per hectare,large-tree habitat and old-growth structure,1162,417,0.695
 ba_gini,index,size_density,Gini coefficient of live tree basal area (NaN with fewer than 5 trees),"size inequality, a structural complexity index",749,253,0.0
-small_stem_density_per_ha,trees/ha,understory,"live small trees (DBH < 10 cm) and saplings (DBH < 1 cm, ddh > 1 cm) per hectare of nested sampled area","tree regeneration under the canopy; heavy right tail, compare on a log scale",1155,417,0.369
-small_stem_density_log,ln(1 + stems/ha),understory,ln(1 + small_stem_density_per_ha) (computed in 04_export.py),same target on a log scale; the raw density's heavy tail dominates squared error,1155,417,0.369
+small_stem_density_log,ln(1 + stems/ha),understory,"ln(1 + small_stem_density_per_ha) (computed in 04_export.py); small_stem_density_per_ha = live small trees (DBH < 10 cm) and saplings (DBH < 1 cm, ddh > 1 cm) per hectare of nested sampled area","tree regeneration under the canopy; log scale only (raw density 0 to ~80,000/ha, its tail dominates squared error)",1155,417,0.369
 top_height_m,m,height,mean height of the tallest 100 trees per hectare (4 trees in 400 m2),"dominant height, the canopy-top lidar signal",877,235,0.0
 max_height_m,m,height,height of the tallest live tree,canopy maximum,877,235,0.0
 lorey_height_m,m,height,basal-area-weighted mean height of live trees (NaN with fewer than 3 trees with a height),"standard forest-inventory height, more stable than max height",783,218,0.0

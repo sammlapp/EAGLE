@@ -1338,3 +1338,12 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 
 - `08_satclip_probe.py --light`; SatCLIP L10 / L40 in `light_task_delta.sbatch`; 20 tasks run, `results/light/` tables and `results.html` rebuilt.
 - PNW CMS: lidar and features were already complete (9 of 1,578 plots have no usable lidar), nothing launched; both READMEs updated.
+
+## 2026-12-21 (Delta): NEON VST planning doc merged, small-stem density log only
+
+- Prompt: move everything worth keeping from `data_cleaning/neon_vst/PLANNING.md` into its README (completed steps /
+  decisions, product table, lidar coverage table), remove the stale doc; small-stem density log only; consolidate open
+  decisions in the working doc.
+- Actions: README rewritten (status table, decisions, products, site coverage); PLANNING.md removed; `targets.yaml` without
+  the raw small-stem density, `04_export.py` rerun (11 targets); light probes job 25546499; working doc next step 00 holds
+  the open NEON decisions; CLAUDE.md status row updated.
