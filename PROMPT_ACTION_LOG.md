@@ -1327,3 +1327,14 @@ User: keep OFO's published split; make the dominant-species classification task 
 
 - `data_cleaning/pnw_cms/06_export.py` writes the label `dominant_species` and `dominant_species_counts.csv`; task `pnw_cms_species` added in `eagle_bench/tasks.py` (features of `pnw_cms`).
 - Ran light probes (5 feature sets) and full probes (AEF, NAIP, ForPT, location, SatCLIP), spliced into `results/`; docs and `datasets/overview.html` updated.
+
+## 2026-12-21 (SatCLIP light probes, PNW CMS README)
+
+### Prompt
+
+User: add a light option for SatCLIP, include it in the regular light probing job, run it and add the results to the summaries. Update the outdated PNW CMS README; launch lidar and features if still missing.
+
+### Actions
+
+- `08_satclip_probe.py --light`; SatCLIP L10 / L40 in `light_task_delta.sbatch`; 20 tasks run, `results/light/` tables and `results.html` rebuilt.
+- PNW CMS: lidar and features were already complete (9 of 1,578 plots have no usable lidar), nothing launched; both READMEs updated.

@@ -196,30 +196,33 @@ One fit per task at l2 = 1e-2 (tuned per task where set in `light_l2.yaml`: ofo_
 quartiles of per-class F1 / per-species AUROC and the 3 best and worst targets with >= 10 positive test rows).
 lidR columns from the batch light probes 24782604/05 (2026-11-30, all tasks incl. blm_aim at r22.9).
 
-| task (score) | AEF centre | NAIP Clay | ForPT | lidR + terrain | lidR | location RFF |
-|---|---|---|---|---|---|---|
-| nlcd (bal_acc) | **0.591** | 0.469 | 0.233 | 0.332 | 0.280 | 0.188 |
-| nlcd_level1 (bal_acc), 2026-12-21 | **0.727** | 0.615 | 0.389 | 0.470 | 0.413 | 0.271 |
-| nlcd_forest (bal_acc), 2026-12-21 | **0.911** | 0.788 | 0.840 | 0.894 | 0.909 | 0.653 |
-| lfrdb_ecosys (bal_acc) | **0.244** | 0.124 | 0.106 | 0.102 | 0.062 | 0.106 |
-| lfrdb_nvc_group (bal_acc) | **0.221** | 0.122 | 0.105 | 0.090 | 0.063 | 0.114 |
-| nps_vmi_macrogroup (bal_acc) | **0.372** | 0.253 | 0.209 | 0.251 | 0.136 | 0.173 |
-| nps_vmi_group (bal_acc) | **0.353** | 0.230 | 0.164 | 0.161 | 0.117 | 0.113 |
-| vegbench_formation (bal_acc) | **0.414** | 0.300 | 0.239 | 0.185 | 0.146 | 0.162 |
-| vegbench_division (bal_acc) | **0.433** | 0.293 | 0.257 | 0.209 | 0.143 | 0.169 |
-| vegbench_macrogroup (bal_acc) | **0.344** | 0.249 | 0.191 | 0.215 | 0.122 | 0.181 |
-| vegbench_group (bal_acc) | **0.293** | 0.193 | 0.150 | 0.151 | 0.084 | 0.125 |
-| bbs_occurrence (auroc) | **0.897** | 0.838 | 0.698 | 0.762 | 0.718 | 0.857 |
-| butterflies_occurrence (auroc) | 0.734 | 0.725 | 0.529 | 0.585 | 0.531 | **0.779** |
-| snapshot_usa_occurrence (auroc) | **0.771** | 0.694 | 0.655 | 0.725 | 0.696 | 0.746 |
-| satbird_winter_occupancy (auroc) | **0.925** | 0.912 | 0.791 | 0.808 | 0.724 | 0.893 |
-| blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 |
-| ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 |
-| pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 |
-| pnw_cms_species (bal_acc), 2026-12-21 | **0.332** | 0.287 | 0.268 | 0.286 | 0.250 | 0.207 |
-| neon_vst (r2), l2 = 1 (2026-12-17, 13 targets) | 0.253 | 0.269 | 0.386 | 0.411 | **0.415** | 0.119 |
+| task (score) | AEF centre | NAIP Clay | ForPT | lidR + terrain | lidR | location RFF | SatCLIP L10 | SatCLIP L40 |
+|---|---|---|---|---|---|---|---|---|
+| nlcd (bal_acc) | **0.591** | 0.469 | 0.233 | 0.332 | 0.280 | 0.188 | 0.198 | 0.205 |
+| nlcd_level1 (bal_acc), 2026-12-21 | **0.727** | 0.615 | 0.389 | 0.470 | 0.413 | 0.271 | 0.283 | 0.276 |
+| nlcd_forest (bal_acc), 2026-12-21 | **0.911** | 0.788 | 0.840 | 0.894 | 0.909 | 0.653 | 0.692 | 0.672 |
+| lfrdb_ecosys (bal_acc) | **0.244** | 0.124 | 0.106 | 0.102 | 0.062 | 0.106 | 0.087 | 0.107 |
+| lfrdb_nvc_group (bal_acc) | **0.221** | 0.122 | 0.105 | 0.090 | 0.063 | 0.114 | 0.113 | 0.098 |
+| nps_vmi_macrogroup (bal_acc) | **0.372** | 0.253 | 0.209 | 0.251 | 0.136 | 0.173 | 0.213 | 0.180 |
+| nps_vmi_group (bal_acc) | **0.353** | 0.230 | 0.164 | 0.161 | 0.117 | 0.113 | 0.108 | 0.111 |
+| vegbench_formation (bal_acc) | **0.414** | 0.300 | 0.239 | 0.185 | 0.146 | 0.162 | 0.142 | 0.186 |
+| vegbench_division (bal_acc) | **0.433** | 0.293 | 0.257 | 0.209 | 0.143 | 0.169 | 0.113 | 0.104 |
+| vegbench_macrogroup (bal_acc) | **0.344** | 0.249 | 0.191 | 0.215 | 0.122 | 0.181 | 0.124 | 0.125 |
+| vegbench_group (bal_acc) | **0.293** | 0.193 | 0.150 | 0.151 | 0.084 | 0.125 | 0.118 | 0.132 |
+| bbs_occurrence (auroc) | **0.897** | 0.838 | 0.698 | 0.762 | 0.718 | 0.857 | 0.879 | 0.862 |
+| butterflies_occurrence (auroc) | 0.734 | 0.725 | 0.529 | 0.585 | 0.531 | **0.779** | 0.771 | 0.762 |
+| snapshot_usa_occurrence (auroc) | **0.771** | 0.694 | 0.655 | 0.725 | 0.696 | 0.746 | 0.767 | 0.748 |
+| satbird_winter_occupancy (auroc) | **0.925** | 0.912 | 0.791 | 0.808 | 0.724 | 0.893 | 0.899 | 0.897 |
+| blm_aim (r2) | **0.481** | 0.390 | 0.173 | 0.210 | 0.114 | 0.227 | 0.199 | 0.254 |
+| ofo_trees (r2), l2 = 10 (2026-12-21, 166 plots) | 0.269 | 0.307 | **0.508** | 0.359 | 0.346 | 0.208 | 0.216 | 0.248 |
+| pnw_cms (r2), l2 = 1 (2026-12-21, 11 targets) | 0.400 | 0.262 | **0.589** | 0.555 | 0.550 | 0.094 | 0.066 | 0.047 |
+| pnw_cms_species (bal_acc), 2026-12-21 | **0.332** | 0.287 | 0.268 | 0.286 | 0.250 | 0.207 | 0.188 | 0.224 |
+| neon_vst (r2), l2 = 1 (12 targets) | 0.275 | 0.297 | 0.415 | 0.446 | **0.448** | 0.125 | 0.123 | -0.234 |
 
 Observations (light probe; not final numbers):
+- SatCLIP (added 2026-12-21) scores like the location RFF baseline on most tasks: within 0.03 on 15 of 20 for L10. It is a second
+  location-only baseline, not a competitor to the imagery and lidar features. L40 is negative on neon_vst (-0.23, L10 0.12). The
+  l2 values of ofo_trees, neon_vst and pnw_cms were tuned without SatCLIP and are used as they are.
 - AEF is best on every classification task, on 3 of 4 occurrence tasks and on blm_aim; NAIP Clay second. ForPT and
   the lidR metrics are near the location-only baseline on the vegetation-class tasks and below it on occurrence.
 - Location alone beats every feature set on butterflies (AUROC 0.78) and beats NAIP/ForPT/lidR on BBS: occurrence
@@ -397,6 +400,14 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ## Log
 
+### 2026-12-21 (NCSA Delta): SatCLIP light probes
+
+- User: SatCLIP was missing from the light probes. No reason, `08_satclip_probe.py` had no `--light`: added (same l2 and class set as the
+  other light probes), and both models added to `light_task_delta.sbatch` (without +location: SatCLIP is a function of the coordinates).
+- Ran L10 and L40 on the 20 light tasks (interactive job 25541234, 5 min); tables and `results.html` rebuilt. Test run of the updated job
+  on `pnw_cms_species`: same scores, all other light results unchanged. `satbird_summer_occupancy` has no light probes for any model.
+- `data_cleaning/pnw_cms/README.md` brought up to date (ingestion complete, counts for the final 1,578 plots).
+
 ### 2026-12-21 (NCSA Delta): OFO rebuilt, PNW CMS registered, features and light probes
 
 - OFO: one inscribed disc per plot (11-30 m), trees and metrics recomputed; 109 -> 166 plots. PNW CMS: 1,578 plots, 11 targets,
@@ -511,7 +522,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
   ForPT 0.698, lidR+terrain 0.762, lidR 0.718, location 0.857 (mean AUROC, 346 species). Gains beyond location: AEF +0.039,
   NAIP +0.029, ForPT -0.005 (n.s.), lidR+terrain +0.011, lidR +0.012. Old route-year light numbers were AEF 0.899, location 0.858:
   the task is easier to read, not much different in score.
-- Not rerun: the full (CV) probes for BBS, SatCLIP L10/L40 (no light run exists), Delta features directory (copy the new
+- Not rerun: the full (CV) probes for BBS, SatCLIP L10/L40 (light run added 2026-12-21), Delta features directory (copy the new
   `alphaearth/part_bbs_occurrence_route.parquet` and `naip_clay/bbs_occurrence.parquet` there to probe on Delta).
 
 ### 2026-11-30 (NCSA Delta)

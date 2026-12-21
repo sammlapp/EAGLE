@@ -172,7 +172,7 @@ returned without error (check `sacct -j <jobid>` too). The header of each file h
 Probe one feature set by name (`02_linear_probe.py --features <name>`): `alphaearth_center`, `naip_clay`, `forpt`,
 `lidr_std_terrain`, `lidr_std`. The name sets the results name, the input path under `$F`, the AEF pooling and the
 excluded lidR columns (table in `src/eagle_bench/feature_sets.py`; lidR leaves out `^i|^n$|^area$`, and `lidr_std`
-also `^terrain_|^n_ground$`). SatCLIP: `08_satclip_probe.py --model satclip_l10` (or `_l40`). Location:
+also `^terrain_|^n_ground$`). SatCLIP: `08_satclip_probe.py --model satclip_l10` (or `_l40`; takes `--light` too). Location:
 `06_location_baseline.py`. The explicit `--points` / `--embeddings` / `--naip-clay` / `--exclude` flags remain for
 experiments.
 
