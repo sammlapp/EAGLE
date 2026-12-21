@@ -398,7 +398,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 - User: the benchmark needs easier tasks. Added `nlcd_level1` (8 Level I classes, chance 0.125) and `nlcd_forest` (forest = codes
   41-43 vs the rest, chance 0.5) on the `nlcd` points, split and features. Woody wetlands (37 points, forest or shrubland by
-  definition) are left out of `nlcd_forest` (Claude's choice, user can change it).
+  definition) are left out of `nlcd_forest` (confirmed by the user, 2026-12-21).
 - Light probes (all feature sets, with and without location, l2 = 1e-2) run inside the interactive allocation 25541234 (2.5 min; queued job
   25543353 cancelled) and spliced. Forest: lidR metrics (0.909) level with AEF (0.911), ForPT 0.840, NAIP 0.788, location 0.653.
   Every feature set gains over location on both tasks (all intervals above zero).
