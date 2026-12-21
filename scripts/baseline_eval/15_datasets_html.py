@@ -32,6 +32,7 @@ TABLE_TITLES = {  # short display names; the README heading is used as the subti
     "vegbench": "VegBench", "snapshot_usa": "SnapShot USA", "satbird_winter": "SatBird USA winter",
     "satbird_summer": "SatBird USA summer", "bbs": "Breeding Bird Survey", "butterflies": "Butterfly counts",
     "ofo_trees": "Open Forest Observatory trees", "blm_aim": "BLM AIM rangeland plots",
+    "pnw_cms": "PNW CMS forest inventory plots",
 }
 
 

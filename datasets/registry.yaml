@@ -141,8 +141,8 @@ ofo_trees:
   exclude_path: datasets/OFO_trees_eval/ofo_all_plots.parquet
   source_crs: "EPSG:4326, read from ofo_ground-reference_plots.gpkg (v5)"
   crs_status: verified
-  notes: one 30 m disc per plot at the plot centre, tree metrics inside it (data_cleaning/ofo); split = OFO's withhold_from_training flag; targets chosen in data_cleaning/ofo/targets.yaml
-  radius: 30
+  notes: one disc per plot at the plot centre, the largest that fits the plot (11-30 m), tree metrics inside it (data_cleaning/ofo); split = OFO's withhold_from_training flag; targets chosen in data_cleaning/ofo/targets.yaml
+  radius_col: radius_m
 
 blm_aim:
   path: datasets/BLM_AIM_eval/blm_aim_eval.parquet
@@ -169,3 +169,17 @@ neon_vst:
   crs_status: verified
   notes: one 20 x 20 m unit per row (plot, or measured subplot of a 40 x 40 m tower plot), the survey event closest to 3DEP (data_cleaning/neon_vst); split = whole NEON sites; targets chosen in data_cleaning/neon_vst/targets.yaml; NEON provisional data included (2024-2026 events)
   radius: 11.3
+
+pnw_cms:
+  path: datasets/PNW_CMS_eval/pnw_cms_eval.parquet
+  lat: lat
+  lon: lon
+  year: year
+  id: plot_id
+  split: {col: test_split, test: true}
+  targets: datasets/PNW_CMS_eval/targets.csv
+  exclude_path: datasets/PNW_CMS_eval/pnw_cms_all_plots.parquet
+  source_crs: "LATITUDE / LONGITUDE of PlotData.csv (RDS-2020-0026); datum not stated by the provider, taken as WGS84 (accepted by the user 2026-12-21)"
+  crs_status: assumed
+  notes: fixed-area forest plots (trees >= 12.7 cm DBH), one row each, disc = the plot; lidar from 3DEP and NOAA Digital Coast (lidar_source); most surveys predate AlphaEarth / NAIP (median gap 7 y); heights measured, never imputed; targets chosen in data_cleaning/pnw_cms/targets.yaml
+  radius_col: radius_m

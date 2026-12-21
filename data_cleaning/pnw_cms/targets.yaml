@@ -1,15 +1,16 @@
 # Regression targets of the `pnw_cms` benchmark task. THIS FILE IS WHERE THEY ARE CHOSEN.
 #
-# DRAFT (2026-12-18): the README's recommended set, awaiting the user's choice. 06_export.py reads it, checks that every
-# column exists in derived/plots_matched.parquet and writes targets.csv (column, unit, group, description, why, counts).
-# To change the task: edit this file, rerun 06_export.py, rerun the probes (features do not depend on the targets).
+# Confirmed 2026-12-21 (user): measured heights only, no imputed ones; no species count. 06_export.py reads this file,
+# checks that every column exists in derived/plots_matched.parquet and writes targets.csv (column, unit, group,
+# description, why, counts). To change the task: edit this file, rerun 06_export.py and the probes (features do not
+# depend on the targets).
 #
 # 2026-12-18: dead_ba_fraction left out (user: redundant with snag_ba_m2ha); conifer_ba_fraction added, instead of
 # separate conifer / hardwood basal areas (user).
 #
 # Survey unit: one fixed-area field plot (405-1,012 m2). Trees: DBH >= 12.7 cm (smaller ones removed by the provider).
-# `_imp` heights: missing heights filled from a height-DBH fit per project x species. Other available columns: README,
-# "Candidate targets" (species count, crown ratio, trees >= 75 cm, measured-only heights).
+# Heights: NaN unless >= 90% of the live trees were measured, and for FremontWinemaNF (partly predicted by the provider).
+# Other available columns: README, "Candidate targets" (crown ratio, trees >= 75 cm).
 targets:
   - column: live_ba_m2ha
     group: basal_area
@@ -39,19 +40,19 @@ targets:
     group: size_density
     description: Gini coefficient of live tree basal area (NaN with fewer than 5 trees)
     why: size inequality, a structural complexity index
-  - column: top_height_m_imp
+  - column: top_height_m
     group: height
-    description: mean height of the tallest 100 live trees per hectare, missing heights imputed
+    description: mean height of the tallest 100 live trees per hectare, measured heights
     why: dominant height, the canopy-top lidar signal
-  - column: max_height_m_imp
+  - column: max_height_m
     group: height
-    description: height of the tallest live tree, missing heights imputed
+    description: height of the tallest live tree, measured heights
     why: canopy maximum
-  - column: lorey_height_m_imp
+  - column: lorey_height_m
     group: height
-    description: basal-area-weighted mean height of live trees, missing heights imputed (NaN with fewer than 3 trees)
+    description: basal-area-weighted mean height of live trees (measured heights; NaN with fewer than 3 trees)
     why: standard forest-inventory height, more stable than max height
-  - column: height_sd_m_imp
+  - column: height_sd_m
     group: height
-    description: standard deviation of live tree heights, missing heights imputed (NaN with fewer than 5 trees)
+    description: standard deviation of live tree heights (measured heights; NaN with fewer than 5 trees)
     why: vertical heterogeneity of the canopy

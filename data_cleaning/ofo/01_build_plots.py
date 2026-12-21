@@ -1,8 +1,8 @@
-"""Stage 1: OFO plots -> one 30 m disc per plot at the plot centre, tree metrics inside the disc, 3DEP match.
+"""Stage 1: OFO plots -> one disc per plot at the plot centre, sized to the plot, tree metrics inside it, 3DEP match.
 
-Survey unit (user decision 2026-11-29): a disc of radius 30 m centred on the plot coordinates, one per plot, so the task
-has the same footprint as the lidar and satellite features (registry radius 30). Plots that cannot hold the disc are
-dropped; whole-plot footprints may be revisited later.
+Survey unit (user decision 2026-12-21; before: one fixed 30 m disc): the largest disc centred on the plot coordinates that
+lies inside the plot polygon, rounded down to 0.1 m and capped at 30 m, one per plot. `radius_m` holds it, and the lidar and
+imagery features use the same disc (registry `radius_col`). Plots that cannot hold an 11 m disc are dropped.
 
 Inputs (datasets/raw/OFO_trees/, copied by the user 2026-11-28):
   ofo_ground-reference_plots.gpkg   layer ofo_ground-reference_plots_v5: 287 plot polygons + plot metadata
@@ -12,8 +12,8 @@ Inputs (datasets/raw/OFO_trees/, copied by the user 2026-11-28):
 Plot filters, in order (catalog/filter_counts.csv):
   1. swapped coordinates: plot_lat < -90 means lat and lon were exchanged; swapped back (rows kept, counted)
   2. stem-mapped: >= 90% of the plot's trees have distinct coordinates (OHDS2024 records many trees per point)
-  3. disc fits: the 30 m disc at the plot centre lies inside the plot polygon (1 m tolerance, so the 0.29 ha circles
-     of VP2022/TNC2023, radius 30.4 m, qualify); outside the polygon nothing was measured
+  3. the disc at the plot centre that fits in the plot polygon has a radius >= 11 m (1/10 acre plots: 11.35 m, 11.2 m
+     inside their polygons); outside the polygon nothing was measured. Drops 8 m plots and centres outside the polygon
   4. 3DEP product covering the plot (eagle_als.match.match_3dep, nearest collection year)
   5. |collection year - survey year| <= 3 (year-gap counts for N = 0..5 in catalog/year_gap_counts.csv)
 
@@ -22,15 +22,15 @@ Heights > 85 m set to NaN except for redwood / giant sequoia (SESE3, SEGI) (3 tr
 101 m sugar pine, 88 m ponderosa/Jeffrey pine; 85 m exceeds the record heights of the other species present).
 Shrub growth forms are left out; `tree` and `intermediate` are used.
 
-Metrics per disc (trees whose stem lies within 30 m of the plot centre; disc area 0.2827 ha). Trees >= 25.4 cm DBH only,
+Metrics per disc (trees whose stem lies within radius_m of the plot centre; per-ha values use that disc's area). Trees >= 25.4 cm DBH only,
 because VP2022/TNC2023/FOCAL record nothing smaller (min_dbh 25.0-25.4 cm), so every plot measures the same population:
   live_ba_m2ha, snag_ba_m2ha            basal area of live (live_dead L) / dead (D) trees
   conifer_ba_m2ha, hardwood_ba_m2ha     live basal area by FIA softwood (code < 300) / hardwood group
   qmd_cm                                quadratic mean DBH of live trees (NaN with fewer than 3 such trees)
   large_tree_density_per_ha             live trees with DBH > 75 cm
   live_tree_density_per_ha              live trees
-  top_height_m                          mean height of the tallest 100 live trees/ha (28 trees in the disc; all live
-                                        trees with a height if fewer), any DBH
+  top_height_m                          mean height of the tallest 100 live trees/ha (28 trees in a 30 m disc, 4 in
+                                        an 11.2 m one; all live trees with a height if fewer), any DBH
 Set to NaN when the disc cannot support the metric:
   - DBH metrics: > 10% of the disc's trees lack DBH (FOCAL2020 measured heights only), or plot min_dbh > 25.4
   - live/snag metrics: > 10% of the basal area has no live/dead status (WADNR2023 has none)
@@ -39,7 +39,7 @@ Set to NaN when the disc cannot support the metric:
   - top_height_m: plot height_measured != 1, or < 90% of the live trees >= 25.4 cm in the disc have a height
 
 Outputs:
-  datasets/raw/OFO_trees/derived/plots_disc30.parquet   every plot passing filters 1-3, with metrics and 3DEP match
+  datasets/raw/OFO_trees/derived/plots_disc.parquet     every plot passing filters 1-3, with metrics and 3DEP match
                                                         (all year gaps; stage 2 applies N = 3)
   datasets/raw/OFO_trees/derived/plots_all.parquet      all 287 plots (fixed coordinates), for pre-training exclusion
   data_cleaning/ofo/catalog/{filter_counts,year_gap_counts,species_groups,crs_check,source_files}.csv
@@ -65,8 +65,8 @@ from eagle_als.match import match_3dep  # noqa: E402
 RAW = ROOT / "datasets/raw/OFO_trees"
 DERIVED = RAW / "derived"
 CATALOG = Path(__file__).parent / "catalog"
-R = 30.0
-TOL = 1.0
+R_MAX = 30.0  # m; cap, so large plots are sampled at one size and stay local to the coordinates
+R_MIN = 11.0  # m; smaller plots hold too few trees >= 25.4 cm for stable per-ha values
 DBH_MIN = 25.4
 LARGE_DBH = 75.0
 TOP_PER_HA = 100
@@ -74,7 +74,6 @@ MAX_DBH_CM = 500.0
 MAX_HEIGHT_M = 85.0
 TALL_SPECIES = {"SESE3", "SEGI"}
 MAX_MISSING = 0.10
-DISC_HA = np.pi * R**2 / 1e4
 
 # PLANTS codes in the OFO data that the FIA list lacks or maps to another species: True = conifer, False = hardwood.
 # PIRA is Pinus radiata in OFO (Cambria2021, Monterey pine) but "bayrumtree" (Pimenta racemosa) in the FIA list.
@@ -108,8 +107,16 @@ def species_groups(codes):
     return pd.DataFrame(rows)
 
 
-def disc_metrics(t, plot):
-    """Metrics of one disc's trees `t` (tree and intermediate growth forms, any status)."""
+def disc_radius(poly, centre):
+    """Radius (m) of the largest disc around `centre` inside `poly`, capped at R_MAX and rounded down to 0.1 m (0 if the
+    centre lies outside)."""
+    if not poly.contains(centre):
+        return 0.0
+    return np.floor(min(poly.boundary.distance(centre), R_MAX) * 10 + 1e-6) / 10
+
+
+def disc_metrics(t, plot, disc_ha):
+    """Metrics of one disc's trees `t` (tree and intermediate growth forms, any status); `disc_ha` = disc area (ha)."""
     out = {"n_trees_disc": len(t)}
     dbh_ok = (t.dbh.isna().mean() <= MAX_MISSING if len(t) else True) and not (plot.min_dbh > DBH_MIN)
     big = t[t.dbh >= DBH_MIN]
@@ -126,20 +133,20 @@ def disc_metrics(t, plot):
         frac_live_ba_unknown_species=ba[unknown_sp].sum() / live_ba if live_ba > 0 else 0.0,
     )
     use_live = dbh_ok and status_ok
-    out["live_ba_m2ha"] = live_ba / DISC_HA if use_live else np.nan
-    out["snag_ba_m2ha"] = ba[dead].sum() / DISC_HA if use_live and plot.includes_snags else np.nan
-    out["conifer_ba_m2ha"] = ba[live & (big.conifer == True)].sum() / DISC_HA if use_live and sp_ok else np.nan  # noqa: E712
-    out["hardwood_ba_m2ha"] = ba[live & (big.conifer == False)].sum() / DISC_HA if use_live and sp_ok else np.nan  # noqa: E712
+    out["live_ba_m2ha"] = live_ba / disc_ha if use_live else np.nan
+    out["snag_ba_m2ha"] = ba[dead].sum() / disc_ha if use_live and plot.includes_snags else np.nan
+    out["conifer_ba_m2ha"] = ba[live & (big.conifer == True)].sum() / disc_ha if use_live and sp_ok else np.nan  # noqa: E712
+    out["hardwood_ba_m2ha"] = ba[live & (big.conifer == False)].sum() / disc_ha if use_live and sp_ok else np.nan  # noqa: E712
     n_live = int(live.sum())
     out["qmd_cm"] = float(np.sqrt((big.dbh[live] ** 2).mean())) if use_live and n_live >= 3 else np.nan
-    out["large_tree_density_per_ha"] = (live & (big.dbh > LARGE_DBH)).sum() / DISC_HA if use_live else np.nan
-    out["live_tree_density_per_ha"] = n_live / DISC_HA if use_live else np.nan
+    out["large_tree_density_per_ha"] = (live & (big.dbh > LARGE_DBH)).sum() / disc_ha if use_live else np.nan
+    out["live_tree_density_per_ha"] = n_live / disc_ha if use_live else np.nan
     # top height: live trees of any DBH with a measured height
     lt = t[(t.live_dead == "L") & t.height.notna()]
     big_live = big[live]
     ht_cov = big_live.height.notna().mean() if len(big_live) else (1.0 if len(lt) else 0.0)
     out["frac_live_big_with_height"] = ht_cov
-    k = int(round(TOP_PER_HA * DISC_HA))
+    k = int(round(TOP_PER_HA * disc_ha))
     ok = plot.height_measured == 1 and ht_cov >= 1 - MAX_MISSING and len(lt) > 0
     out["top_height_m"] = float(lt.height.nlargest(k).mean()) if ok else np.nan
     return out
@@ -189,18 +196,18 @@ def main():
         d = np.hypot(x - cx, y - cy)
         xy = np.round(np.c_[t.geometry.x, t.geometry.y], 6)
         stem_mapped = len(allt) > 0 and len(np.unique(xy, axis=0)) / len(allt) >= 0.9
-        fits = poly.buffer(-(R - TOL)).contains(shapely.Point(cx, cy))
-        r = dict(plot_id=p.plot_id, utm_epsg=epsg, stem_mapped=stem_mapped, disc_fits=fits,
-                 disc_cover=poly.intersection(shapely.Point(cx, cy).buffer(R, 128)).area / (np.pi * R**2))
+        radius = disc_radius(poly, shapely.Point(cx, cy))
+        fits = radius >= R_MIN
+        r = dict(plot_id=p.plot_id, utm_epsg=epsg, stem_mapped=stem_mapped, disc_fits=fits, radius_m=radius)
         if stem_mapped and fits:
-            r.update(disc_metrics(t[d <= R], p))
+            r.update(disc_metrics(t[d <= radius], p, np.pi * radius**2 / 1e4))
         rows.append(r)
     m = pd.DataFrame(rows)
     d = plots.drop(columns="geometry").merge(m, on="plot_id")
     d = d[d.stem_mapped]
     counts.append(("stem-mapped (>= 90% distinct tree coordinates)", len(d)))
     d = d[d.disc_fits]
-    counts.append((f"{R:g} m disc at the plot centre inside the plot polygon ({TOL:g} m tolerance)", len(d)))
+    counts.append((f"disc of >= {R_MIN:g} m at the plot centre inside the plot polygon", len(d)))
 
     matched, gaps = match_3dep(d, "lat", "lon", "year", split_col="test_split")
     counts.append(("covered by a 3DEP product", len(matched)))
@@ -208,7 +215,7 @@ def main():
     gaps.to_csv(CATALOG / "year_gap_counts.csv", index=False)
     pd.DataFrame(counts, columns=["step", "n_plots"]).assign(
         dropped=lambda x: (-x.n_plots.diff()).fillna(0).astype(int)).to_csv(CATALOG / "filter_counts.csv", index=False)
-    matched.to_parquet(DERIVED / "plots_disc30.parquet", index=False)
+    matched.to_parquet(DERIVED / "plots_disc.parquet", index=False)
 
     print(pd.read_csv(CATALOG / "filter_counts.csv").to_string(index=False))
     print(gaps.to_string(index=False))

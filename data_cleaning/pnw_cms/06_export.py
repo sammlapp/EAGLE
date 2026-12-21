@@ -1,9 +1,9 @@
-"""Write the PNW CMS evaluation table, target list and split (run after the user's decisions, README).
+"""Write the PNW CMS evaluation table, target list and split (decisions: README).
 
-    PYTHONPATH=src pixi run python data_cleaning/pnw_cms/06_export.py [--drop-projects StJoe] [--out <dir>]
+    PYTHONPATH=src pixi run python data_cleaning/pnw_cms/06_export.py [--out <dir>]
 
 Reads datasets/raw/PNW_CMS/derived/plots_matched.parquet (02) and targets.yaml. Rows: plots with a lidar year gap <= 3 y,
-without the `suspect_tally` plots and without --drop-projects. The split is the one made in 02 (eagle_als.splits,
+without the `suspect_tally` plots and the DROP_PROJECTS. The split is the one made in 02 (eagle_als.splits,
 0.25 degree blocks). `radius_m` is each plot's own radius (plots are 11.3-17.9 m; user 2026-12-21), rounded to 0.1 m as in
 eagle_als.registry; the registry entry names it with `radius_col: radius_m`.
 
@@ -24,21 +24,21 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
 DERIVED = ROOT / "datasets/raw/PNW_CMS/derived"
 UNITS = {"_m2ha": "m2/ha", "_per_ha": "trees/ha", "_cm": "cm", "_m": "m", "_fraction": "fraction", "_gini": "index",
-         "_pct": "%", "n_species_live": "species"}
+         "_pct": "%"}
 META = ["project", "plot_type", "fvs_variant", "plot_area_m2", "footprint_radius_m", "n_subplots",
         "no_tree_records", "n_live_records", "ht_measured_frac", "dominant_species", "split_block"]
 LIDAR = ["lidar_source", "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "signed_year_diff", "als_site_id",
          "source_lidar_year", "same_acquisition_year"]
 MAX_GAP = 3
+DROP_PROJECTS = ["StJoe"]  # lidar of 0.56 pts/m2 without return numbers (user, 2026-12-21)
 
 
 def unit(col):
-    """Unit of a target column, from its name (`_imp` ignored)."""
-    c = col.removesuffix("_imp")
-    return next(v for k, v in UNITS.items() if c.endswith(k))
+    """Unit of a target column, from its name."""
+    return next(v for k, v in UNITS.items() if col.endswith(k))
 
 
-def main(out, drop_projects):
+def main(out):
     """Filter the paired plots, write the eval table, target list, split counts and exclusion points."""
     out.mkdir(parents=True, exist_ok=True)
     spec = yaml.safe_load((HERE / "targets.yaml").read_text())["targets"]
@@ -52,12 +52,12 @@ def main(out, drop_projects):
     d["conifer_ba_fraction"] = frac
     missing = [t for t in targets if t not in d]
     assert not missing, f"targets.yaml names columns not in plots_matched: {missing}"
-    unknown = set(drop_projects) - set(d.project)
-    assert not unknown, f"--drop-projects: no such project {unknown}"
+    unknown = set(DROP_PROJECTS) - set(d.project)
+    assert not unknown, f"DROP_PROJECTS: no such project {unknown}"
     steps = [("paired with lidar", d)]
     for label, keep in [(f"lidar gap <= {MAX_GAP} y", lambda x: x.year_diff_AWS <= MAX_GAP),
                         ("no suspect tally", lambda x: ~x.suspect_tally.astype(bool)),
-                        (f"not in {drop_projects}", lambda x: ~x.project.isin(drop_projects)),
+                        (f"not in {DROP_PROJECTS}", lambda x: ~x.project.isin(DROP_PROJECTS)),
                         ("at least one target", lambda x: x[targets].notna().any(axis=1))]:
         steps.append((label, steps[-1][1][keep(steps[-1][1])]))
     for label, x in steps:
@@ -96,6 +96,4 @@ def main(out, drop_projects):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "datasets/PNW_CMS_eval")
-    ap.add_argument("--drop-projects", nargs="*", default=[], help="projects to leave out, e.g. StJoe")
-    a = ap.parse_args()
-    main(a.out, a.drop_projects)
+    main(ap.parse_args().out)

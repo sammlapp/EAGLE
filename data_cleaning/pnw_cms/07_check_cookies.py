@@ -89,17 +89,17 @@ def main():
     pr = d.groupby("project").agg(n=("plot_id", "size"), n_ok=("status", lambda s: int((s == "ok").sum())),
                                   n_lt10_pts=("n_own", lambda s: int((s < 10).sum())), pts_median=("n_own", "median"),
                                   first_per_m2=("dens_own", "median"), p95_median=("p95_own", "median"),
-                                  top_height_median=("top_height_m_imp", "median"))
-    pr["rho_height"] = [rho(g.p95_own, g.top_height_m_imp) for _, g in d.groupby("project")]
+                                  top_height_median=("top_height_m", "median"))
+    pr["rho_height"] = [rho(g.p95_own, g.top_height_m) for _, g in d.groupby("project")]
     pr.round(2).to_csv(CAT / "cookie_check_projects.csv")
-    rad = pd.DataFrame([dict(radius=r, rho_height=rho(d[f"p95_{r}"], d.top_height_m_imp),
-                             rho_height_within=rho(d[f"p95_{r}"], d.top_height_m_imp, d.project),
+    rad = pd.DataFrame([dict(radius=r, rho_height=rho(d[f"p95_{r}"], d.top_height_m),
+                             rho_height_within=rho(d[f"p95_{r}"], d.top_height_m, d.project),
                              rho_cover_ba=rho(d[f"cover_{r}"], d.live_ba_m2ha),
                              rho_cover_ba_within=rho(d[f"cover_{r}"], d.live_ba_m2ha, d.project)) for r in RADII + ["own"]])
     rad.round(3).to_csv(CAT / "cookie_check_radius.csv", index=False)
-    off = pd.DataFrame([dict(offset_m=k, direction=q, rho_height_within=rho(d[f"p95_off_{k}_{q}"], d.top_height_m_imp, d.project))
+    off = pd.DataFrame([dict(offset_m=k, direction=q, rho_height_within=rho(d[f"p95_off_{k}_{q}"], d.top_height_m, d.project))
                         for k in OFFSETS for q in DIRS]).pivot(index="offset_m", columns="direction", values="rho_height_within")
-    off.loc[0] = rho(d.p95_own, d.top_height_m_imp, d.project)
+    off.loc[0] = rho(d.p95_own, d.top_height_m, d.project)
     off.sort_index()[list(DIRS)].round(3).to_csv(CAT / "cookie_check_offset.csv")
     pd.set_option("display.width", 220)
     for t in (pr.round(2), rad.round(3), off.sort_index()[list(DIRS)].round(3)):

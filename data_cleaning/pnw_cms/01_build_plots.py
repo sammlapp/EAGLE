@@ -29,8 +29,9 @@ Plot filters, in order (counts -> catalog/filter_counts.csv):
   3. plots without tree records are kept as zero-tree plots (FVS convention; comments say field, meadow, clearcut);
      flagged `no_tree_records`
 Plot metrics (all trees >= 12.7 cm DBH = the provider's 5 in threshold; live = HISTORY 0-5, snag = 6-9, i.e. dead at
-inventory; heights: measured, plus `_imp` variants where missing live heights are filled by a log-log height-DBH fit
-per project x species, falling back to variant x species, then variant): see METRICS below.
+inventory; heights: measured only (user 2026-12-21: measured targets, not modeled ones). Height metrics are NaN unless
+>= 90% of the plot's live trees (by trees/ha) have a height, and for the whole project FremontWinemaNF, where 14-39% of
+the heights per species lie on a smooth height-DBH curve, i.e. were predicted by the provider): see METRICS below.
 Outputs: datasets/raw/PNW_CMS/derived/{trees_metric,plots_metric}.parquet, catalog/{filter_counts,crs_check,
 tree_qc_counts,project_summary}.csv
 """
@@ -46,12 +47,14 @@ IN2CM, FT2M, AC2HA, M2_PER_AC = 2.54, 0.3048, 0.40468564224, 4046.8564224
 # bounding box for the study area (from metadata coordinates, with small buffer)
 BBOX = (-124.4269 - 0.01, 42.10223 - 0.01, -115.0244 + 0.01, 48.98967 + 0.01) 
 CONIFER_GENERA = {"Abies", "Callitropsis", "Calocedrus", "Chamaecyparis", "Juniperus", "Larix", "Picea", "Pinus", "Pseudotsuga", "Taxus", "Thuja", "Tsuga"}
+MIN_HT_MEASURED = 0.9  # share of live trees with a measured height that the height metrics need (as ofo_trees)
+MODELED_HEIGHT_PROJECTS = {"USFSR6_FremontWinemaNF"}  # provider-predicted heights mixed in, not separable
 LARGE_CM, VERY_LARGE_CM = 50.0, 75.0  # NEON and OFO large-tree thresholds
 
 METRICS = """live_ba_m2ha, snag_ba_m2ha, dead_ba_fraction, conifer_ba_m2ha, hardwood_ba_m2ha, conifer_ba_fraction,
 live_tree_density_per_ha, snag_density_per_ha, qmd_cm, large_tree_density_per_ha (>= 50 cm), very_large_tree_density_per_ha
-(>= 75 cm), ba_gini, dominant_species (by live basal area), dominant_species_ba_fraction, n_species_live,
-top_height_m, max_height_m, lorey_height_m, height_sd_m (+ _imp), ht_measured_frac, mean_crown_ratio_pct"""
+(>= 75 cm), ba_gini, dominant_species (by live basal area), dominant_species_ba_fraction,
+top_height_m, max_height_m, lorey_height_m, height_sd_m, ht_measured_frac, mean_crown_ratio_pct"""
 
 
 def decimals(s):
@@ -78,28 +81,6 @@ def top_mean(h, w, n_per_ha):
     return float((h * take).sum() / take.sum()) if take.sum() > 0 else np.nan
 
 
-def impute_heights(tr):
-    """Missing live heights from log(ht) = a + b log(dbh), fitted on measured live trees per group (>= 10 trees)."""
-    out = tr.ht_m.copy()
-    live = tr.live & tr.ht_m.notna()
-    for keys in (["PROJECT", "SPECIES"], ["VARIANT", "SPECIES"], ["VARIANT"]):
-        need = out.isna() & tr.live
-        if not need.any():
-            break
-        fits = {}
-        for k, g in tr[live].groupby(keys):
-            if len(g) >= 10 and g.dbh_cm.nunique() > 2:
-                b, a = np.polyfit(np.log(g.dbh_cm), np.log(g.ht_m), 1)
-                fits[k if isinstance(k, tuple) else (k,)] = (a, b)
-        idx = tr.index[need]
-        kk = list(tr.loc[idx, keys].itertuples(index=False, name=None))
-        for i, k in zip(idx, kk):
-            if k in fits:
-                a, b = fits[k]
-                out[i] = np.exp(a + b * np.log(tr.at[i, "dbh_cm"]))
-    return out
-
-
 def plot_metrics(g):
     """Forest metrics of one plot from its tree records (g: tph = trees/ha per record, ba_m2 per stem)."""
     lv, sn = g[g.live], g[~g.live]
@@ -120,18 +101,17 @@ def plot_metrics(g):
     if lba > 0:
         sp = (lv.tph * lv.ba_m2).groupby(lv.SPECIES).sum().sort_values(ascending=False)
         r["dominant_species"], r["dominant_species_ba_fraction"] = sp.index[0], sp.iloc[0] / lba
-    r["n_species_live"] = lv.SPECIES.nunique()
     hm = lv[lv.ht_m.notna()]
     r["ht_measured_frac"] = hm.tph.sum() / n_live if n_live > 0 else np.nan
     r["mean_crown_ratio_pct"] = float(np.average(lv.cr_pct.dropna(), weights=lv.tph[lv.cr_pct.notna()])) \
         if lv.cr_pct.notna().sum() >= 3 else np.nan
-    for suf, col in (("", "ht_m"), ("_imp", "ht_imp_m")):
-        h = lv[lv[col].notna()]
-        r[f"max_height_m{suf}"] = h[col].max() if len(h) else np.nan
-        r[f"top_height_m{suf}"] = top_mean(h[col].values, h.tph.values, 100.0) if len(h) else np.nan
-        hb = h.tph * h.ba_m2
-        r[f"lorey_height_m{suf}"] = float((hb * h[col]).sum() / hb.sum()) if len(h) >= 3 else np.nan
-        r[f"height_sd_m{suf}"] = float(np.sqrt(np.cov(h[col], aweights=h.tph))) if len(h) >= 5 else np.nan
+    # heights: only where nearly every live tree was measured (no imputation: targets are measured, not modeled)
+    if r["ht_measured_frac"] >= MIN_HT_MEASURED and g.PROJECT.iloc[0] not in MODELED_HEIGHT_PROJECTS:
+        hb = hm.tph * hm.ba_m2
+        r["max_height_m"] = hm.ht_m.max()
+        r["top_height_m"] = top_mean(hm.ht_m.values, hm.tph.values, 100.0)
+        r["lorey_height_m"] = float((hb * hm.ht_m).sum() / hb.sum()) if len(hm) >= 3 else np.nan
+        r["height_sd_m"] = float(np.sqrt(np.cov(hm.ht_m, aweights=hm.tph))) if len(hm) >= 5 else np.nan
     return r
 
 
@@ -202,10 +182,8 @@ def main():
     e = np.where(tpa_coded, t.INV_PLOT_SIZE, np.where(big, -t.BASAL_AREA_FACTOR, t.INV_PLOT_SIZE.fillna(0)))
     t["tph"] = t.TREE_COUNT * e / t.NUM_PLOTS.fillna(1) / AC2HA
     t["ba_m2"] = np.pi * (t.dbh_cm / 200) ** 2
-    t["ht_imp_m"] = impute_heights(t)
-    t.loc[~t.live, "ht_imp_m"] = t.loc[~t.live, "ht_m"]
     keep = ["PROJECT", "STAND_ID", "STANDPLOT_ID", "PLOT_ID", "TREE_ID", "TREE_COUNT", "HISTORY", "live", "SPECIES",
-            "scientific_name", "genus", "group", "dbh_cm", "dg_cm", "ht_m", "ht_imp_m", "httopk_m", "cr_pct",
+            "scientific_name", "genus", "group", "dbh_cm", "dg_cm", "ht_m", "httopk_m", "cr_pct",
             "canopy_base_ht_m", "tph", "ba_m2", "ht_outlier", "httopk_above_ht", "tally_record",
             "DAMAGE1", "SEVERITY1", "TREEVALUE", "COMMENTS_1"]
     t[keep].to_parquet(RAW / "derived/trees_metric.parquet", index=False)
@@ -250,7 +228,7 @@ def main():
     zero = p.no_tree_records
     for c in ["live_ba_m2ha", "snag_ba_m2ha", "conifer_ba_m2ha", "hardwood_ba_m2ha", "live_tree_density_per_ha",
               "snag_density_per_ha", "large_tree_density_per_ha", "very_large_tree_density_per_ha", "n_tree_records",
-              "n_live_records", "n_species_live"]:
+              "n_live_records"]:
         p.loc[zero, c] = 0
     p["suspect_tally"] = p.STAND_ID.isin(t.loc[t.tally_record, "STAND_ID"])
     p["elev_m"] = p.ELEVFT * FT2M
@@ -269,7 +247,7 @@ def main():
                                  n_subplots=("n_subplots", "max"), zero_tree=("no_tree_records", "sum"),
                                  live_ba_median=("live_ba_m2ha", "median"), live_ba_max=("live_ba_m2ha", "max"),
                                  ht_measured_frac_median=("ht_measured_frac", "median"),
-                                 top_height_imp_median=("top_height_m_imp", "median"))
+                                 top_height_median=("top_height_m", "median"))
     s.round(2).to_csv(CAT / "project_summary.csv")
     print(pd.read_csv(CAT / "filter_counts.csv").to_string(index=False))
     print(pd.read_csv(CAT / "tree_qc_counts.csv").to_string(index=False))

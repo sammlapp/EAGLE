@@ -252,8 +252,8 @@ def _regression(name, table, description, query=None):
 task("blm_aim")(lambda: _regression("blm_aim", "blm_aim", "BLM AIM LMF rangeland plots: cover (%), heights (cm), species richness"))
 
 
-# targets are chosen in data_cleaning/ofo/targets.yaml (-> datasets/OFO_trees_eval/targets.csv); one 30 m disc per plot
-task("ofo_trees")(lambda: _regression("ofo_trees", "ofo_trees", "Open Forest Observatory plots, 30 m disc: basal area by "
+# targets are chosen in data_cleaning/ofo/targets.yaml (-> datasets/OFO_trees_eval/targets.csv); one disc of 11-30 m per plot
+task("ofo_trees")(lambda: _regression("ofo_trees", "ofo_trees", "Open Forest Observatory plots, 11-30 m discs: basal area by "
                                       "status and group (m2/ha), tree size and density, top height (m)"))
 
 
@@ -261,6 +261,12 @@ task("ofo_trees")(lambda: _regression("ofo_trees", "ofo_trees", "Open Forest Obs
 # (11.3 m disc) per row, split by NEON site
 task("neon_vst")(lambda: _regression("neon_vst", "neon_vst", "NEON vegetation structure, 20 x 20 m units: basal area, "
                                      "tree size, density and inequality, small stems, heights"))
+
+
+# targets are chosen in data_cleaning/pnw_cms/targets.yaml (-> datasets/PNW_CMS_eval/targets.csv); each plot's own disc
+# (11.3-17.9 m)
+task("pnw_cms")(lambda: _regression("pnw_cms", "pnw_cms", "PNW CMS forest inventory plots (WA, OR, ID), 11-18 m discs: "
+                                    "basal area, conifer share, tree size and density, measured heights"))
 
 
 # Lidar features use each row's disc radius capped at the cached cookie's radius (decision 2026-11-12: 100 m for this

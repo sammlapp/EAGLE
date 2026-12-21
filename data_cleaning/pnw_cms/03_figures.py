@@ -13,8 +13,8 @@ import pandas as pd
 RAW = Path("datasets/raw/PNW_CMS/derived")
 FIG = Path("data_cleaning/pnw_cms/figures")
 TARGETS = ["live_ba_m2ha", "snag_ba_m2ha", "dead_ba_fraction", "live_tree_density_per_ha", "qmd_cm",
-           "large_tree_density_per_ha", "ba_gini", "conifer_ba_fraction", "top_height_m_imp", "lorey_height_m_imp",
-           "height_sd_m_imp", "max_height_m_imp"]
+           "large_tree_density_per_ha", "ba_gini", "conifer_ba_fraction", "top_height_m", "lorey_height_m",
+           "height_sd_m", "max_height_m"]
 
 
 def main():
