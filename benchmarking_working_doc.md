@@ -86,6 +86,34 @@ AEF + lidar metrics concatenated (does lidar add anything beyond the satellite e
 7. Investigate performance of joint features, eg location + elevation + AEF/SatClip + Lidar embedding
 8. Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
 
+### Dataset cleanup (list of 2026-12-22, against `data_cleaning/DATASET_INGESTION.md`)
+
+Before rematching all datasets:
+
+1. **3DEP registry**: the refreshed files are in the repo root, not in `datasets/USGS_3dep/`. The new AWS file (2,287 products, +10 / -1)
+   has the uncorrected collection year for 784 of the 789 products in `leaf_on/collection_year_changes.csv` and lacks the `leaf_on`
+   columns. Reapply the corrections (`src/streaming/3dep/leaf_on/`), also date the 10 new products, then replace the registered file.
+2. **Raw files not on Delta**, needed to rerun the matching: `NLCD_AA2021/`, `snapshotUSA_2019-2023/`, `butterfly-data-paper-slim/`.
+   (`nps_vmi/` is missing too, but its matching step reads `vmi_core_events.parquet`, which is in git.)
+
+Per dataset (the first four rows need code, best done together with the rematch):
+
+| dataset | to do |
+|---|---|
+| butterflies | replace the notebook by scripts; one row per site with `occ__` columns and a stable site id (now numbered in arbitrary order); one lidar product per site (17 more cookies than sites now); filters with counts, both READMEs, figures; source, version, date and CRS; rename to `butterflies_eval` |
+| nps_vmi | `07_filter_split.py`: run from the repo root, use `match_3dep`, columns `lat` / `lon`, integer years, drop the 156 rows without macrogroup / group; write filter, year-gap, CRS and class-per-split counts; figures; download dates (the log has none); choose the footprint |
+| lfrdb, snapshot_usa, vegbench | switch from `get_nearest_year_product` to `match_3dep`; `crs_check.csv`; year-gap table N = 0..5 for lfrdb, and in the standard form for snapshot_usa |
+| nlcd | `catalog/` (filter, year-gap and class-per-split counts), figures; the streaming-status file has 1,006 rows and predates the current 937-row table; unused `summary.ipynb` |
+| snapshot_usa | `year_diff_AWS` in the location tables (only `_mean` and `_max` now) |
+| neon_vst | `crs_check.csv`; year-gap counts per split; integer `collection_year_AWS` / `year_diff_AWS`; `lidar_source` column (one unit is NOAA) |
+| pnw_cms | figures into `datasets/PNW_CMS_eval/figures/` |
+| satbird | source CRS not stated by the provider (registry `assumed`); one winter cookie is shared by a val and a test hotspot (harmless while val is unused) |
+| USGS_3dep READMEs | name notebooks that no longer exist and old row counts |
+| not registered | `data_cleaning/nestwatch`, `vegbank`: finish or remove |
+
+For the user: download dates of NLCD, SnapShot USA and VegBench; where the VegBench copy came from and its licence (CC BY 4.0 in
+`croissant.json`, "TODO" in the data card); source of the butterfly data.
+
 ### For version 1.0 benchmark dataset and results:
 
 **[Done Dec 22 2026]** Refresh the 3DEP registry (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`). Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes 3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables from this experiment; the leaf-on tests didn't work well and the results are not used elsewhere].
@@ -470,8 +498,9 @@ Details and paths in `CLAUDE.md` (Known data issues).
   `bbs_occurrence` scores are from the old table.
 - Decision (user): filter only on weather, and only at the start of the run, since only stop 1 is used (BBS's weather table on `StartWind` /
   `StartSky`). 33 surveys dropped (13,295 left), no route lost, 22 labels changed from 1 to 0. Other BBS criteria are not applied.
-- Dataset conformance review (`DATASET_INGESTION.md`), still open: butterflies (no script, README or pooled table), LFRDB eval README
-  (counts of an older table: 6,742 vs 8,027 rows), NLCD ingestion README, NEON eval README, NPS VMI (catalog counts, column names).
+- Metadata pass over the other datasets: new `data_cleaning/nlcd/README.md` and `datasets/NEON_vst_eval/README.md`; LFRDB eval README counts
+  corrected (it described an older table: 6,742 rows, now 8,027); CRS of lfrdb and snapshot_usa set to verified; VegBench source, version
+  and hash; NPS and SnapShot run orders. Remaining work: "Dataset cleanup" above. `datasets/raw/{LFRDB,vegbench}` linked on Delta.
 
 ### 2026-12-21 (NCSA Delta): nearest-neighbour location baseline
 

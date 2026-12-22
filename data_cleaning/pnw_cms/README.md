@@ -81,7 +81,7 @@ TREE_COUNT already is trees per acre, and the plot size is read from it (10 -> 1
 ## Coordinates (CRS)
 
 `LATITUDE` / `LONGITUDE` in decimal degrees. **The datum is not stated** in the metadata or the paper ("Projected plot
-locations to LATITUDE and LONGITUDE, if needed"); `crs_status: unverified`. NAD83 or WGS84 would differ by ~1 m; a
+locations to LATITUDE and LONGITUDE, if needed"); `crs_status: assumed` in the registry. NAD83 or WGS84 would differ by ~1 m; a
 NAD27 origin would shift points by ~100 m in this region. Evidence that the coordinates are good: the provider fitted
 these plots against their lidar (R2 = 0.8 for biomass), and 1,607 of the 1,659 paired plots below fall on that same
 lidar acquisition; NOAA cookies of 6 test plots gave canopy heights (HAG p99 in a 50 m disc) in line with field top

@@ -39,7 +39,7 @@ Run from the repo root with `pixi run python data_cleaning/snapshot_usa/<script>
 | location = `location_id`, coordinates rounded to 4 decimals (~11 m) | stage 4 pools the deployments of a site into one row |
 | one 3DEP product per location | the product matched by most of the location's deployments (ties: smaller mean year gap); only deployments on it are pooled, so a label always refers to its row's lidar. 22 deployments at 12 locations are left out |
 | occupancy = detected in any pooled deployment; detection rate = summed events / summed survey nights x 100 | pooled over the location's deployments (up to 6, up to 5 years) |
-| species at location level: wild, present at >= N locations in each split | N = 1 gives 159 species, N = 20 gives 39 (`--min-locations`) |
+| species at location level: wild, present at >= N locations in each split | N = 1 gives 150 species, N = 20 would give 37; stricter sets are an evaluation setting (`--min-counts`) |
 
 ## Results
 

@@ -1,6 +1,6 @@
 # NPS Vegetation Mapping Inventory (VMI) plot data
 
-Vegetation classification and accuracy-assessment (AA) plots from the NPS VMI program, harmonized from the open-format data packages in IRMA DataStore (https://www.nps.gov/im/vmi-products.htm). Raw downloads live in `datasets/raw/nps_vmi/` (gitignored). Code: `data_cleaning/nps_vmi/` (run `01_` to `06_` in order). **Read `data_cleaning/nps_vmi/DATASET_CONCERNS.md` before interpreting any park.**
+Vegetation classification and accuracy-assessment (AA) plots from the NPS VMI program, harmonized from the open-format data packages in IRMA DataStore (https://www.nps.gov/im/vmi-products.htm). Raw downloads live in `datasets/raw/nps_vmi/` (gitignored). Code: `data_cleaning/nps_vmi/` (run `01_` to `07_` in order; `07_filter_split.py` builds the evaluation table). **Read `data_cleaning/nps_vmi/DATASET_CONCERNS.md` before interpreting any park.**
 
 ## Files
 

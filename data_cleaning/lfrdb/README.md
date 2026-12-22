@@ -2,7 +2,7 @@
 
 Scripts that download the public LANDFIRE Reference Database, filter it to plots with trustworthy GPS coordinates, match each plot to the closest-in-time 3DEP lidar product, and write the evaluation table in [datasets/LFRDB_eval/](../../datasets/LFRDB_eval/README.md) (read that README for columns, caveats and recommended use).
 
-CRS: WGS 84 (from database definitions pdf)
+CRS: WGS 84 (stated for `Lat` and `Long` in table `dtPoints` of the LFRDB data dictionary)
 
 ## Where the raw data came from, and when
 

@@ -2,6 +2,17 @@
 
 `01_match_als.py` reads the VegBench benchmark CSV (`datasets/raw/vegbench/benchmark_splits/VegBench/VegBench.csv`, 42,393 expert vegetation surveys from CDFW DS1020, 1978-2023, NVC labels from formation class to association) and matches each survey to the 3DEP lidar product closest in time (`get_nearest_year_product`, source AWS). The benchmark's own `split` / `test_type` columns (train, val, test/strat, test/acc) are kept unchanged. Run from the repo root: `pixi run python data_cleaning/vegbench/01_match_als.py` (about 30 s).
 
+## Source
+
+| item | value |
+|---|---|
+| dataset | VegBench 1.0.0, published 2026-09-26: "Anonymous. VegBench: Evaluating the Ecological Resolution of Foundation Models with Expert Field Surveys. Under review, 2026." (`croissant.json`) |
+| original surveys | CDFW DS1020, https://filelib.wildlife.ca.gov/public/BDB/GIS/BIOS/metadata/DS1020.html |
+| file | `VegBench.csv`, sha256 `4ca232ef3f85efc434b8e546c8ab56df9b7ca6487b5fcdff4f2049d74f94f220` (equal to the one in the data card; checked 2026-12-22) |
+| licence | CC BY 4.0 in `croissant.json`; the data card says "TODO" |
+| download | ingested 2026-10-29; where the copy was obtained and when is not recorded |
+| CRS | WGS84 lat/lon (EPSG:4326), stated in the data card |
+
 ## Outputs
 
 - `datasets/raw/vegbench/derived/vegbench_als_covered.parquet` (gitignored): every survey covered by a 3DEP footprint (37,380), with `year_diff_AWS`, so any maximum gap N can be applied by filtering.

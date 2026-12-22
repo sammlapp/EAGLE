@@ -61,4 +61,5 @@ Camera-trap deployments from Snapshot USA (2019-2023) matched to 3DEP lidar coll
 pixi run python data_cleaning/snapshot_usa/01_ingest_and_count.py
 pixi run python data_cleaning/snapshot_usa/02_filter_and_match_als.py
 pixi run python data_cleaning/snapshot_usa/03_split_and_export.py
+pixi run python data_cleaning/snapshot_usa/04_location_targets.py
 ```

@@ -1390,3 +1390,9 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
   years (2,788 -> 2,813 routes). Features and probes not rerun.
 - Follow-up prompt: filter BBS surveys on weather only (first stop only). Added `bad_start_weather` to `02_match_lidar.py`; table rebuilt
   (33 surveys fewer, same 2,813 routes).
+
+## 2026-12-22 (Delta): dataset metadata pass and cleanup list
+
+- Prompt: go back to the other datasets, revise metadata and list the remaining cleanup work.
+- Actions: READMEs for NLCD ingestion and the NEON eval table; corrected LFRDB, SnapShot, NPS, PNW, VegBench READMEs; registry CRS status of
+  lfrdb and snapshot_usa; list "Dataset cleanup" in `benchmarking_working_doc.md`. No eval table changed.

@@ -53,8 +53,8 @@ lfrdb:
   year: year
   id: plot_id
   split: {col: test_split, test: true}
-  source_crs: "lat/lon columns of the regional Access databases"
-  crs_status: assumed
+  source_crs: "WGS84 lat/lon, stated for dtPoints in the LFRDB data dictionary"
+  crs_status: verified
 
 nps_vmi:
   path: datasets/NPS_VMI/vmi_classification_task.parquet
@@ -86,8 +86,8 @@ snapshot_usa:
   year: first_year
   id: location_id
   split: {col: test_split, test: true}
-  source_crs: "lat/lon columns of the SnapShot USA deployment table"
-  crs_status: assumed
+  source_crs: "WGS84 lat/lon, stated in the README of the Dryad download (doi:10.5061/dryad.k0p2ngfhn)"
+  crs_status: verified
   notes: place-level table; year is the first deployment year, year_diff_AWS_max is the largest gap
   radius: 100
 
