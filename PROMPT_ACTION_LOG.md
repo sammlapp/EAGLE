@@ -1360,3 +1360,10 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 - Actions: `03b_disc_check.py`, fallback in `03_match_lidar.py` (events with a target only; 3DEP before NOAA), 04 rerun
   (1,582 units, 100 moved, 64 to another survey); cookies 25548403, lidR 25548408, ForPT 25548409, NAIP 25548410, AEF;
   light probes 25548450 (lidR 0.50, ForPT 0.46 mean R2). Docs: README, working doc, CLAUDE.md.
+
+## 2026-12-21 (Delta): square plot footprints
+
+- Prompt: what changes if square plots are allowed next to circular ones; then: use `s20` keys, record the angle, choose the
+  footprint per plot type from what the labels cover, migrate for correctness, plan the removal of superseded disc data.
+- Actions: `eagle_als.footprint`, registry `shape` / `side` / `rotation_col`, all feature and probe scripts; neon_vst (s20) and nlcd
+  (s30, turned) converted; jobs 25554751-55 (features, light and full probes); removal plan in the working doc.

@@ -182,12 +182,14 @@ bootstrap interval (method and reasoning in the docstring of `02_linear_probe.py
 (`results/light/<model>+loc/`; all three probes at the fixed l2, the two blocks rescaled so the concatenation has the
 same total variance as unweighted features, because no CV is there to absorb the block weights).
 
-`{radius}` is replaced by each row's lidar radius (a task with a `radius_col` reads several `r<R>` dirs). `02_linear_probe.py` rewrites `results/<model>/summary.*` with
+`{footprint}` is replaced by the folder of each row's plot footprint (`r30` disc radius, `s20` square side; plots of several sizes
+come from several folders). `02_linear_probe.py` rewrites `results/<model>/summary.*` with
 only the tasks it ran, so always run all tasks of a feature set together.
 
-Radii: `04` and `05` default to `--radius-m task`. A numeric `--radius-m` computes that disc for every site into the
-same `r<R>` dirs, so use it only for experiments and with a separate `--out`. After a registry radius changes, run
-only the new radius with `--radii <R>`. Adding a dataset: site table, cookie download, then each feature script; all
+Footprints (`eagle_als.footprint`; shape, size and angle per table in `datasets/registry.yaml`): `04` and `05` default to
+`--footprint task`. A fixed one (`--footprint r50`) is computed for every site into the same folders, so use it only for
+experiments and with a separate `--out`. After a registry footprint changes, run only the new one with `--only s20`, then
+remove the rows no task wants any more. Adding a dataset: site table, cookie download, then each feature script; all
 of them skip what is already done.
 
 ## Feature storage and running probes on another machine

@@ -294,6 +294,9 @@ intensity, slope and aspect.
 
 ## Log
 
+- 2026-12-21: shared code: registry tables can be square (`shape: square`, `side`, `rotation_col`; `eagle_als.footprint`); `nlcd` and
+  `neon_vst` are, and their tables gained `rotation_deg`. The in-training probes are unaffected (fixed 50 m disc), as are
+  the eval-site exclusion and the cookies.
 - 2026-12-17: shared code: `eagle_als.fetch` and `eagle_als.match` gained a second EPT source, NOAA Digital Coast
   (`datasets/NOAA_digital_coast/`, names `NOAA_DC_<id>`), opt-in for labeled datasets (`pnw_cms`). Pre-training is
   unaffected: `tile_index()` / square sampling stay 3DEP only, and 3DEP fetches are unchanged (refetch test identical).

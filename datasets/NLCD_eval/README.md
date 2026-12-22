@@ -22,6 +22,7 @@ Labels are **reference labels, not the modeled NLCD map**: the NLCD 2021 accurac
 | `alt_nlcd_code`, `alt_nlcd_class` | alternate label the analysts gave where the class is ambiguous (about half of points differ from the primary). Score with either label if you want a lenient metric |
 | `lat`, `lon` | WGS84 center of the 30 m pixel |
 | `year` | year the label applies to: the date of the imagery used by the analyst when it is within 2 years of the map epoch, otherwise the epoch year |
+| `rotation_deg` | angle of the pixel's sides against the UTM grid of the lidar cookie (degrees, counter-clockwise) |
 | `label_year` | map epoch the label comes from (2016, 2019 or 2021) |
 | `label_image_year` | year of the imagery the analyst interpreted, where recorded |
 | `label_conf` | analyst confidence flag from the source (`Conf`) |
@@ -54,7 +55,7 @@ balanced accuracy.
 - Only 3,245 reference points exist, so 100 per class is the ceiling and rare classes fall short; this task is small by design.
 - Rows are limited to an exact match between `year` and the lidar collection year (`year_diff_AWS == 0`), which leaves 937 of 3,245 reference points. If a larger set is needed, set `MAX_YEAR_DIFF = 1` in `01_build_table.py` (adds about 1,300 rows). Land cover can still change within a year, so `stable_2016_2021` (80% of rows) marks the cleanest labels.
 - Matching is by 3DEP footprint only. Footprints can include gaps (water, edges), so use the status file, or regenerate it on cluster compute, before relying on a row.
-- The reference pixel is 30 m. Evaluation crops can be as small as that or include context (the status check uses a 50 m radius). The analysts used surrounding context to assign labels, so context helps.
+- The reference pixel is 30 m, a square of the Albers grid (EPSG:5070). The benchmark crops features to exactly that square, turned by `rotation_deg` (since 2026-12-21; before, a 15 m disc). The status check uses a 50 m radius. The analysts used surrounding context to assign labels, so context helps.
 - Reference labels are accurate but not perfect (the source reports about 73% Level II agreement between map and primary reference label, so many classes are genuinely ambiguous, e.g. pasture vs grassland).
 - Interpretation of 2019 and 2021 used Landsat instead of high-resolution imagery for about 13% and 19% of pixels.
 

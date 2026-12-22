@@ -23,15 +23,15 @@ Raw data: `datasets/raw/neon_vst` -> `$WORK/datasets_raw/neon_vst` (data partiti
    With `derived/disc_check.parquet` present (step 5b), units whose 3DEP disc is empty fall back to another product /
    event (below, "3DEP fallback"). `match_3dep` and the other tasks are unchanged.
 4. `04_export.py` -> `datasets/NEON_vst_eval/` (eval table of the "3dep" rows, `targets.csv` from `targets.yaml`, site
-   split, exclusion list, figures). Registry table / task `neon_vst` (radius 11.3 m = 400 m2).
+   split, exclusion list, figures). Registry table / task `neon_vst` (square footprint, side 20 m; `rotation_deg` = angle to the cookie's UTM grid).
 5. 3DEP cookies into the shared eval cache (100 m discs around each unit centre):
    `cp $WORK/datasets_raw/neon_vst/derived/als_sites.parquet $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
    `sbatch scripts/baseline_eval/lidar_cache_delta.sbatch --sites $WORK/benchmarking/als_cache/sites_neon_vst.parquet`
    (the later `--sites` overrides the global table; cached sites are skipped). Also rebuild the global table:
    `03_lidar_sites.py --out $WORK/benchmarking/als_cache/sites.parquet`.
-   5b. `03b_disc_check.py`: points of each selected cookie inside the 11.3 m disc -> `derived/disc_check.parquet`. Then
+   5b. `03b_disc_check.py`: points of each selected cookie inside the plot (s20) -> `derived/disc_check.parquet`. Then
    rerun 03 and 04, and step 5 for the new cookie sites; repeat 03b until 03 reports no new fallback.
-6. Features: `lidr_metrics_delta.sbatch --radii 11.3`, `embed_forpt_delta.sbatch --radius-m task --radii 11.3`,
+6. Features: `lidr_metrics_delta.sbatch --only s20`, `embed_forpt_delta.sbatch --only s20`,
    `naip_clay_delta.sbatch --tasks neon_vst`, `01_extract_aef_ee.py --project eagle-lidar --tasks neon_vst`
    (envs/eagle-bench). Then light probes `--tasks neon_vst`.
 
@@ -76,8 +76,8 @@ Status 2026-12-21. "User" marks the user's decisions; the rest are findings.
 
 ### Survey unit, events, split
 
-- **Survey unit (user, decision 1 = a + b):** every row is a 20 x 20 m unit, scored on a disc of 11.3 m radius (same
-  area). 40 x 40 m tower plots give one unit per measured 400 m2 subplot (21 = SW, 23 = SE, 39 = NW, 41 = NE; checked with
+- **Survey unit (user, decision 1 = a + b):** every row is a 20 x 20 m unit; features are computed on that square (since
+  2026-12-21; before, a disc of 11.3 m radius, same area), sides along NEON's UTM grid. 40 x 40 m tower plots give one unit per measured 400 m2 subplot (21 = SW, 23 = SE, 39 = NW, 41 = NE; checked with
   mapped stems from the plot-centre point 41), centred at the centroid +-10 m. The layout is decided per event (some
   40 x 40 m plots were sampled as a central 20 x 20 m plot in some years). 214 legacy events with stems in more subplots
   than `totalSampledAreaTrees` allows are dropped. The cleaned tree table stays in the raw folder for later tasks.

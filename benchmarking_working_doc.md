@@ -25,6 +25,20 @@ Dec 21 2026 notes
 
 ## Next steps
 
+- **Square footprints (`neon_vst` s20, `nlcd` s30; code committed 2026-12-21).** Jobs: lidR 25554751, ForPT 25554752, Clay NAIP
+  25554753, then light probes 25554754 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554755 (the three nlcd
+  tasks). When done:
+  a. Check row counts (as many rows in `s20` / `s30` as the disc had: 1,578 / 875 per lidar set), commit `results/`.
+  b. **Remove the superseded disc data** (user, 2026-12-21: no stale circular data for square tasks). Only after a, and only
+     (site, footprint) pairs no task wants (`tasks.lidar_site_footprints`), because folders are shared:
+     `forpt/r11.3_z`, `lidr_stdmetrics/r11.3`: the 1,578 neon_vst rows of 1,883 (305 belong to pnw_cms / ofo_trees: keep);
+     `forpt/r15_z`, `lidr_stdmetrics/r15`: all 875 rows (nlcd only), so the whole folders;
+     Clay NAIP: the pooled tables are rewritten by 25554753; the partial sums (`$WORK/benchmarking/naip_clay/partial`)
+     still hold the disc sums of both tasks. Also copies of the features dir on other machines (Mac `~/EAGLE_features`).
+     Older leftovers of the same kind, not from this change: r50 (ForPT 9,951 rows, lidR 8,895), r30 (78 each).
+  c. NEON AOP features (step below) use s20, not r11.3.
+  d. Choose the footprint of `nps_vmi` (table in the decision below); re-tune the neon_vst light l2 only if targets change.
+
 0000. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
       (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
       Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes
@@ -95,6 +109,24 @@ Dec 21 2026 notes
 
 ## Decisions (user)
 
+- **Footprint = the area the labels describe (2026-12-21, user):** features are computed on the shape, size and angle of the plot the
+  labels were measured on. This is a matter of correctness, decided from the survey design and not from which shape probes
+  better. Code: `eagle_als.footprint` (strings `r11.3`, `s20`, `s30a-8.9`), registry `shape`, `side`, `side_col`, `rotation_col`;
+  replaces the "radius" wording of older entries. Squares are capped at 141.4 m (they must fit the 100 m cookie), discs at 100 m.
+
+  | table | labels describe | footprint | status |
+  |---|---|---|---|
+  | neon_vst | the whole 20 x 20 m plot / subplot | s20; angle 0 except 5 BLAN units (3.8 deg, NEON's UTM zone is not the cookie's). Assumes plot sides follow NEON's UTM grid | square |
+  | nlcd | one 30 m pixel of the Albers grid | s30 with the pixel's angle to the cookie's UTM grid (-16 to 17 deg) | square |
+  | ofo_trees | tree metrics computed inside a disc that fits the plot | r11.1-30, the same disc. Plots are mixed (133 of 166 circles); a square would need targets recomputed in it | disc, matches |
+  | pnw_cms | fixed-area plots, equal-area disc from the plot size | r11.3-17.9 | disc |
+  | blm_aim | 75 ft radius plot | r22.9 | disc, matches |
+  | nps_vmi | plots of mixed shape: 2,289 circle, 659 square, 824 rectangle, 2,447 unknown; area known for 1,634 of 6,264 | r30 for all: a neighbourhood, not the plot | **open** |
+  | lfrdb, vegbench | plot shape and size not in the tables | r50 default | neighbourhood |
+  | bbs, butterflies, snapshot_usa, satbird_* | species around a point or route | registry radius | neighbourhood by design |
+
+  Raw NAIP with an image model (DINOv3-sat, planned): do not crop the image to the plot (20 m is 20-33 px, 1-2 patches of 16 px).
+  Proposal: a fixed larger north-up image at fixed resolution, patch tokens averaged by their overlap with the footprint.
 - **NEON 3DEP fallback (2026-12-21, user):** neon_vst units whose 3DEP disc is empty take the next product / survey within
   +-3 y (`03_match_lidar.py` + `03b_disc_check.py`; `eagle_als.match.footprint_candidates`, opt-in). 100 units moved (64 to
   another survey), 4 left without lidar; table 1,582 units. Only neon_vst: `match_3dep` and the other tasks are unchanged.
@@ -432,6 +464,17 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): square plot footprints
+
+- User: allow square as well as circular plots; record the angle; labels and footprint must match; migrate for correctness; plan
+  the removal of superseded disc features.
+- `eagle_als.footprint`; `Task.df["footprint"]` replaces `radius_m`; `04` / `05` take `--footprint task` and `--only s20,s30` (were
+  `--radius-m`, `--radii`); shards and NAIP tables have a `footprint` column (older ones are read as discs).
+- `rotation_deg` added to the neon_vst and nlcd tables; all other columns unchanged.
+- Checks: feature matrices of pnw_cms, ofo_trees and nps_vmi_group (lidR, ForPT, NAIP) identical to the previous code; nlcd
+  squares agree with the true Albers pixel on 99.4% of random points (worst site 97.8%); stored r50 QC reproduced on 40
+  cookies; the < 20 points rule of the NEON 3DEP fallback flags the same pairs in the square as in the disc (1,792 pairs).
 
 ### 2026-12-21 (NCSA Delta): SatBird summer light probes
 
