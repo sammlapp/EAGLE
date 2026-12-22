@@ -1,29 +1,29 @@
 task,pooling,min_count,target,n_train,n_test,f1,auroc,ap,prevalence_test,group,l2,r2,spearman,rmse,test_std
-nlcd,cookie_r15m,1.0,Barren Land,23.0,7.0,0.10526315789473684,,,,,,,,,
-nlcd,cookie_r15m,1.0,Cultivated Crops,42.0,46.0,0.49056603773584906,,,,,,,,,
-nlcd,cookie_r15m,1.0,Deciduous Forest,32.0,27.0,0.5,,,,,,,,,
-nlcd,cookie_r15m,1.0,"Developed, High Intensity",16.0,10.0,0.25,,,,,,,,,
-nlcd,cookie_r15m,1.0,"Developed, Low Intensity",13.0,18.0,0.07692307692307693,,,,,,,,,
-nlcd,cookie_r15m,1.0,"Developed, Medium Intensity",19.0,20.0,0.37037037037037035,,,,,,,,,
-nlcd,cookie_r15m,1.0,"Developed, Open Space",47.0,37.0,0.038461538461538464,,,,,,,,,
-nlcd,cookie_r15m,1.0,Emergent Herbaceous Wetlands,21.0,29.0,0.2153846153846154,,,,,,,,,
-nlcd,cookie_r15m,1.0,Evergreen Forest,45.0,48.0,0.42105263157894735,,,,,,,,,
-nlcd,cookie_r15m,1.0,Grassland/Herbaceous,42.0,53.0,0.30612244897959184,,,,,,,,,
-nlcd,cookie_r15m,1.0,Mixed Forest,15.0,25.0,0.24489795918367346,,,,,,,,,
-nlcd,cookie_r15m,1.0,Open Water,11.0,16.0,0.32432432432432434,,,,,,,,,
-nlcd,cookie_r15m,1.0,Pasture/Hay,22.0,24.0,0.12244897959183673,,,,,,,,,
-nlcd,cookie_r15m,1.0,Shrub/Scrub,47.0,43.0,0.17647058823529413,,,,,,,,,
-nlcd,cookie_r15m,1.0,Woody Wetlands,19.0,17.0,0.23809523809523808,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Barren,23.0,7.0,0.13333333333333333,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Developed,95.0,85.0,0.5526315789473685,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Forest,92.0,100.0,0.7922705314009661,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Herbaceous,42.0,53.0,0.3442622950819672,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Planted/Cultivated,64.0,70.0,0.5323741007194245,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Shrubland,47.0,43.0,0.25,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Water,11.0,17.0,0.3684210526315789,,,,,,,,,
-nlcd_level1,cookie_r15m,1.0,Wetlands,40.0,46.0,0.15151515151515152,,,,,,,,,
-nlcd_forest,cookie_r15m,1.0,Forest,92.0,100.0,0.8251121076233184,,,,,,,,,
-nlcd_forest,cookie_r15m,1.0,Non-forest,303.0,304.0,0.9333333333333333,,,,,,,,,
+nlcd,cookie_s30m,1.0,Barren Land,23.0,7.0,0.0,,,,,,,,,
+nlcd,cookie_s30m,1.0,Cultivated Crops,42.0,46.0,0.48484848484848486,,,,,,,,,
+nlcd,cookie_s30m,1.0,Deciduous Forest,32.0,27.0,0.5,,,,,,,,,
+nlcd,cookie_s30m,1.0,"Developed, High Intensity",16.0,10.0,0.26666666666666666,,,,,,,,,
+nlcd,cookie_s30m,1.0,"Developed, Low Intensity",13.0,18.0,0.0,,,,,,,,,
+nlcd,cookie_s30m,1.0,"Developed, Medium Intensity",19.0,20.0,0.4642857142857143,,,,,,,,,
+nlcd,cookie_s30m,1.0,"Developed, Open Space",47.0,37.0,0.04081632653061224,,,,,,,,,
+nlcd,cookie_s30m,1.0,Emergent Herbaceous Wetlands,21.0,29.0,0.25806451612903225,,,,,,,,,
+nlcd,cookie_s30m,1.0,Evergreen Forest,45.0,48.0,0.46808510638297873,,,,,,,,,
+nlcd,cookie_s30m,1.0,Grassland/Herbaceous,42.0,53.0,0.3076923076923077,,,,,,,,,
+nlcd,cookie_s30m,1.0,Mixed Forest,15.0,25.0,0.2553191489361702,,,,,,,,,
+nlcd,cookie_s30m,1.0,Open Water,11.0,16.0,0.4,,,,,,,,,
+nlcd,cookie_s30m,1.0,Pasture/Hay,22.0,24.0,0.12698412698412698,,,,,,,,,
+nlcd,cookie_s30m,1.0,Shrub/Scrub,47.0,43.0,0.17142857142857143,,,,,,,,,
+nlcd,cookie_s30m,1.0,Woody Wetlands,19.0,17.0,0.23255813953488372,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Barren,23.0,7.0,0.05128205128205128,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Developed,95.0,85.0,0.547945205479452,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Forest,92.0,100.0,0.7692307692307693,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Herbaceous,42.0,53.0,0.39285714285714285,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Planted/Cultivated,64.0,70.0,0.5277777777777778,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Shrubland,47.0,43.0,0.3076923076923077,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Water,11.0,17.0,0.42105263157894735,,,,,,,,,
+nlcd_level1,cookie_s30m,1.0,Wetlands,40.0,46.0,0.21875,,,,,,,,,
+nlcd_forest,cookie_s30m,1.0,Forest,92.0,100.0,0.8053097345132744,,,,,,,,,
+nlcd_forest,cookie_s30m,1.0,Non-forest,303.0,304.0,0.9243986254295533,,,,,,,,,
 pnw_cms_species,cookie_r11.3-17.9m,1.0,Abies concolor,15.0,4.0,0.23529411764705882,,,,,,,,,
 pnw_cms_species,cookie_r11.3-17.9m,1.0,Abies grandis,38.0,26.0,0.3225806451612903,,,,,,,,,
 pnw_cms_species,cookie_r11.3-17.9m,1.0,Abies lasiocarpa,3.0,2.0,0.0,,,,,,,,,
@@ -2475,17 +2475,17 @@ ofo_trees,cookie_r11.1-30m,,qmd_cm,96.0,26.0,,,,,size_density,10.0,0.30185168287
 ofo_trees,cookie_r11.1-30m,,large_tree_density_per_ha,105.0,47.0,,,,,size_density,10.0,0.5076235866648977,0.7173090736342247,18.086450986118226,25.775359753905168
 ofo_trees,cookie_r11.1-30m,,live_tree_density_per_ha,105.0,47.0,,,,,size_density,10.0,0.32666476149225043,0.8291506804617234,105.48248189084237,128.5478057839477
 ofo_trees,cookie_r11.1-30m,,top_height_m,87.0,42.0,,,,,height,10.0,0.723846183710215,0.8698999237317314,4.908207463772781,9.340010981969014
-neon_vst,cookie_r11.3m,,live_ba_m2ha,1161.0,416.0,,,,,basal_area,1.0,0.6209884661934506,0.8726250632294366,10.359440684770865,16.82713174416195
-neon_vst,cookie_r11.3m,,snag_ba_m2ha,1161.0,416.0,,,,,basal_area,1.0,0.13689070895003774,0.5899071827723845,3.8212601803479753,4.113142092815269
-neon_vst,cookie_r11.3m,,live_tree_density_per_ha,1161.0,416.0,,,,,size_density,1.0,0.4739082892440978,0.8239469357289576,243.03301653028146,335.0692302049541
-neon_vst,cookie_r11.3m,,qmd_cm,803.0,270.0,,,,,size_density,1.0,0.41986330420277274,0.7309928043518353,8.223976204204956,10.797337496677917
-neon_vst,cookie_r11.3m,,large_tree_density_per_ha,1161.0,416.0,,,,,size_density,1.0,0.4027048067972595,0.6171455771779072,18.93320039516746,24.497937468845024
-neon_vst,cookie_r11.3m,,ba_gini,751.0,253.0,,,,,size_density,1.0,0.265211082155262,0.5872588554889137,0.118825838903862,0.1386211796321753
-neon_vst,cookie_r11.3m,,small_stem_density_log,1154.0,416.0,,,,,understory,1.0,0.19268293977511475,0.3819876766200556,3.202944762451087,3.56473609718261
-neon_vst,cookie_r11.3m,,top_height_m,873.0,232.0,,,,,height,1.0,0.779630733954723,0.9028369699199819,3.3496890863138296,7.135575171155978
-neon_vst,cookie_r11.3m,,max_height_m,873.0,232.0,,,,,height,1.0,0.7876447990870592,0.9195251354305126,3.7767638793816416,8.195743970687218
-neon_vst,cookie_r11.3m,,lorey_height_m,783.0,216.0,,,,,height,1.0,0.7941222454572268,0.9322723538027363,3.2458642566243987,7.153616299516917
-neon_vst,cookie_r11.3m,,height_sd_m,735.0,203.0,,,,,height,1.0,0.5962928229715532,0.8338865761395035,1.850051576786913,2.9117266467643073
+neon_vst,cookie_s20m,,live_ba_m2ha,1161.0,416.0,,,,,basal_area,1.0,0.6234155819654847,0.8737836896565243,10.326217494116715,16.82713174416195
+neon_vst,cookie_s20m,,snag_ba_m2ha,1161.0,416.0,,,,,basal_area,1.0,0.14189662987610285,0.5950413788797868,3.8101626614457373,4.113142092815269
+neon_vst,cookie_s20m,,live_tree_density_per_ha,1161.0,416.0,,,,,size_density,1.0,0.4752481772821948,0.8253035073131619,242.72333227900864,335.0692302049541
+neon_vst,cookie_s20m,,qmd_cm,803.0,270.0,,,,,size_density,1.0,0.41776736830001404,0.732588924402255,8.23881872894779,10.797337496677917
+neon_vst,cookie_s20m,,large_tree_density_per_ha,1161.0,416.0,,,,,size_density,1.0,0.40436165989307105,0.6179698873742194,18.90692250404612,24.497937468845024
+neon_vst,cookie_s20m,,ba_gini,751.0,253.0,,,,,size_density,1.0,0.2670096697321813,0.5910343222907414,0.1186803211804455,0.1386211796321753
+neon_vst,cookie_s20m,,small_stem_density_log,1154.0,416.0,,,,,understory,1.0,0.1922358153229362,0.38309515619374684,3.203831599083861,3.56473609718261
+neon_vst,cookie_s20m,,top_height_m,873.0,232.0,,,,,height,1.0,0.7827538456209785,0.9064854396457215,3.3258681977779956,7.135575171155978
+neon_vst,cookie_s20m,,max_height_m,873.0,232.0,,,,,height,1.0,0.7888987578728596,0.9226359947525921,3.765596461923454,8.195743970687218
+neon_vst,cookie_s20m,,lorey_height_m,783.0,216.0,,,,,height,1.0,0.7923093830192849,0.9322556829683609,3.260123710049875,7.153616299516917
+neon_vst,cookie_s20m,,height_sd_m,735.0,203.0,,,,,height,1.0,0.5953392998054153,0.8323717332614166,1.852235123080279,2.9117266467643073
 pnw_cms,cookie_r11.3-17.9m,,live_ba_m2ha,931.0,638.0,,,,,basal_area,1.0,0.7129630900111095,0.8779129568551426,21.159956894578166,39.49534443276282
 pnw_cms,cookie_r11.3-17.9m,,snag_ba_m2ha,931.0,638.0,,,,,basal_area,1.0,0.0908333890514772,0.36402230994835383,11.687885175360291,12.257847030954196
 pnw_cms,cookie_r11.3-17.9m,,conifer_ba_fraction,906.0,609.0,,,,,composition,1.0,0.044765802628993545,0.40756963200389346,0.22827777870326882,0.23356550728934375

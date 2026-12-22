@@ -6,9 +6,9 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 
 | task                |   score | f1 range (per class)   |   min_count | pooling                |   n_train |   n_test |   n_no_embedding |   frac_year_clipped |   bal_acc |   macro_f1 |   acc |   chance |   n_classes |
 |:--------------------|--------:|:-----------------------|------------:|:-----------------------|----------:|---------:|-----------------:|--------------------:|----------:|-----------:|------:|---------:|------------:|
-| nlcd                |   0.255 | 0.00 - 0.54            |           1 | cookie_r15m+loc        |       414 |      421 |               57 |               0.187 |     0.255 |      0.255 | 0.312 |    0.067 |          15 |
-| nlcd_level1         |   0.37  | 0.00 - 0.70            |           1 | cookie_r15m+loc        |       414 |      421 |               57 |               0.187 |     0.37  |      0.376 | 0.492 |    0.125 |           8 |
-| nlcd_forest         |   0.839 | 0.76 - 0.92            |           1 | cookie_r15m+loc        |       395 |      404 |               56 |               0.191 |     0.839 |      0.842 | 0.884 |    0.5   |           2 |
+| nlcd                |   0.27  | 0.00 - 0.55            |           1 | cookie_s30m+loc        |       414 |      421 |               57 |               0.187 |     0.27  |      0.274 | 0.324 |    0.067 |          15 |
+| nlcd_level1         |   0.376 | 0.00 - 0.70            |           1 | cookie_s30m+loc        |       414 |      421 |               57 |               0.187 |     0.376 |      0.386 | 0.494 |    0.125 |           8 |
+| nlcd_forest         |   0.837 | 0.76 - 0.93            |           1 | cookie_s30m+loc        |       395 |      404 |               56 |               0.191 |     0.837 |      0.844 | 0.886 |    0.5   |           2 |
 | pnw_cms_species     |   0.278 | 0.00 - 0.77            |           1 | cookie_r11.3-17.9m+loc |       702 |      467 |                6 |               0.982 |     0.278 |      0.195 | 0.351 |    0.062 |          16 |
 | lfrdb_ecosys        |   0.173 | 0.00 - 0.75            |           1 | cookie_r50m+loc        |      3752 |     3558 |              717 |               0.996 |     0.173 |      0.121 | 0.166 |    0.009 |         109 |
 | lfrdb_nvc_group     |   0.185 | 0.00 - 1.00            |           1 | cookie_r50m+loc        |      3752 |     3557 |              717 |               0.996 |     0.185 |      0.126 | 0.162 |    0.009 |         111 |
@@ -35,7 +35,7 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:-----------------------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
 | blm_aim   |     nan |           0.363 |        0.352 |          0.302 |          nan     |            nan     |          nan     |           nan     | 0.23 - 0.56             |         nan | cookie_r22.9m+loc      |      4511 |     4456 |              944 |               0.094 |     0.351 |           0.584 |           8 |
 | ofo_trees |     nan |         nan     |        0.806 |        nan     |            0.416 |              0.514 |          nan     |             0.319 | 0.03 - 0.81             |         nan | cookie_r11.1-30m+loc   |       113 |       49 |                4 |               0     |     0.5   |           0.67  |           7 |
-| neon_vst  |     nan |         nan     |        0.777 |        nan     |            0.401 |              0.393 |            0.318 |           nan     | 0.19 - 0.83             |         nan | cookie_r11.3m+loc      |      1162 |      416 |                4 |               0.314 |     0.527 |           0.729 |          11 |
+| neon_vst  |     nan |         nan     |        0.776 |        nan     |            0.403 |              0.394 |            0.318 |           nan     | 0.19 - 0.83             |         nan | cookie_s20m+loc        |      1162 |      416 |                4 |               0.314 |     0.527 |           0.73  |          11 |
 | pnw_cms   |     nan |         nan     |        0.818 |        nan     |            0.404 |              0.526 |          nan     |             0.156 | 0.07 - 0.84             |         nan | cookie_r11.3-17.9m+loc |       931 |      638 |                9 |               0.978 |     0.576 |           0.766 |          11 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
@@ -57,17 +57,17 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | ofo_trees | cookie_r11.1-30m+loc   | size_density | large_tree_density_per_ha | 0.586 |      0.726 |  16.59  |     25.775 |       105 |       47 |
 | ofo_trees | cookie_r11.1-30m+loc   | size_density | live_tree_density_per_ha  | 0.557 |      0.842 |  85.534 |    128.548 |       105 |       47 |
 | ofo_trees | cookie_r11.1-30m+loc   | height       | top_height_m              | 0.806 |      0.874 |   4.115 |      9.34  |        87 |       42 |
-| neon_vst  | cookie_r11.3m+loc      | basal_area   | live_ba_m2ha              | 0.616 |      0.863 |  10.422 |     16.827 |      1161 |      416 |
-| neon_vst  | cookie_r11.3m+loc      | basal_area   | snag_ba_m2ha              | 0.185 |      0.639 |   3.713 |      4.113 |      1161 |      416 |
-| neon_vst  | cookie_r11.3m+loc      | size_density | live_tree_density_per_ha  | 0.477 |      0.744 | 242.383 |    335.069 |      1161 |      416 |
-| neon_vst  | cookie_r11.3m+loc      | size_density | qmd_cm                    | 0.403 |      0.605 |   8.34  |     10.797 |       803 |      270 |
-| neon_vst  | cookie_r11.3m+loc      | size_density | large_tree_density_per_ha | 0.422 |      0.615 |  18.631 |     24.498 |      1161 |      416 |
-| neon_vst  | cookie_r11.3m+loc      | size_density | ba_gini                   | 0.269 |      0.546 |   0.119 |      0.139 |       751 |      253 |
-| neon_vst  | cookie_r11.3m+loc      | understory   | small_stem_density_log    | 0.318 |      0.392 |   2.943 |      3.565 |      1154 |      416 |
-| neon_vst  | cookie_r11.3m+loc      | height       | top_height_m              | 0.791 |      0.905 |   3.262 |      7.136 |       873 |      232 |
-| neon_vst  | cookie_r11.3m+loc      | height       | max_height_m              | 0.822 |      0.925 |   3.454 |      8.196 |       873 |      232 |
-| neon_vst  | cookie_r11.3m+loc      | height       | lorey_height_m            | 0.828 |      0.933 |   2.971 |      7.154 |       783 |      216 |
-| neon_vst  | cookie_r11.3m+loc      | height       | height_sd_m               | 0.665 |      0.854 |   1.684 |      2.912 |       735 |      203 |
+| neon_vst  | cookie_s20m+loc        | basal_area   | live_ba_m2ha              | 0.62  |      0.864 |  10.37  |     16.827 |      1161 |      416 |
+| neon_vst  | cookie_s20m+loc        | basal_area   | snag_ba_m2ha              | 0.185 |      0.636 |   3.712 |      4.113 |      1161 |      416 |
+| neon_vst  | cookie_s20m+loc        | size_density | live_tree_density_per_ha  | 0.476 |      0.744 | 242.481 |    335.069 |      1161 |      416 |
+| neon_vst  | cookie_s20m+loc        | size_density | qmd_cm                    | 0.403 |      0.605 |   8.344 |     10.797 |       803 |      270 |
+| neon_vst  | cookie_s20m+loc        | size_density | large_tree_density_per_ha | 0.424 |      0.615 |  18.597 |     24.498 |      1161 |      416 |
+| neon_vst  | cookie_s20m+loc        | size_density | ba_gini                   | 0.272 |      0.55  |   0.118 |      0.139 |       751 |      253 |
+| neon_vst  | cookie_s20m+loc        | understory   | small_stem_density_log    | 0.318 |      0.395 |   2.945 |      3.565 |      1154 |      416 |
+| neon_vst  | cookie_s20m+loc        | height       | top_height_m              | 0.792 |      0.909 |   3.257 |      7.136 |       873 |      232 |
+| neon_vst  | cookie_s20m+loc        | height       | max_height_m              | 0.824 |      0.93  |   3.443 |      8.196 |       873 |      232 |
+| neon_vst  | cookie_s20m+loc        | height       | lorey_height_m            | 0.825 |      0.935 |   2.989 |      7.154 |       783 |      216 |
+| neon_vst  | cookie_s20m+loc        | height       | height_sd_m               | 0.664 |      0.853 |   1.688 |      2.912 |       735 |      203 |
 | pnw_cms   | cookie_r11.3-17.9m+loc | basal_area   | live_ba_m2ha              | 0.736 |      0.89  |  20.285 |     39.495 |       931 |      638 |
 | pnw_cms   | cookie_r11.3-17.9m+loc | basal_area   | snag_ba_m2ha              | 0.072 |      0.349 |  11.808 |     12.258 |       931 |      638 |
 | pnw_cms   | cookie_r11.3-17.9m+loc | composition  | conifer_ba_fraction       | 0.156 |      0.537 |   0.215 |      0.234 |       906 |      609 |

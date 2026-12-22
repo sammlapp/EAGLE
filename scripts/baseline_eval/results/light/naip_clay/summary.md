@@ -6,9 +6,9 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 
 | task                |   score | f1 range (per class)   |   min_count | pooling          |   n_train |   n_test |   n_no_embedding |   frac_year_clipped |   bal_acc |   macro_f1 |   acc |   chance |   n_classes |
 |:--------------------|--------:|:-----------------------|------------:|:-----------------|----------:|---------:|-----------------:|--------------------:|----------:|-----------:|------:|---------:|------------:|
-| nlcd                |   0.469 | 0.07 - 0.77            |           1 | naip_r15m        |       443 |      449 |                0 |               0.094 |     0.469 |      0.455 | 0.5   |    0.067 |          15 |
-| nlcd_level1         |   0.615 | 0.50 - 0.75            |           1 | naip_r15m        |       443 |      449 |                0 |               0.094 |     0.615 |      0.611 | 0.646 |    0.125 |           8 |
-| nlcd_forest         |   0.788 | 0.69 - 0.90            |           1 | naip_r15m        |       424 |      431 |                0 |               0.094 |     0.788 |      0.797 | 0.852 |    0.5   |           2 |
+| nlcd                |   0.471 | 0.07 - 0.78            |           1 | naip_s30m        |       443 |      449 |                0 |               0.094 |     0.471 |      0.457 | 0.504 |    0.067 |          15 |
+| nlcd_level1         |   0.617 | 0.50 - 0.77            |           1 | naip_s30m        |       443 |      449 |                0 |               0.094 |     0.617 |      0.613 | 0.648 |    0.125 |           8 |
+| nlcd_forest         |   0.778 | 0.68 - 0.90            |           1 | naip_s30m        |       424 |      431 |                0 |               0.094 |     0.778 |      0.787 | 0.845 |    0.5   |           2 |
 | pnw_cms_species     |   0.287 | 0.00 - 0.88            |           1 | naip_r11.3-17.9m |       706 |      469 |                0 |               0.155 |     0.287 |      0.239 | 0.542 |    0.062 |          16 |
 | lfrdb_ecosys        |   0.124 | 0.00 - 0.75            |           1 | naip_r50m        |      3966 |     3711 |              350 |               0.448 |     0.124 |      0.105 | 0.221 |    0.01  |          96 |
 | lfrdb_nvc_group     |   0.122 | 0.00 - 0.76            |           1 | naip_r50m        |      3966 |     3710 |              350 |               0.448 |     0.122 |      0.097 | 0.194 |    0.01  |         100 |
@@ -35,7 +35,7 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 |:----------|--------:|----------------:|-------------:|---------------:|-----------------:|-------------------:|-----------------:|------------------:|:------------------------|------------:|:-----------------|----------:|---------:|-----------------:|--------------------:|----------:|----------------:|------------:|
 | blm_aim   |     nan |           0.498 |        0.303 |           0.22 |          nan     |            nan     |          nan     |           nan     | 0.22 - 0.53             |         nan | naip_r50m        |      4648 |     4583 |              680 |               0.356 |     0.39  |           0.619 |           8 |
 | ofo_trees |     nan |         nan     |        0.456 |         nan    |            0.273 |              0.304 |          nan     |             0.237 | 0.00 - 0.54             |         nan | naip_r11.1-30m   |       117 |       49 |                0 |               0.705 |     0.307 |           0.526 |           7 |
-| neon_vst  |     nan |         nan     |        0.467 |         nan    |            0.327 |              0.247 |            0.269 |           nan     | 0.14 - 0.55             |         nan | naip_r11.3m      |      1080 |      369 |              133 |               0.186 |     0.343 |           0.622 |          11 |
+| neon_vst  |     nan |         nan     |        0.468 |         nan    |            0.326 |              0.247 |            0.269 |           nan     | 0.14 - 0.55             |         nan | naip_s20m        |      1080 |      369 |              133 |               0.186 |     0.344 |           0.623 |          11 |
 | pnw_cms   |     nan |         nan     |        0.391 |         nan    |            0.153 |              0.219 |          nan     |             0.137 | 0.02 - 0.42             |         nan | naip_r11.3-17.9m |       938 |      640 |                0 |               0.184 |     0.262 |           0.543 |          11 |
 
 ## regression tasks with target groups: R2 per target (score blank above; the targets measure different things, so `r2__<group>` = mean R2 within a group is reported instead of one mean)
@@ -57,17 +57,17 @@ Test rows only (the datasets' spatial hold-out). `frac clipped` = share of rows 
 | ofo_trees | naip_r11.1-30m   | size_density | large_tree_density_per_ha | 0.341 |      0.525 |  20.93  |     25.775 |       109 |       47 |
 | ofo_trees | naip_r11.1-30m   | size_density | live_tree_density_per_ha  | 0.464 |      0.766 |  94.14  |    128.548 |       109 |       47 |
 | ofo_trees | naip_r11.1-30m   | height       | top_height_m              | 0.456 |      0.659 |   6.888 |      9.34  |        88 |       42 |
-| neon_vst  | naip_r11.3m      | basal_area   | live_ba_m2ha              | 0.497 |      0.771 |  11.485 |     16.186 |      1079 |      369 |
-| neon_vst  | naip_r11.3m      | basal_area   | snag_ba_m2ha              | 0.157 |      0.598 |   3.691 |      4.019 |      1079 |      369 |
-| neon_vst  | naip_r11.3m      | size_density | live_tree_density_per_ha  | 0.47  |      0.709 | 231.725 |    318.368 |      1079 |      369 |
-| neon_vst  | naip_r11.3m      | size_density | qmd_cm                    | 0.187 |      0.489 |   9.484 |     10.518 |       728 |      235 |
-| neon_vst  | naip_r11.3m      | size_density | large_tree_density_per_ha | 0.192 |      0.529 |  23.106 |     25.703 |      1079 |      369 |
-| neon_vst  | naip_r11.3m      | size_density | ba_gini                   | 0.138 |      0.38  |   0.118 |      0.127 |       683 |      223 |
-| neon_vst  | naip_r11.3m      | understory   | small_stem_density_log    | 0.269 |      0.421 |   2.996 |      3.504 |      1073 |      369 |
-| neon_vst  | naip_r11.3m      | height       | top_height_m              | 0.442 |      0.712 |   5.268 |      7.052 |       793 |      217 |
-| neon_vst  | naip_r11.3m      | height       | max_height_m              | 0.547 |      0.777 |   5.422 |      8.06  |       793 |      217 |
-| neon_vst  | naip_r11.3m      | height       | lorey_height_m            | 0.463 |      0.741 |   5.15  |      7.028 |       711 |      203 |
-| neon_vst  | naip_r11.3m      | height       | height_sd_m               | 0.417 |      0.721 |   2.201 |      2.882 |       668 |      190 |
+| neon_vst  | naip_s20m        | basal_area   | live_ba_m2ha              | 0.495 |      0.771 |  11.499 |     16.186 |      1079 |      369 |
+| neon_vst  | naip_s20m        | basal_area   | snag_ba_m2ha              | 0.157 |      0.598 |   3.69  |      4.019 |      1079 |      369 |
+| neon_vst  | naip_s20m        | size_density | live_tree_density_per_ha  | 0.471 |      0.71  | 231.514 |    318.368 |      1079 |      369 |
+| neon_vst  | naip_s20m        | size_density | qmd_cm                    | 0.188 |      0.492 |   9.478 |     10.518 |       728 |      235 |
+| neon_vst  | naip_s20m        | size_density | large_tree_density_per_ha | 0.192 |      0.528 |  23.102 |     25.703 |      1079 |      369 |
+| neon_vst  | naip_s20m        | size_density | ba_gini                   | 0.136 |      0.382 |   0.118 |      0.127 |       683 |      223 |
+| neon_vst  | naip_s20m        | understory   | small_stem_density_log    | 0.269 |      0.422 |   2.995 |      3.504 |      1073 |      369 |
+| neon_vst  | naip_s20m        | height       | top_height_m              | 0.442 |      0.713 |   5.267 |      7.052 |       793 |      217 |
+| neon_vst  | naip_s20m        | height       | max_height_m              | 0.548 |      0.779 |   5.419 |      8.06  |       793 |      217 |
+| neon_vst  | naip_s20m        | height       | lorey_height_m            | 0.465 |      0.74  |   5.142 |      7.028 |       711 |      203 |
+| neon_vst  | naip_s20m        | height       | height_sd_m               | 0.416 |      0.719 |   2.201 |      2.882 |       668 |      190 |
 | pnw_cms   | naip_r11.3-17.9m | basal_area   | live_ba_m2ha              | 0.285 |      0.577 |  33.346 |     39.445 |       938 |      640 |
 | pnw_cms   | naip_r11.3-17.9m | basal_area   | snag_ba_m2ha              | 0.02  |      0.29  |  12.117 |     12.242 |       938 |      640 |
 | pnw_cms   | naip_r11.3-17.9m | composition  | conifer_ba_fraction       | 0.137 |      0.535 |   0.217 |      0.233 |       912 |      611 |

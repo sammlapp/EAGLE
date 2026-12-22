@@ -7,105 +7,97 @@ open questions, results and the dated log. Newest first in each log.
 
 ## Open questions for the user
 
-- **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); VegBench and
-  LFRDB have no plot size in the eval table (raw files not on Delta).  
-
-- **Tiling vs capping for BBS (150 m) and SatBird (300 m)** in a later run (proposal below); this run caps at 100 m.
-- **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
-  location); the *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task
-  (12,934 rows) and are stale until the final full probes.
+- **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); **VegBench** and  
+**LFRDB** have no plot size in the eval table (raw files not on Delta).  
+- **Tiling vs capping** for BBS (150 m) and SatBird (300 m) in a later run (proposal below); this run caps at 100 m.
 
 Dec 21 2026 notes
 
-- Sara's suggestion: simpler location only baseline: just k nearest neighbors from the training set
-- Does our 'location' baseline also provide elevation? I think it probably should.
 - Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
-- NEON structural tasks - haven't run on AOP lidar yet, but have light-probing results on 3DEP lidar. Inspect them.
-- inspect VegBench and LFRDB for variable plot size option
 
 ## Next steps
 
-- **Square footprints (`neon_vst` s20, `nlcd` s30; code committed 2026-12-21).** Jobs: lidR 25554751, ForPT 25554752, Clay NAIP
-  25554834, then light probes 25554835 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554836 (the three nlcd
-  tasks). When done:
-  a. Check row counts (as many rows in `s20` / `s30` as the disc had: 1,578 / 875 per lidar set), commit `results/`.
-  b. **Remove the superseded disc data** (user, 2026-12-21: no stale circular data for square tasks). Only after a, and only
-     (site, footprint) pairs no task wants (`tasks.lidar_site_footprints`), because folders are shared:
-     `forpt/r11.3_z`, `lidr_stdmetrics/r11.3`: the 1,578 neon_vst rows of 1,883 (305 belong to pnw_cms / ofo_trees: keep);
-     `forpt/r15_z`, `lidr_stdmetrics/r15`: all 875 rows (nlcd only), so the whole folders;
-     Clay NAIP: the pooled tables are rewritten by 25554834; the partial sums (`$WORK/benchmarking/naip_clay/partial`)
-     still hold the disc sums of both tasks. Also copies of the features dir on other machines (Mac `~/EAGLE_features`).
-     Older leftovers of the same kind, not from this change: r50 (ForPT 9,951 rows, lidR 8,895), r30 (78 each).
-  c. NEON AOP features (step below) use s20, not r11.3.
-  d. Choose the footprint of `nps_vmi` (table in the decision below); re-tune the neon_vst light l2 only if targets change.
+- knn location-baseline (w/elevation)
+- **Square footprints (`neon_vst` s20, `nlcd` s30; code committed 2026-12-21).** Jobs: lidR 25554751, ForPT 25554752, Clay NAIP  
+25554834, then light probes 25554835 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554836 (the three nlcd  
+tasks). When done:  
+a. Check row counts (as many rows in `s20` / `s30` as the disc had: 1,578 / 875 per lidar set), commit `results/`.  
+b. **Remove the superseded disc data** (user, 2026-12-21: no stale circular data for square tasks). Only after a, and only  
+   (site, footprint) pairs no task wants (`tasks.lidar_site_footprints`), because folders are shared:  
+   `forpt/r11.3_z`, `lidr_stdmetrics/r11.3`: the 1,578 neon_vst rows of 1,883 (305 belong to pnw_cms / ofo_trees: keep);  
+   `forpt/r15_z`, `lidr_stdmetrics/r15`: all 875 rows (nlcd only), so the whole folders;  
+   Clay NAIP: the pooled tables are rewritten by 25554834; the partial sums (`$WORK/benchmarking/naip_clay/partial`)  
+   still hold the disc sums of both tasks. Also copies of the features dir on other machines (Mac `~/EAGLE_features`).  
+   Older leftovers of the same kind, not from this change: r50 (ForPT 9,951 rows, lidR 8,895), r30 (78 each).  
+c. NEON AOP features (step below) use s20, not r11.3.  
+d. Choose the footprint of `nps_vmi` (table in the decision below); re-tune the neon_vst light l2 only if targets change.
 
-0000. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products
-      (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).
-      Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes
-      3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the
-      eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]
-00. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,
-    light l2 = 1). 3DEP fallback adopted and **done** 2026-12-21 (decision above): features for the 100 moved units (jobs
-    25548403-10, AEF directly; 03b found no new empty disc, min 770 points), light probes 25548450 committed. Lidar
-    features now for 1,578 of 1,582 units. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps
-    and decisions: `data_cleaning/neon_vst/README.md`. Remaining, in order:
-    a. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features
-       (lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).
-    b. AOP light probes, compared with 3DEP on the same units (AOP leaf-on vs 3DEP's mixed leaf state, and denser AOP;
-       first-return density median 5.8 pts/m2). Also decide whether the 356 "aop_only" units (sites without 3DEP, e.g.
-       ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report completely separate results from the 3DEP results, and the task will include all sites with AOP tiles. 
+0. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products  
+(e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).  
+Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes  
+3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the  
+eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]  
+   - *RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack  
+   of presence records): rerun 01-04, features for changed units and the probes when it is out.
+1. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,  
+light l2 = 1). 3DEP fallback adopted and **done** 2026-12-21 (decision above): features for the 100 moved units (jobs  
+25548403-10, AEF directly; 03b found no new empty disc, min 770 points), light probes 25548450 committed. Lidar  
+features now for 1,578 of 1,582 units. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps  
+and decisions: `data_cleaning/neon_vst/README.md`. Remaining, in order:  
+a. Let the lidR / ForPT scripts read the AOP cache + site ids (`derived/aop_sites.parquet`), compute r11.3 features  
+(lidR, ForPT) for both lidar sets (1,692 "3dep" + 356 "aop_only" units).  
+b. AOP light probes, compared with 3DEP on the same units (AOP leaf-on vs 3DEP's mixed leaf state, and denser AOP;  
+first-return density median 5.8 pts/m2). Also decide whether the 356 "aop_only" units (sites without 3DEP, e.g.  
+ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report completely separate results from the 3DEP results, and the task will include all sites with AOP tiles. 
 
-    **Open decisions (user):**
-    - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or
-      pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for
-      sites with few units (< ~20) and a choice of per-site vs pooled scoring. Has to be per-site to evaluate the real world use case: label a few of my plots with ground-truth, use lidar across my study area. We can limit the investigation to sites with >=20 plots, how many is that? The plots can be randomly rather than spatially split, as this fits with the idea of within-study-area interpolation. 
-    - *AGB* (deferred 2026-12-17): needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees;
-      would also give a biomass target comparable with other datasets.
-    - *RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack
-      of presence records): rerun 01-04, features for changed units and the probes when it is out.
-    - *Full (CV) probes* once the table is final.
-    - *Repeat visits*: now one event per unit (closest to 3DEP); raw repeats kept, could become extra rows grouped by unit
-      in the split (user: revisit later).
-    - Later / future work (user notes): square tiles as well as discs (units are 20 x 20 m squares scored as 11.3 m discs);
-      a tree-level task from the mapped stems (height, crown diameter, live/dead; positions +-0.8 m); more plot targets
-      (canopy cover and gap size, vertical profile, downed woody debris from DP1.10014 + DP1.10010, cover by growth form
-      from DP1.10058, LAI from hemispherical photos); screening disturbance between survey and flight; NEON RGB
-      (`has_rgb` recorded); re-check 3DEP availability for the 9 sites without EPT coverage before publication (with
-      step 0000).
-0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new
-   table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:
-   cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);
-   Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every
-   model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m), except the committed `+loc` runs
-   (AEF, NAIP: 8 targets).
-0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:
-   full probes of both (the full OFO results still use old tables).
-1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full
-   probes (none run for lidR), then gradient boosting.
-1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data
-   are final (the committed `results/forpt+loc/` is partial: no blm_aim / ofo_trees); light gains exist for all sets (2b). Then AEF + lidar the same way
-   (`--base`, not written yet).
-2. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,
-   same config, same numbers). lidR light with blm_aim r22.9: **done** (24782604/05, 2026-11-30 03:26; committed
-   afe3162; other tasks' numbers unchanged). Light table complete.
-2a. **OFO light l2 tuning: done 2026-12-17.** The 2026-11-30 retune (job 24806293) result had stayed in a git stash;
-   `light_l2.yaml` (now tracked) has ofo_trees 10 and neon_vst 1; ofo_trees light probes rerun for every set and
-   spliced (`16_splice_task_results.py`). Results section updated.
-2b. **Light gain beyond location done 2026-11-30** (interactive GPU job 24805434; Results). Full-probe gains for
-   forpt / lidR still open (1b); with final data, rerun the full `--with-location` probes for every model.
-3. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading
-   r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` can be deleted
-   (not deleted yet).
-3b. **Data audit follow-ups (2026-11-30, log below)**: SatBird USA summer **ingested** (eval table in
-   `datasets/SATBIRD_USA_summer_eval/`, on HF), **registered** as `satbird_summer` / task `satbird_summer_occupancy`
-   (benchmark only: no in-training `eval_tasks` entry, user 2026-11-30). **Features all done** (checked 2026-12-18):
-   cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 cookies), ForPT 24805579 (59,825/59,827,
-   finished 2026-12-02), AEF 2026-11-30. **Light probes done 2026-12-21** (job 25546717, all models, +location; Results).
-   Full probes not run. BBS and butterflies
-   notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
-4. AlphaEarth diagnostics (plan at the end): deferred (user, 2026-11-29: not now).
-5. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),
-   AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
+   **Open decisions (user):**
+   - *Within-site split task* (user asked for it, not defined): split plots within each site, train/eval per site (or  
+   pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for  
+   sites with few units (< ~20) and a choice of per-site vs pooled scoring.  
+   Answer: The task has to be per-site to evaluate the real world use case: label a few of my plots with ground-truth, use lidar across my study area. We can limit the investigation to sites with >=20 plots, how many is that? The plots can be randomly rather than spatially split, as this fits with the idea of within-study-area interpolation/extrapolation. 
+   - 
+   - Later / future work (user notes): square tiles as well as discs (units are 20 x 20 m squares scored as 11.3 m discs);  
+   a tree-level task from the mapped stems (height, crown diameter, live/dead; positions +-0.8 m); more plot targets  
+   (canopy cover and gap size, vertical profile, downed woody debris from DP1.10014 + DP1.10010, cover by growth form  
+   from DP1.10058, LAI from hemispherical photos); screening disturbance between survey and flight; NEON RGB  
+   (`has_rgb` recorded); re-check 3DEP availability for the 9 sites without EPT coverage before publication (with  
+   step 0000). Consider including repeated visits as separate surveys.
+2. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new  
+table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:  
+cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);  
+Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every  
+model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m), except the committed `+loc` runs  
+(AEF, NAIP: 8 targets).  
+0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:  
+full probes of both (the full OFO results still use old tables).
+3. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full  
+probes (none run for lidR), then gradient boosting.  
+1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data  
+are final (the committed `results/forpt+loc/` is partial: no blm_aim / ofo_trees); light gains exist for all sets (2b). Then AEF + lidar the same way  
+(`--base`, not written yet).
+4. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,  
+same config, same numbers). lidR light with blm_aim r22.9: **done** (24782604/05, 2026-11-30 03:26; committed  
+afe3162; other tasks' numbers unchanged). Light table complete.  
+2a. **OFO light l2 tuning: done 2026-12-17.** The 2026-11-30 retune (job 24806293) result had stayed in a git stash;  
+`light_l2.yaml` (now tracked) has ofo_trees 10 and neon_vst 1; ofo_trees light probes rerun for every set and  
+spliced (`16_splice_task_results.py`). Results section updated.  
+2b. **Light gain beyond location done 2026-11-30** (interactive GPU job 24805434; Results). Full-probe gains for  
+forpt / lidR still open (1b); with final data, rerun the full `--with-location` probes for every model.
+5. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading  
+r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` can be deleted  
+(not deleted yet).  
+3b. **Data audit follow-ups (2026-11-30, log below)**: SatBird USA summer **ingested** (eval table in  
+`datasets/SATBIRD_USA_summer_eval/`, on HF), **registered** as `satbird_summer` / task `satbird_summer_occupancy`  
+(benchmark only: no in-training `eval_tasks` entry, user 2026-11-30). **Features all done** (checked 2026-12-18):  
+cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 cookies), ForPT 24805579 (59,825/59,827,  
+finished 2026-12-02), AEF 2026-11-30. **Light probes done 2026-12-21** (job 25546717, all models, +location; Results).  
+Full probes not run. BBS and butterflies  
+notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
+6. **Rerun full probes on versioned benchmark** the BBS *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task (12,934 rows) and are stale until the final full probes.
+7. AlphaEarth diagnostics (plan at the end): deferred (user, 2026-11-29: not now).
+8. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),  
+AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
+9. *AGB* (deferred 2026-12-17) on forest structure datasets (NEON VST, OFO, & PNW CMS): would needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees; check what was used in the original studies if anything. NEON: check what was used when creating ABG data products; PNW CMS paper has biomass calculations from allometry -> lidar model -> regional model from satellite imagery.
 
 ## Decisions (user)
 
@@ -127,83 +119,78 @@ Dec 21 2026 notes
 
   Raw NAIP with an image model (DINOv3-sat, planned): do not crop the image to the plot (20 m is 20-33 px, 1-2 patches of 16 px).
   Proposal: a fixed larger north-up image at fixed resolution, patch tokens averaged by their overlap with the footprint.
-- **NEON 3DEP fallback (2026-12-21, user):** neon_vst units whose 3DEP disc is empty take the next product / survey within
-  +-3 y (`03_match_lidar.py` + `03b_disc_check.py`; `eagle_als.match.footprint_candidates`, opt-in). 100 units moved (64 to
-  another survey), 4 left without lidar; table 1,582 units. Only neon_vst: `match_3dep` and the other tasks are unchanged.
-
-- **NEON small-stem density log only (2026-12-21, user):** `small_stem_density_per_ha` dropped as a target, `small_stem_density_log`
-  kept (the log target shows the signal); neon_vst now has 11 targets. Light probes rerun (job 25546499).
-
-- **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live
-  trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).
-  Species count dropped. StJoe dropped (0.56 pts/m2, no return numbers). Test share 0.41 and the unstated datum accepted.
-- **PNW CMS dominant species (2026-12-21, user):** task `pnw_cms_species` = single species with >= 60% of live basal area; mixed plots
-  ignored; scored with all classes and with classes >= 20 in train and test, as the other datasets.
+- **NEON 3DEP fallback (2026-12-21, user):** neon_vst units whose 3DEP disc is empty take the next product / survey within  
++-3 y (`03_match_lidar.py` + `03b_disc_check.py`; `eagle_als.match.footprint_candidates`, opt-in). 100 units moved (64 to  
+another survey), 4 left without lidar; table 1,582 units. Only neon_vst: `match_3dep` and the other tasks are unchanged.
+- **NEON small-stem density log only (2026-12-21, user):** `small_stem_density_per_ha` dropped as a target, `small_stem_density_log`  
+kept (the log target shows the signal); neon_vst now has 11 targets. Light probes rerun (job 25546499).
+- **Measured targets, not modeled ones (2026-12-21, user):** imputed heights dropped from pnw_cms. Height targets need >= 90% of the live  
+trees measured; FremontWinemaNF has none, because its provider mixed in predicted heights (Claude's application of the rule).  
+Species count dropped. StJoe dropped (0.56 pts/m2, no return numbers). Test share 0.41 and the unstated datum accepted.
+- **PNW CMS dominant species (2026-12-21, user):** task `pnw_cms_species` = single species with >= 60% of live basal area; mixed plots  
+ignored; scored with all classes and with classes >= 20 in train and test, as the other datasets.
 - **OFO split (2026-12-21, user):** OFO's published split kept, although 8 Eshom2020 test plots are 300-500 m from a train plot.
-- **OFO survey unit (2026-12-21, user; replaces 2026-11-29):** each plot's largest inscribed disc at its centre, 11-30 m; trees and
-  metrics recomputed in it.
-
-- **Radius per plot (2026-12-21, user):** a table may give each row its own analysis radius (registry `radius_col`, column
-  `radius_m`, rounded to 0.1 m); lidR, ForPT and NAIP use it, `Task.df.radius_m` carries it. Tables without it keep one
-  radius. Extends the 2026-11-12 decision below. First user: `pnw_cms` (11.3-17.9 m).
-
-- **Targets changed (2026-12-18, user):** `dead_ba_fraction` dropped from neon_vst (now 12 targets) and pnw_cms (redundant
-  with snag basal area); conifer and hardwood basal area replaced by `conifer_ba_fraction` (own group `composition`) in
-  ofo_trees (now 7 targets) and pnw_cms (11). Light probes of both registered tasks rerun as job 25483788
-  (`light_task_delta.sbatch neon_vst ofo_trees`); **until its results are committed, the neon_vst and ofo_trees numbers
-  below use the old targets (13 and 8)**. The light l2 values (1 and 10) were tuned on the old targets and kept.
-- **PNW CMS imagery years (2026-12-18):** evaluate AlphaEarth and NAIP although most surveys predate them; record the gap
-  distribution and median (AlphaEarth: median 7 y, range 0-15 y; NAIP after extraction) and quote them with the scores.
-
-- **Light l2 per task for small tables** (2026-11-30): the user asked to tune ofo_trees' l2 and use it in the light
-  probe: one value for all feature sets, chosen on train rows (3-fold CV x 5 seeds; minimizes the mean shortfall from
-  each feature set's own best l2, over location, each set alone and location + each set). Stored in
-  `scripts/baseline_eval/light_l2.yaml`, read by `probes.light_l2`; other tasks stay at 1e-2.
-- **Light probe while data change** (2026-11-29): until tasks and features are final, probe with `02_linear_probe.py
-  --light`: one fit at a fixed l2 = 1e-2 (no CV), all classes (min_count 1). Features only by default; the user asked
-  for the light gain beyond location on 2026-11-30 (`--light --with-location` -> `results/light/<model>+loc/`).
-  Results in `results/light/<model>/` and `results/light/summary.md`. The full probe (CV over 8 penalties, both class
-  sets, gain beyond location) is for the final numbers.
-
-- **OFO survey unit (2026-11-29):** one standardized 30 m disc per plot at the plot centre, metrics from the stem-mapped
-  trees inside it; plots that cannot hold the disc are dropped. Consistent with the other tasks and removes the
-  instability of tiny plots; whole-plot footprints may be considered later. Targets (trees >= 25.4 cm DBH): live,
-  snag, conifer and hardwood basal area; QMD; large-tree (> 75 cm) and live-tree density; top height.
-
-- **Radius (2026-11-12):** one radius per task for every area-based feature set (point-only ones, AEF centre pixel
-  and location/SatCLIP, excepted), following the task's `radius` in `datasets/registry.yaml`; tables without one use
-  the documented 50 m default.
-- **Lidar capped at 100 m for this evaluation run (2026-11-12):** ForPT and lidR features use each task's registry
-  radius capped at the cached cookie's 100 m (`eagle_bench.tasks.lidar_radius`): nlcd 15 m; nps_vmi, ofo_trees 30 m;
-  lfrdb, vegbench, butterflies, blm_aim 50 m (default); snapshot_usa 100 m; **bbs 100 m (registry 150 m) and
-  satbird_winter 100 m (registry 300 m) are capped**, so on those two tasks lidar sees a smaller area than Clay NAIP.
-  Features are computed from the points in the disc only (crop, then embed / compute metrics). Output dirs per radius
-  (`r15`, `r30`, `r50`, `r100`); the probe picks each task's with `--embeddings '<dir>/r{radius}...'`.
-- **One linear probe for everything (2026-11-12):** `eagle_als.linear_probe`, a single torch `nn.Linear` on standardized
-  features, full-batch L-BFGS from zero weights; class-balanced softmax (multiclass), per-target sigmoid BCE
-  (multilabel), squared error on standardized targets (regression); NaN labels masked; `l2/2 ||W||^2` with l2 from
-  1e2 to 1e-5 chosen by 3-fold CV on train (balanced accuracy / mean AUROC / mean R2). Consistency across experiments
-  matters more than matching sklearn. Used by the benchmark (`eagle_bench.probes`) and the pre-training evaluation
-  (`eagle_als.probe`, `probe_table`). Synthetic check vs sklearn: bal. acc. 0.510 vs 0.506, AUROC 0.925 vs 0.925,
-  R2 0.962 vs 0.962.
-- **Lidar derived metrics (2026-11-10):** `lidR::stdmetrics` (Roussel et al. 2020) on height above ground in the
-  analysis disc, with and without a few terrain metrics (elevation, slope, aspect from ground points; TWI from a
-  provider). No intensity, no GEDI simulation. Probes: linear and gradient boosting. `lidRmetrics` (Tompalski et al.)
-  is a later candidate. Reason: standard feature sets over custom code.
-- **lidR probe features (2026-11-29):** the stored lidR features include 13 intensity metrics (`i*`), `n` and `area`
-  (`lidr_metrics.R` passes Intensity to `stdmetrics`). They are excluded at probe time, since intensity is uncalibrated
-  across 3DEP collections and `n` mostly measures pulse density; no recompute. With terrain:
-  `--exclude "^i|^n$|^area$"`; without: `--exclude "^i|^n$|^area$|^terrain_|^n_ground$"`. That leaves 41 stdmetrics
-  (+ 8 terrain columns).
-- **NAIP imagery (2026-11-11):** Clay v1.5 NAIP embeddings, averaged over a disc of the task's radius; nothing but the
-  pooled vector per point is stored. DINOv3-Sat is a possible later option.
-- **Official implementations (2026-11-11):** use the authors' code (ForPT, SatCLIP), cloned or installed outside the
-  repo, rather than re-implementations.
+- **OFO survey unit (2026-12-21, user; replaces 2026-11-29):** each plot's largest inscribed disc at its centre, 11-30 m; trees and  
+metrics recomputed in it.
+- **Radius per plot (2026-12-21, user):** a table may give each row its own analysis radius (registry `radius_col`, column  
+`radius_m`, rounded to 0.1 m); lidR, ForPT and NAIP use it, `Task.df.radius_m` carries it. Tables without it keep one  
+radius. Extends the 2026-11-12 decision below. First user: `pnw_cms` (11.3-17.9 m).
+- **Targets changed (2026-12-18, user):** `dead_ba_fraction` dropped from neon_vst (now 12 targets) and pnw_cms (redundant  
+with snag basal area); conifer and hardwood basal area replaced by `conifer_ba_fraction` (own group `composition`) in  
+ofo_trees (now 7 targets) and pnw_cms (11). Light probes of both registered tasks rerun as job 25483788  
+(`light_task_delta.sbatch neon_vst ofo_trees`); **until its results are committed, the neon_vst and ofo_trees numbers**  
+**below use the old targets (13 and 8)**. The light l2 values (1 and 10) were tuned on the old targets and kept.
+- **PNW CMS imagery years (2026-12-18):** evaluate AlphaEarth and NAIP although most surveys predate them; record the gap  
+distribution and median (AlphaEarth: median 7 y, range 0-15 y; NAIP after extraction) and quote them with the scores.
+- **Light l2 per task for small tables** (2026-11-30): the user asked to tune ofo_trees' l2 and use it in the light  
+probe: one value for all feature sets, chosen on train rows (3-fold CV x 5 seeds; minimizes the mean shortfall from  
+each feature set's own best l2, over location, each set alone and location + each set). Stored in  
+`scripts/baseline_eval/light_l2.yaml`, read by `probes.light_l2`; other tasks stay at 1e-2.
+- **Light probe while data change** (2026-11-29): until tasks and features are final, probe with `02_linear_probe.py --light`: one fit at a fixed l2 = 1e-2 (no CV), all classes (min_count 1). Features only by default; the user asked  
+for the light gain beyond location on 2026-11-30 (`--light --with-location` -> `results/light/<model>+loc/`).  
+Results in `results/light/<model>/` and `results/light/summary.md`. The full probe (CV over 8 penalties, both class  
+sets, gain beyond location) is for the final numbers.
+- **OFO survey unit (2026-11-29):** one standardized 30 m disc per plot at the plot centre, metrics from the stem-mapped  
+trees inside it; plots that cannot hold the disc are dropped. Consistent with the other tasks and removes the  
+instability of tiny plots; whole-plot footprints may be considered later. Targets (trees >= 25.4 cm DBH): live,  
+snag, conifer and hardwood basal area; QMD; large-tree (> 75 cm) and live-tree density; top height.
+- **Radius (2026-11-12):** one radius per task for every area-based feature set (point-only ones, AEF centre pixel  
+and location/SatCLIP, excepted), following the task's `radius` in `datasets/registry.yaml`; tables without one use  
+the documented 50 m default.
+- **Lidar capped at 100 m for this evaluation run (2026-11-12):** ForPT and lidR features use each task's registry  
+radius capped at the cached cookie's 100 m (`eagle_bench.tasks.lidar_radius`): nlcd 15 m; nps_vmi, ofo_trees 30 m;  
+lfrdb, vegbench, butterflies, blm_aim 50 m (default); snapshot_usa 100 m; **bbs 100 m (registry 150 m) and**  
+**satbird_winter 100 m (registry 300 m) are capped**, so on those two tasks lidar sees a smaller area than Clay NAIP.  
+Features are computed from the points in the disc only (crop, then embed / compute metrics). Output dirs per radius  
+(`r15`, `r30`, `r50`, `r100`); the probe picks each task's with `--embeddings '<dir>/r{radius}...'`.
+- **One linear probe for everything (2026-11-12):** `eagle_als.linear_probe`, a single torch `nn.Linear` on standardized  
+features, full-batch L-BFGS from zero weights; class-balanced softmax (multiclass), per-target sigmoid BCE  
+(multilabel), squared error on standardized targets (regression); NaN labels masked; `l2/2 ||W||^2` with l2 from  
+1e2 to 1e-5 chosen by 3-fold CV on train (balanced accuracy / mean AUROC / mean R2). Consistency across experiments  
+matters more than matching sklearn. Used by the benchmark (`eagle_bench.probes`) and the pre-training evaluation  
+(`eagle_als.probe`, `probe_table`). Synthetic check vs sklearn: bal. acc. 0.510 vs 0.506, AUROC 0.925 vs 0.925,  
+R2 0.962 vs 0.962.
+- **Lidar derived metrics (2026-11-10):** `lidR::stdmetrics` (Roussel et al. 2020) on height above ground in the  
+analysis disc, with and without a few terrain metrics (elevation, slope, aspect from ground points; TWI from a  
+provider). No intensity, no GEDI simulation. Probes: linear and gradient boosting. `lidRmetrics` (Tompalski et al.)  
+is a later candidate. Reason: standard feature sets over custom code.
+- **lidR probe features (2026-11-29):** the stored lidR features include 13 intensity metrics (`i*`), `n` and `area`  
+(`lidr_metrics.R` passes Intensity to `stdmetrics`). They are excluded at probe time, since intensity is uncalibrated  
+across 3DEP collections and `n` mostly measures pulse density; no recompute. With terrain:  
+`--exclude "^i|^n$|^area$"`; without: `--exclude "^i|^n$|^area$|^terrain_|^n_ground$"`. That leaves 41 stdmetrics  
+(+ 8 terrain columns).
+- **NAIP imagery (2026-11-11):** Clay v1.5 NAIP embeddings, averaged over a disc of the task's radius; nothing but the  
+pooled vector per point is stored. DINOv3-Sat is a possible later option.
+- **Official implementations (2026-11-11):** use the authors' code (ForPT, SatCLIP), cloned or installed outside the  
+repo, rather than re-implementations.
 - **Sites at collection edges (2026-11-12):** accepted and documented, not rematched (see Known data issues).
-- **BLM AIM targets and reporting (2026-11-28):** 8 targets in 3 groups, chosen in `data_cleaning/blm_aim/targets.yaml`:
-  cover_gap (TotalFoliarCover, AH_ShrubCover, AH_SagebrushCover, GapCover > 1 m), height (Hgt_Woody, Hgt_Shrub,
-  Hgt_Herbaceous), richness (NumSpp_Total). Reported per target and as mean R2 per group (`r2__<group>`), never one mean
-  over all targets. Radius 22.9 m = the plot radius. The PSU split is kept.
+- **BLM AIM targets and reporting (2026-11-28):** 8 targets in 3 groups, chosen in `data_cleaning/blm_aim/targets.yaml`:  
+cover_gap (TotalFoliarCover, AH_ShrubCover, AH_SagebrushCover, GapCover > 1 m), height (Hgt_Woody, Hgt_Shrub,  
+Hgt_Herbaceous), richness (NumSpp_Total). Reported per target and as mean R2 per group (`r2__<group>`), never one mean  
+over all targets. Radius 22.9 m = the plot radius. The PSU split is kept.
+- **BBS now one row per route (2026-12-01)**: `bbs_occurrence` rows in the *light* tables are updated (light, with and without
+
+location);
 
 ## Proposal: lidar embeddings for radii above 100 m (Claude, 2026-11-12, for review)
 
