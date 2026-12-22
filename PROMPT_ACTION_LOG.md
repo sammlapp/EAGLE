@@ -1366,4 +1366,4 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 - Prompt: what changes if square plots are allowed next to circular ones; then: use `s20` keys, record the angle, choose the
   footprint per plot type from what the labels cover, migrate for correctness, plan the removal of superseded disc data.
 - Actions: `eagle_als.footprint`, registry `shape` / `side` / `rotation_col`, all feature and probe scripts; neon_vst (s20) and nlcd
-  (s30, turned) converted; jobs 25554751-55 (features, light and full probes); removal plan in the working doc.
+  (s30, turned) converted; jobs 25554751, 25554752, 25554834, 25554835, 25554836 (features, light and full probes); removal plan in the working doc.

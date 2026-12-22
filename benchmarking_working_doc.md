@@ -26,14 +26,14 @@ Dec 21 2026 notes
 ## Next steps
 
 - **Square footprints (`neon_vst` s20, `nlcd` s30; code committed 2026-12-21).** Jobs: lidR 25554751, ForPT 25554752, Clay NAIP
-  25554753, then light probes 25554754 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554755 (the three nlcd
+  25554834, then light probes 25554835 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554836 (the three nlcd
   tasks). When done:
   a. Check row counts (as many rows in `s20` / `s30` as the disc had: 1,578 / 875 per lidar set), commit `results/`.
   b. **Remove the superseded disc data** (user, 2026-12-21: no stale circular data for square tasks). Only after a, and only
      (site, footprint) pairs no task wants (`tasks.lidar_site_footprints`), because folders are shared:
      `forpt/r11.3_z`, `lidr_stdmetrics/r11.3`: the 1,578 neon_vst rows of 1,883 (305 belong to pnw_cms / ofo_trees: keep);
      `forpt/r15_z`, `lidr_stdmetrics/r15`: all 875 rows (nlcd only), so the whole folders;
-     Clay NAIP: the pooled tables are rewritten by 25554753; the partial sums (`$WORK/benchmarking/naip_clay/partial`)
+     Clay NAIP: the pooled tables are rewritten by 25554834; the partial sums (`$WORK/benchmarking/naip_clay/partial`)
      still hold the disc sums of both tasks. Also copies of the features dir on other machines (Mac `~/EAGLE_features`).
      Older leftovers of the same kind, not from this change: r50 (ForPT 9,951 rows, lidR 8,895), r30 (78 each).
   c. NEON AOP features (step below) use s20, not r11.3.
