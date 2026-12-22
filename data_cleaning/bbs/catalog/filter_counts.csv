@@ -1,0 +1,6 @@
+step,n_routes,n_surveys,dropped_routes,dropped_surveys
+1. surveyed routes,5123,86503,0,0
+2. acceptable weather at the start of the run,5123,86176,0,327
+3. covered by a 3DEP footprint with a collection year,3443,62546,1680,23630
+4. survey within 3 years of the lidar,2923,13809,520,48737
+5. usable lidar (cookie with >= 1000 points),2813,13295,110,514

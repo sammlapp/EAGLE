@@ -122,8 +122,8 @@ bbs:
   year: year
   id: RouteID
   split: {col: test_split, test: true}
-  source_crs: "Latitude/Longitude of Routes.csv (BBS route start)"
-  crs_status: assumed
+  source_crs: "NAD83 lat/lon of the route start (Routes.csv), stated in the release metadata; used as WGS84"
+  crs_status: verified
   notes: one row per route; labels pool all survey years (+/-3 of the lidar), year = rounded mean survey year, collection_year_AWS = lidar year
   radius: 150
 

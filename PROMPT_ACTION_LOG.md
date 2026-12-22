@@ -1380,3 +1380,13 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 
 - Prompt: write the spatial hold-out experiment, results and interpretation in a separate markdown in the benchmarking directory.
 - Actions: `scripts/baseline_eval/SPATIAL_HOLDOUT.md`, reproducible with `18_spatial_holdout_check.py`; working doc section replaced by a pointer.
+
+## 2026-12-22 (Delta): dataset conformance review, BBS ingestion scripts
+
+- Prompt: which ingested datasets lack scripts, READMEs or the target format; then write the BBS scripts that build the eval task
+  from the parquet files.
+- Actions: `data_cleaning/bbs/00_download.py`, `01_convert_to_parquet.py` (user's script, made runnable), `02_match_lidar.py`, `03_export.py`,
+  `catalog/`, figures, READMEs; `check_lidar_sources.py` bbs preset; registry CRS verified; eval table rebuilt with the corrected 3DEP
+  years (2,788 -> 2,813 routes). Features and probes not rerun.
+- Follow-up prompt: filter BBS surveys on weather only (first stop only). Added `bad_start_weather` to `02_match_lidar.py`; table rebuilt
+  (33 surveys fewer, same 2,813 routes).

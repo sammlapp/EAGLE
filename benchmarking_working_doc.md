@@ -49,8 +49,7 @@ ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report 
    from DP1.10058, LAI from hemispherical photos); screening disturbance between survey and flight; NEON RGB  
    (`has_rgb` recorded); re-check 3DEP availability for the 9 sites without EPT coverage before publication (with  
    step 0000). Consider including repeated visits as separate surveys.
-
-0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new  
+1. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new  
 table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:  
 cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);  
 Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every  
@@ -58,12 +57,12 @@ model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m)
 (AEF, NAIP: 8 targets).  
 0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:  
 full probes of both (the full OFO results still use old tables).
-1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full  
+2. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full  
 probes (none run for lidR), then gradient boosting.  
 1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data  
 are final (the committed `results/forpt+loc/` is partial: no blm_aim / ofo_trees); light gains exist for all sets (2b). Then AEF + lidar the same way  
 (`--base`, not written yet).
-2. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,  
+3. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,  
 same config, same numbers). lidR light with blm_aim r22.9: **done** (24782604/05, 2026-11-30 03:26; committed  
 afe3162; other tasks' numbers unchanged). Light table complete.  
 2a. **OFO light l2 tuning: done 2026-12-17.** The 2026-11-30 retune (job 24806293) result had stayed in a git stash;  
@@ -71,7 +70,7 @@ afe3162; other tasks' numbers unchanged). Light table complete.
 spliced (`16_splice_task_results.py`). Results section updated.  
 2b. **Light gain beyond location done 2026-11-30** (interactive GPU job 24805434; Results). Full-probe gains for  
 forpt / lidR still open (1b); with final data, rerun the full `--with-location` probes for every model.
-3. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading  
+4. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading  
 r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` can be deleted  
 (not deleted yet).  
 3b. **Data audit follow-ups (2026-11-30, log below)**: SatBird USA summer **ingested** (eval table in  
@@ -80,25 +79,24 @@ r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/tras
 cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 cookies), ForPT 24805579 (59,825/59,827,  
 finished 2026-12-02), AEF 2026-11-30. **Light probes done 2026-12-21** (job 25546717, all models, +location; Results).  
 Full probes not run. BBS and butterflies  
-notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
-
-0. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),  
+notebook-to-script cleanups: BBS done 2026-12-22 (log); butterflies open. VegBench README written.
+5. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),  
 AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
-1. *AGB* (deferred 2026-12-17) on forest structure datasets (NEON VST, OFO, & PNW CMS): would needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees; check what was used in the original studies if anything. NEON: check what was used when creating ABG data products; PNW CMS paper has biomass calculations from allometry -> lidar model -> regional model from satellite imagery.
-2. Investigate performance of joint features, eg location + AEF + Lidar embedding
-3. Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
+6. *AGB* (deferred 2026-12-17) on forest structure datasets (NEON VST, OFO, & PNW CMS): would needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees; check what was used in the original studies if anything. NEON: check what was used when creating ABG data products; PNW CMS paper has biomass calculations from allometry -> lidar model -> regional model from satellite imagery.
+7. Investigate performance of joint features, eg location + elevation + AEF/SatClip + Lidar embedding
+8. Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
 
 ### For version 1.0 benchmark dataset and results:
 
-**Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`). Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes 3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables from this experiment; the leaf-on tests didn't work well and the results are not used elsewhere]
+**[Done Dec 22 2026]** Refresh the 3DEP registry (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`). Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes 3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables from this experiment; the leaf-on tests didn't work well and the results are not used elsewhere].
+
+- need to re-run all matching pipelines against the new registry
 
 *[when NEON 2027 released] refresh data using RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack of presence records): rerun 01-04, features for changed units and the probes when it is out.
 
 Re-run ingestion and feature extraction using finalized tasks (sets of included rows, square vs circle, radius/side length, angle of square)
 
-**Rerun full probes on versioned benchmark** Several tasks have out of date results on the full probes.
-
-the BBS *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task (12,934 rows) and are stale until the final full probes.
+**Rerun full probes on versioned benchmark** Several tasks have out of date results on the full probes. the BBS *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task (12,934 rows) and are stale until the final full probes.
 
 ## Decisions (user)
 
@@ -458,6 +456,22 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-22 (NCSA Delta): BBS ingestion scripted from the raw release, eval table rebuilt
+
+- `data_cleaning/bbs/00_download.py` ... `03_export.py` replace the notebooks and `01_route_table.py` (README there). Source: 2026 release,
+  doi 10.5066/P144YU3S; the converted parquets equal the previous ones. CRS verified (NAD 83, release metadata).
+- New table: 2,813 routes (1,400 train / 1,413 test), 445 species; 2,766 routes in common with the old one (+47, -22), no route
+  changed side. Reason: the old table used 3DEP collection years from before their correction; 697 of its 12,934 surveys (503 routes) were
+  > 3 years from the lidar. Checks: the new export code on the old route-years gives the old labels exactly; the new labels equal an
+  independent recount from the raw CSVs.
+- 63 usable cookies added to the shared cache (110 further sites are empty). **Next (user):** no BBS
+  probes yet. First redo the lidar matching of all datasets on the refreshed 3DEP registry, then features and probes. Until then the
+  `bbs_occurrence` scores are from the old table.
+- Decision (user): filter only on weather, and only at the start of the run, since only stop 1 is used (BBS's weather table on `StartWind` /
+  `StartSky`). 33 surveys dropped (13,295 left), no route lost, 22 labels changed from 1 to 0. Other BBS criteria are not applied.
+- Dataset conformance review (`DATASET_INGESTION.md`), still open: butterflies (no script, README or pooled table), LFRDB eval README
+  (counts of an older table: 6,742 vs 8,027 rows), NLCD ingestion README, NEON eval README, NPS VMI (catalog counts, column names).
 
 ### 2026-12-21 (NCSA Delta): nearest-neighbour location baseline
 

@@ -28,7 +28,7 @@ from eagle_als.sites import add_site_ids, read_table
 
 REPO = Path(__file__).resolve().parents[2]
 PRESETS = {
-    "bbs": dict(table=REPO / "datasets/BBS/BBS_train_test.parquet", lat_col="Latitude", lon_col="Longitude"),
+    "bbs": dict(table=REPO / "datasets/raw/BBS/derived/route_years.parquet", lat_col="lat", lon_col="lon"),
     "butterflies": dict(table=REPO / "datasets/butterflies/species_observations.csv", lat_col="lat", lon_col="lon"),
     "ofo": dict(table=REPO / "datasets/OFO_trees_eval/ofo_trees_eval.parquet", lat_col="lat", lon_col="lon"),
 }
