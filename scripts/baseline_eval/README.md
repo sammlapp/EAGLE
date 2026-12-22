@@ -239,6 +239,7 @@ the `satclip` package. Feature dirs must hold only `part_*.parquet` shards (lidR
   selectable). A "Gain over location" mode (when `<model>+loc/gains.csv` exist) shows per task the gain of location +
   features over location alone with its 95% interval; a click shows an interval plot and the location / features /
   both scores. Built by `12_results_html.py`, which `07_unified_summary.py` runs.
+- How much location signal the spatial hold-outs leave: [`SPATIAL_HOLDOUT.md`](SPATIAL_HOLDOUT.md) (`18_spatial_holdout_check.py`).
 - Combined table: [`results/summary.md`](results/summary.md): one row per task and rare-class setting, one column per
   feature set and radius.
 - Per feature set: `results/<model>/summary.md` (headline metrics, rows used, `n_no_embedding`), `summary.csv`, and

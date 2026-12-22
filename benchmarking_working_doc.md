@@ -299,46 +299,9 @@ Observations (light probe; not final numbers):
 
 ### Nearest-neighbour location baseline (2026-12-21)
 
-`location_knn1`, `location_knn10` (`06_location_baseline.py --knn K`): labels of the K nearest train rows in latitude, longitude and
-elevation (3DEP 10 m), each standardized on the train rows; no training, k fixed. Metric: bal_acc / mean AUROC / mean R2, all
-classes. "No elevation" and "random split" are one-off checks (not in `results/`). Random split = the task's `is_test` flags
-shuffled once over its rows (same sizes, seed 0), so the drop from it to the real split is what the hold-out removes; the scored class set can
-differ slightly between the two.
-
-| task | test-train distance, median / p90 (km) | RFF probe | k=1 | k=10 | k=1, no elevation | k=10, no elevation | k=1, random split | k=10, random split |
-|---|---|---|---|---|---|---|---|---|
-| nlcd | 53 / 123 | 0.188 | 0.153 | 0.199 | 0.160 | 0.195 | 0.217 | 0.222 |
-| nlcd_level1 | 53 / 123 | 0.271 | 0.261 | 0.286 | 0.250 | 0.270 | 0.313 | 0.317 |
-| nlcd_forest | 57 / 130 | 0.653 | 0.591 | 0.544 | 0.558 | 0.529 | 0.592 | 0.580 |
-| pnw_cms_species | 8 / 126 | 0.207 | 0.197 | 0.166 | 0.167 | 0.133 | 0.293 | 0.231 |
-| lfrdb_ecosys | 111 / 892 | 0.106 | 0.127 | 0.119 | 0.108 | 0.091 | 0.226 | 0.196 |
-| lfrdb_nvc_group | 111 / 892 | 0.114 | 0.124 | 0.095 | 0.111 | 0.085 | 0.226 | 0.183 |
-| nps_vmi_macrogroup | 10 / 187 | 0.173 | 0.213 | 0.167 | 0.134 | 0.133 | 0.325 | 0.266 |
-| nps_vmi_group | 10 / 187 | 0.113 | 0.157 | 0.129 | 0.100 | 0.110 | 0.293 | 0.228 |
-| vegbench_formation | 8 / 31 | 0.162 | 0.149 | 0.176 | 0.149 | 0.159 | 0.297 | 0.307 |
-| vegbench_division | 8 / 31 | 0.169 | 0.142 | 0.164 | 0.133 | 0.131 | 0.282 | 0.273 |
-| vegbench_macrogroup | 8 / 31 | 0.181 | 0.114 | 0.144 | 0.100 | 0.123 | 0.229 | 0.234 |
-| vegbench_group | 8 / 31 | 0.125 | 0.093 | 0.102 | 0.066 | 0.086 | 0.179 | 0.191 |
-| bbs_occurrence | 36 / 69 | 0.857 | 0.592 | 0.755 | 0.589 | 0.748 | 0.579 | 0.748 |
-| butterflies_occurrence | 18 / 37 | 0.779 | 0.632 | 0.750 | 0.618 | 0.756 | 0.703 | 0.799 |
-| snapshot_usa_occurrence | 67 / 230 | 0.746 | 0.538 | 0.606 | 0.542 | 0.601 | 0.607 | 0.764 |
-| blm_aim | 8 / 19 | 0.227 | -0.130 | 0.286 | -0.167 | 0.261 | 0.019 | 0.330 |
-| ofo_trees | 1 / 6 | 0.208 | -0.216 | 0.210 | -0.314 | 0.131 | -0.369 | 0.033 |
-| neon_vst | 52 / 3166 | 0.127 | -0.643 | -0.329 | -1.083 | -0.307 | 0.061 | 0.432 |
-| pnw_cms | 9 / 101 | 0.094 | -0.655 | 0.005 | -0.623 | 0.032 | -0.549 | 0.099 |
-| satbird_winter_occupancy | 13 / 26 | 0.893 | 0.642 | 0.802 | 0.647 | 0.792 | 0.693 | 0.854 |
-| satbird_summer_occupancy | 12 / 21 | 0.904 | 0.651 | 0.813 | 0.645 | 0.807 | 0.696 | 0.875 |
-
-- **The hold-out weakens location but does not remove it.** On LFRDB, NPS, VegBench and the PNW CMS species, k=1 loses a third to a
-  half of its random-split score, yet stays well above chance (NPS macrogroup 0.213, chance 0.018; LFRDB ecosys 0.127, chance
-  0.009). It is above the light RFF probe on NPS and LFRDB, below it on VegBench. NLCD loses less (0-30%).
-- SatBird keeps most of it (k=10 0.80-0.81; random 0.85-0.88): the nearest train hotspot is a median 12-13 km away. BBS is the
-  same under both splits, as expected: its split is by route, not by spatial block.
-- The site split of neon_vst removes nearly all of it (k=10 R2 -0.33; random 0.43). snapshot_usa also drops strongly (0.606; random 0.764).
-- blm_aim k=10 (0.286) beats the light RFF probe: regional means of nearby plots go a long way.
-- Elevation helps most on NPS (k=1 0.134 -> 0.213) and slightly on most other tasks; not on every one.
-- Reading the numbers: k=1 R2 is negative because one neighbour's noise is added to the error (use Spearman), and AUROC from 1 or 10
-  votes is coarse, so k-NN AUROC below RFF does not by itself mean less spatial information. ofo_trees has 49 test plots: noisy.
+`location_knn1`, `location_knn10` (`06_location_baseline.py --knn K`) and the comparison with a random split: method, table and
+interpretation in `scripts/baseline_eval/SPATIAL_HOLDOUT.md`. In short, the hold-outs weaken the location signal but on most tasks
+do not remove it; BBS and NLCD are so sparse that the split hardly changes the distance to the nearest train row.
 
 ### Light probe: gain beyond location (2026-11-30, interactive GPU job 24805434)
 
@@ -504,6 +467,7 @@ Details and paths in `CLAUDE.md` (Known data issues).
   `17_extract_elevation_ee.py` (137,664 locations, all from 3DEP 10 m, `features/elevation/`), `06_location_baseline.py --knn`.
   Light and full results for k = 1 and 10 on all 21 tasks; both task sbatch scripts run them too. Summaries now give the split's scale
   (`nn_km_median`, `nn_km_p90`) for the location baselines.
+- Write-up `scripts/baseline_eval/SPATIAL_HOLDOUT.md`, made with `18_spatial_holdout_check.py`.
 - Checks: predictions equal scikit-learn's k-NN; every other model's column in both summary tables unchanged.
 
 ### 2026-12-21 (NCSA Delta): square plot footprints

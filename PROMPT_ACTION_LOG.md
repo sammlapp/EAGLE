@@ -1375,3 +1375,8 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
 - Actions: `eagle_bench.knn`, `eagle_bench.elevation`, `17_extract_elevation_ee.py`, `06_location_baseline.py --knn K`; elevation of
   137,664 locations; light and full results for k = 1 and 10 on all tasks; comparison with a random split and without elevation in the
   working doc; task sbatch scripts, READMEs and CLAUDE.md updated.
+
+## 2026-12-21 (Delta): spatial hold-out write-up
+
+- Prompt: write the spatial hold-out experiment, results and interpretation in a separate markdown in the benchmarking directory.
+- Actions: `scripts/baseline_eval/SPATIAL_HOLDOUT.md`, reproducible with `18_spatial_holdout_check.py`; working doc section replaced by a pointer.
