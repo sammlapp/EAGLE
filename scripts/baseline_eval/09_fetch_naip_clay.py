@@ -55,7 +55,7 @@ def load_partials(pdir):
         z = np.load(f, allow_pickle=False)
         for k in keep:
             if k == "footprint" and k not in z:  # checkpoints before 2026-12-21: discs, stored as a radius
-                keep[k].append(np.array([footprint.make("circle", r) for r in z["footprint"]], dtype=object))
+                keep[k].append(np.array([footprint.make("circle", r) for r in z["radius"]], dtype=object))
             else:
                 keep[k].append(z[k].astype(object) if k == "footprint" else z[k])
     return {k: (np.concatenate(v) if v else None) for k, v in keep.items()}
