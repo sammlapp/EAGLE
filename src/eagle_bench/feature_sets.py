@@ -4,13 +4,15 @@ All derived features sit under one features directory (copy that directory to ru
 
     <features>/
       alphaearth/part_<task>_<n>.parquet       AlphaEarth points (01_extract_aef_ee.py): key, c00..c63 (+ d00..d63)
+      elevation/part_<n>.parquet               ground elevation per location (17_extract_elevation_ee.py), for the k-NN baseline
       naip_clay/<task>.parquet                 Clay v1.5 NAIP, disc-pooled per point (09_fetch_naip_clay.py)
       forpt/<r|s><size>_z/part_*.parquet           ForPT cookie embeddings per footprint: r<radius>, s<side> (04_embed_forpt.py)
       lidr_stdmetrics/<r|s><size>/part_*.parquet   lidR stdmetrics + terrain per footprint (05_lidr_metrics.py)
       satclip/satclip-vit16-l{10,40}.ckpt      SatCLIP location-encoder weights (08_satclip_probe.py embeds on the fly)
 
 The features directory is, in order: the --features-dir argument, $EAGLE_FEATURES, or datasets/raw/features in the
-repo (gitignored; on Delta a symlink to $WORK/benchmarking/features). Location (06_location_baseline.py) needs nothing.
+repo (gitignored; on Delta a symlink to $WORK/benchmarking/features). Location (06_location_baseline.py) needs nothing,
+or elevation/ with --knn.
 Working files of the producers (NAIP partial sums and file index, AEF COG index, model weights, cookies) stay outside.
 """
 

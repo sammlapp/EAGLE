@@ -9,17 +9,31 @@ so the location features are identical.
 """
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 EARTH_KM = 6371.0
 SCALES_KM = (10, 30, 100, 300, 1000, 3000)
 N_PER_SCALE = 32  # 6 scales x 32 = 192 features
 
 
+def unit_xyz_km(lat, lon):
+    """(n, 3) position on a sphere of Earth's radius, in km."""
+    la, lo = np.radians(np.asarray(lat, float)), np.radians(np.asarray(lon, float))
+    return np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1) * EARTH_KM
+
+
+def nearest_train_km(lat, lon, is_test):
+    """Distance (km) from each test row to the nearest train row: the scale at which a split separates them."""
+    xyz, is_test = unit_xyz_km(lat, lon), np.asarray(is_test, bool)
+    ok = np.isfinite(xyz).all(1)
+    chord = cKDTree(xyz[ok & ~is_test]).query(xyz[ok & is_test])[0]
+    return 2 * EARTH_KM * np.arcsin(np.clip(chord / (2 * EARTH_KM), 0, 1))  # along the surface
+
+
 def rff(lat, lon, scales_km=SCALES_KM, n_per_scale=N_PER_SCALE, seed=0):
     """(n, len(scales_km) * n_per_scale) float32; rows with a missing lat/lon are NaN."""
     lat, lon = np.asarray(lat, float), np.asarray(lon, float)
-    la, lo = np.radians(lat), np.radians(lon)
-    xyz = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1) * EARTH_KM
+    xyz = unit_xyz_km(lat, lon)
     rng = np.random.default_rng(seed)
     feats = []
     for s in scales_km:

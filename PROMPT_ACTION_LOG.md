@@ -1367,3 +1367,11 @@ User: add a light option for SatCLIP, include it in the regular light probing jo
   footprint per plot type from what the labels cover, migrate for correctness, plan the removal of superseded disc data.
 - Actions: `eagle_als.footprint`, registry `shape` / `side` / `rotation_col`, all feature and probe scripts; neon_vst (s20) and nlcd
   (s30, turned) converted; jobs 25554751, 25554752, 25554834, 25554835, 25554836 (features, light and full probes); removal plan in the working doc.
+
+## 2026-12-21 (Delta): nearest-neighbour location baseline
+
+- Prompt: add a simpler location-only baseline without training (k-NN or k=1; lat, lon, elevation standardized) to the probing task, to
+  see whether the spatial hold-outs remove the useful spatial information.
+- Actions: `eagle_bench.knn`, `eagle_bench.elevation`, `17_extract_elevation_ee.py`, `06_location_baseline.py --knn K`; elevation of
+  137,664 locations; light and full results for k = 1 and 10 on all tasks; comparison with a random split and without elevation in the
+  working doc; task sbatch scripts, READMEs and CLAUDE.md updated.

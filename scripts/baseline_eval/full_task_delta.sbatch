@@ -34,6 +34,7 @@ echo "[full_task] $(date) $(hostname) job ${SLURM_JOB_ID:-}: $*"
     echo "$E/02_linear_probe.py --features $m --model ${m}__tmp --with-location"
   done
   echo "$E/06_location_baseline.py --model location_rff__tmp"
+  for k in 1 10; do echo "$E/06_location_baseline.py --knn $k --model location_knn${k}__tmp"; done   # needs elevation (17_)
   for l in l10 l40; do echo "$E/08_satclip_probe.py --model satclip_${l}__tmp --ckpt $F/satclip-vit16-$l.ckpt"; done
 } | xargs -P "${PARALLEL:-3}" -I{} bash -c "run {} --n-jobs 1 --tasks $*"   # xargs fails if any probe fails
 # splice only after every probe succeeded
@@ -43,5 +44,6 @@ for m in alphaearth_center naip_clay forpt; do
 done
 run $E/16_splice_task_results.py --no-summary --src satclip_l10__tmp --dst satclip_l10
 run $E/16_splice_task_results.py --no-summary --src satclip_l40__tmp --dst satclip_l40
+for k in 1 10; do run $E/16_splice_task_results.py --no-summary --src location_knn${k}__tmp --dst location_knn$k; done
 run $E/16_splice_task_results.py --src location_rff__tmp --dst location_rff
 echo "[full_task] $(date) done"

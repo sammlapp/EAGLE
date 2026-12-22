@@ -8,16 +8,11 @@ open questions, results and the dated log. Newest first in each log.
 ## Open questions for the user
 
 - **Variable radius, other tasks**: NPS VMI not recommended (1,634 of 6,264 rows have plot dimensions, 2.8-40 m); **VegBench** and  
-**LFRDB** have no plot size in the eval table (raw files not on Delta).  
+**LFRDB** have no plot size in the eval table. Added raw data to Delta's $WORK/datasets_raw but plot shapes and sizes are not clear in either. VegBench: seems to be the vegetation type assigned at a single point based on landscape polygons? confused by how the data was generated. LFRDB: did not find info on plot size yet. 
 - **Tiling vs capping** for BBS (150 m) and SatBird (300 m) in a later run (proposal below); this run caps at 100 m.
-
-Dec 21 2026 notes
-
-- Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
 
 ## Next steps
 
-- knn location-baseline (w/elevation)
 - **Square footprints (`neon_vst` s20, `nlcd` s30; code committed 2026-12-21).** Jobs: lidR 25554751, ForPT 25554752, Clay NAIP  
 25554834, then light probes 25554835 (neon_vst, nlcd, nlcd_level1, nlcd_forest) and full probes 25554836 (the three nlcd  
 tasks). When done:  
@@ -32,14 +27,7 @@ b. **Remove the superseded disc data** (user, 2026-12-21: no stale circular data
 c. NEON AOP features (step below) use s20, not r11.3.  
 d. Choose the footprint of `nps_vmi` (table in the decision below); re-tune the neon_vst light l2 only if targets change.
 
-0. **Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products  
-(e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`).  
-Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes  
-3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the  
-eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables; the leaf-on tests didn't work well and the results are not used elsewhere]  
-   - *RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack  
-   of presence records): rerun 01-04, features for changed units and the probes when it is out.
-1. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,  
+0. **NEON VST (`neon_vst`; status 2026-12-21)**: 3DEP-based features + light probes **done** (11 targets since 2026-12-21,  
 light l2 = 1). 3DEP fallback adopted and **done** 2026-12-21 (decision above): features for the 100 moved units (jobs  
 25548403-10, AEF directly; 03b found no new empty disc, min 770 points), light probes 25548450 committed. Lidar  
 features now for 1,578 of 1,582 units. **AOP cookies complete** (2,045 of 2,048 ok, 19 GB in `$WORK/benchmarking/aop_cache`). Completed steps  
@@ -55,14 +43,14 @@ ABBY, WREF, SERC) form a larger AOP-only task. Yes, when using AOP we'll report 
    pooled with site-held-in folds), as a within-site inference lens next to the cross-site split. Needs a rule for  
    sites with few units (< ~20) and a choice of per-site vs pooled scoring.  
    Answer: The task has to be per-site to evaluate the real world use case: label a few of my plots with ground-truth, use lidar across my study area. We can limit the investigation to sites with >=20 plots, how many is that? The plots can be randomly rather than spatially split, as this fits with the idea of within-study-area interpolation/extrapolation. 
-   - 
    - Later / future work (user notes): square tiles as well as discs (units are 20 x 20 m squares scored as 11.3 m discs);  
    a tree-level task from the mapped stems (height, crown diameter, live/dead; positions +-0.8 m); more plot targets  
    (canopy cover and gap size, vertical profile, downed woody debris from DP1.10014 + DP1.10010, cover by growth form  
    from DP1.10058, LAI from hemispherical photos); screening disturbance between survey and flight; NEON RGB  
    (`has_rgb` recorded); re-check 3DEP availability for the 9 sites without EPT coverage before publication (with  
    step 0000). Consider including repeated visits as separate surveys.
-2. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new  
+
+0. **BLM AIM rebuilt 2026-11-28** (9,911 rows: +678 from 2025; radius 22.9 m; 8 grouped targets). Light probes use the new  
 table and r22.9 lidar features, but the 678 new rows have no features in any set (`n_no_embedding`). Still to do:  
 cookies for the new sites (`03_lidar_sites.py` + `run_lidar_cache.sh`); AEF (`01_extract_aef_ee.py --tasks blm_aim`);  
 Clay NAIP (`09_fetch_naip_clay.py`); ForPT and lidR at r22.9 (`--radii 22.9`); then probe `--tasks blm_aim` for every  
@@ -70,12 +58,12 @@ model. The full-probe numbers below are stale (old 12 targets, 9,233 rows, 50 m)
 (AEF, NAIP: 8 targets).  
 0b. **OFO rebuilt and PNW CMS registered 2026-12-21** (166 and 1,578 plots, own radii): features and light probes, see the log. Open:  
 full probes of both (the full OFO results still use old tables).
-3. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full  
+1. lidR stdmetrics: **done** at r11.3 (neon_vst), r15, r22.9 (blm_aim), r30, r50, r100; light probes done. Open: full  
 probes (none run for lidR), then gradient boosting.  
 1b. **Gain beyond location, full probe**: AEF and NAIP done (1282832). ForPT and lidR cancelled by the user until the data  
 are final (the committed `results/forpt+loc/` is partial: no blm_aim / ofo_trees); light gains exist for all sets (2b). Then AEF + lidar the same way  
 (`--base`, not written yet).
-4. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,  
+2. **Light probes done 2026-11-29** in interactive job 24782747 (Results). Batch copies 24782601-03 also ran (21:32,  
 same config, same numbers). lidR light with blm_aim r22.9: **done** (24782604/05, 2026-11-30 03:26; committed  
 afe3162; other tasks' numbers unchanged). Light table complete.  
 2a. **OFO light l2 tuning: done 2026-12-17.** The 2026-11-30 retune (job 24806293) result had stayed in a git stash;  
@@ -83,7 +71,7 @@ afe3162; other tasks' numbers unchanged). Light table complete.
 spliced (`16_splice_task_results.py`). Results section updated.  
 2b. **Light gain beyond location done 2026-11-30** (interactive GPU job 24805434; Results). Full-probe gains for  
 forpt / lidR still open (1b); with final data, rerun the full `--with-location` probes for every model.
-5. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading  
+3. ~~Compact the lidR feature shards~~ **done 2026-11-30**: one `part_00000.parquet` per radius (log below); loading  
 r100 now takes < 1 s. Probes have since run on them, so `$WORK/benchmarking/trash/lidr_stdmetrics_r*_shards_20261130` can be deleted  
 (not deleted yet).  
 3b. **Data audit follow-ups (2026-11-30, log below)**: SatBird USA summer **ingested** (eval table in  
@@ -93,11 +81,24 @@ cookies 24805576, NAIP 24805578 (92,127/92,127 points), lidR 24805580 (59,827 co
 finished 2026-12-02), AEF 2026-11-30. **Light probes done 2026-12-21** (job 25546717, all models, +location; Results).  
 Full probes not run. BBS and butterflies  
 notebook-to-script cleanups: another agent on the user's machine (user, 2026-11-30). VegBench README written.
-6. **Rerun full probes on versioned benchmark** the BBS *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task (12,934 rows) and are stale until the final full probes.
-7. AlphaEarth diagnostics (plan at the end): deferred (user, 2026-11-29: not now).
-8. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),  
+
+0. Later: lidar-nuisance-only baseline (point density, year, quality level: are labels confounded with acquisition?),  
 AEF + lidar metrics concatenated (does lidar add anything beyond the satellite embedding?).
-9. *AGB* (deferred 2026-12-17) on forest structure datasets (NEON VST, OFO, & PNW CMS): would needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees; check what was used in the original studies if anything. NEON: check what was used when creating ABG data products; PNW CMS paper has biomass calculations from allometry -> lidar model -> regional model from satellite imagery.
+1. *AGB* (deferred 2026-12-17) on forest structure datasets (NEON VST, OFO, & PNW CMS): would needs species-level allometries (e.g. Jenkins / Chojnacky by taxon), DBH >= 10 cm trees; check what was used in the original studies if anything. NEON: check what was used when creating ABG data products; PNW CMS paper has biomass calculations from allometry -> lidar model -> regional model from satellite imagery.
+2. Investigate performance of joint features, eg location + AEF + Lidar embedding
+3. Esther's suggestion: NAIP embed with an image-only model, eg Dinov3-sat, since CLAY may be a mix of training inputs?
+
+### For version 1.0 benchmark dataset and results:
+
+**Refresh the 3DEP registry** (noted 2026-12-17): `usgs_3dep_resources_AWS.geojson` lags the bucket by 25 products (e.g. `ID_NCentral_1/4/5/6_D22`, `USGS_LPC_WA_Western_North_2016_LAS_2018`, `CA_NorthernCA_*_B22`, `IL_19County_*_D24`). Rerun `src/streaming/3dep/fetch_3dep_metadata.py` ; it changes 3DEP matches of every eval table and the pre-training sampling pool, so rerun the matches, the site table and the eval-site exclusion afterwards, and note it in both working docs. [Skip leaf on and remove outdated tables from this experiment; the leaf-on tests didn't work well and the results are not used elsewhere]
+
+*[when NEON 2027 released] refresh data using RELEASE-2027* (NEON issue 117604: presence and sampled-area fields wrong in the 2026 release; 344 events NaN for lack of presence records): rerun 01-04, features for changed units and the probes when it is out.
+
+Re-run ingestion and feature extraction using finalized tasks (sets of included rows, square vs circle, radius/side length, angle of square)
+
+**Rerun full probes on versioned benchmark** Several tasks have out of date results on the full probes.
+
+the BBS *full* probe results, the comparison table and the Clay NAIP table below still show the old route-year task (12,934 rows) and are stale until the final full probes.
 
 ## Decisions (user)
 
@@ -296,6 +297,49 @@ Observations (light probe; not final numbers):
   or water/raptor species (Turkey Vulture 0.42-0.49, Osprey, Bald Eagle); high: range-restricted species
   (Olive Sparrow, Lucy's Warbler) and, for ForPT, wet-forest species (Pacific Wren 0.97, Varied Thrush 0.95).
 
+### Nearest-neighbour location baseline (2026-12-21)
+
+`location_knn1`, `location_knn10` (`06_location_baseline.py --knn K`): labels of the K nearest train rows in latitude, longitude and
+elevation (3DEP 10 m), each standardized on the train rows; no training, k fixed. Metric: bal_acc / mean AUROC / mean R2, all
+classes. "No elevation" and "random split" are one-off checks (not in `results/`). Random split = the task's `is_test` flags
+shuffled once over its rows (same sizes, seed 0), so the drop from it to the real split is what the hold-out removes; the scored class set can
+differ slightly between the two.
+
+| task | test-train distance, median / p90 (km) | RFF probe | k=1 | k=10 | k=1, no elevation | k=10, no elevation | k=1, random split | k=10, random split |
+|---|---|---|---|---|---|---|---|---|
+| nlcd | 53 / 123 | 0.188 | 0.153 | 0.199 | 0.160 | 0.195 | 0.217 | 0.222 |
+| nlcd_level1 | 53 / 123 | 0.271 | 0.261 | 0.286 | 0.250 | 0.270 | 0.313 | 0.317 |
+| nlcd_forest | 57 / 130 | 0.653 | 0.591 | 0.544 | 0.558 | 0.529 | 0.592 | 0.580 |
+| pnw_cms_species | 8 / 126 | 0.207 | 0.197 | 0.166 | 0.167 | 0.133 | 0.293 | 0.231 |
+| lfrdb_ecosys | 111 / 892 | 0.106 | 0.127 | 0.119 | 0.108 | 0.091 | 0.226 | 0.196 |
+| lfrdb_nvc_group | 111 / 892 | 0.114 | 0.124 | 0.095 | 0.111 | 0.085 | 0.226 | 0.183 |
+| nps_vmi_macrogroup | 10 / 187 | 0.173 | 0.213 | 0.167 | 0.134 | 0.133 | 0.325 | 0.266 |
+| nps_vmi_group | 10 / 187 | 0.113 | 0.157 | 0.129 | 0.100 | 0.110 | 0.293 | 0.228 |
+| vegbench_formation | 8 / 31 | 0.162 | 0.149 | 0.176 | 0.149 | 0.159 | 0.297 | 0.307 |
+| vegbench_division | 8 / 31 | 0.169 | 0.142 | 0.164 | 0.133 | 0.131 | 0.282 | 0.273 |
+| vegbench_macrogroup | 8 / 31 | 0.181 | 0.114 | 0.144 | 0.100 | 0.123 | 0.229 | 0.234 |
+| vegbench_group | 8 / 31 | 0.125 | 0.093 | 0.102 | 0.066 | 0.086 | 0.179 | 0.191 |
+| bbs_occurrence | 36 / 69 | 0.857 | 0.592 | 0.755 | 0.589 | 0.748 | 0.579 | 0.748 |
+| butterflies_occurrence | 18 / 37 | 0.779 | 0.632 | 0.750 | 0.618 | 0.756 | 0.703 | 0.799 |
+| snapshot_usa_occurrence | 67 / 230 | 0.746 | 0.538 | 0.606 | 0.542 | 0.601 | 0.607 | 0.764 |
+| blm_aim | 8 / 19 | 0.227 | -0.130 | 0.286 | -0.167 | 0.261 | 0.019 | 0.330 |
+| ofo_trees | 1 / 6 | 0.208 | -0.216 | 0.210 | -0.314 | 0.131 | -0.369 | 0.033 |
+| neon_vst | 52 / 3166 | 0.127 | -0.643 | -0.329 | -1.083 | -0.307 | 0.061 | 0.432 |
+| pnw_cms | 9 / 101 | 0.094 | -0.655 | 0.005 | -0.623 | 0.032 | -0.549 | 0.099 |
+| satbird_winter_occupancy | 13 / 26 | 0.893 | 0.642 | 0.802 | 0.647 | 0.792 | 0.693 | 0.854 |
+| satbird_summer_occupancy | 12 / 21 | 0.904 | 0.651 | 0.813 | 0.645 | 0.807 | 0.696 | 0.875 |
+
+- **The hold-out weakens location but does not remove it.** On LFRDB, NPS, VegBench and the PNW CMS species, k=1 loses a third to a
+  half of its random-split score, yet stays well above chance (NPS macrogroup 0.213, chance 0.018; LFRDB ecosys 0.127, chance
+  0.009). It is above the light RFF probe on NPS and LFRDB, below it on VegBench. NLCD loses less (0-30%).
+- SatBird keeps most of it (k=10 0.80-0.81; random 0.85-0.88): the nearest train hotspot is a median 12-13 km away. BBS is the
+  same under both splits, as expected: its split is by route, not by spatial block.
+- The site split of neon_vst removes nearly all of it (k=10 R2 -0.33; random 0.43). snapshot_usa also drops strongly (0.606; random 0.764).
+- blm_aim k=10 (0.286) beats the light RFF probe: regional means of nearby plots go a long way.
+- Elevation helps most on NPS (k=1 0.134 -> 0.213) and slightly on most other tasks; not on every one.
+- Reading the numbers: k=1 R2 is negative because one neighbour's noise is added to the error (use Spearman), and AUROC from 1 or 10
+  votes is coarse, so k-NN AUROC below RFF does not by itself mean less spatial information. ofo_trees has 49 test plots: noisy.
+
 ### Light probe: gain beyond location (2026-11-30, interactive GPU job 24805434)
 
 `02_linear_probe.py --features <m> --light --with-location`: location alone (192 RFF), features alone and both, all at
@@ -451,6 +495,16 @@ Details and paths in `CLAUDE.md` (Known data issues).
   the probe fills NaNs with the train median.
 
 ## Log
+
+### 2026-12-21 (NCSA Delta): nearest-neighbour location baseline
+
+- User: add a location baseline without training (k-NN or k=1; lat, lon, elevation standardized) to see whether the spatial hold-outs
+  remove the spatial information.
+- `eagle_bench.knn` (used through `probes.evaluate(knn=k)`, same rows, classes and metrics), `eagle_bench.elevation`,
+  `17_extract_elevation_ee.py` (137,664 locations, all from 3DEP 10 m, `features/elevation/`), `06_location_baseline.py --knn`.
+  Light and full results for k = 1 and 10 on all 21 tasks; both task sbatch scripts run them too. Summaries now give the split's scale
+  (`nn_km_median`, `nn_km_p90`) for the location baselines.
+- Checks: predictions equal scikit-learn's k-NN; every other model's column in both summary tables unchanged.
 
 ### 2026-12-21 (NCSA Delta): square plot footprints
 
@@ -863,37 +917,8 @@ Details and paths in `CLAUDE.md` (Known data issues).
 
 ### 2026-11-10
 
-- AlphaEarth centre pixel extracted through Earth Engine for all tasks (~7 min for 95k points; the COG route would read
-  ~1 TB) and probed with the old sklearn probe. Re-extracted after SatBird changed to the USA winter task.
-- ForPT embedder written and smoke-tested; lidR stdmetrics pipeline trialled on 20 cookies (56 stdmetrics + 7 terrain
-  columns; heights < 0 clamped to 0).
+- AlphaEarth centre pixel extracted through Earth Engine for all tasks (~7 min for 95k points; the COG route would read  
+~1 TB) and probed with the old sklearn probe. Re-extracted after SatBird changed to the USA winter task.
+- ForPT embedder written and smoke-tested; lidR stdmetrics pipeline trialled on 20 cookies (56 stdmetrics + 7 terrain  
+columns; heights < 0 clamped to 0).
 - Lidar cache started on CyVerse (~1.1 cookies/s); moved to Delta on 2026-11-12.
-
-## Why does AlphaEarth classify so well? (diagnostics plan, 2026-11-10, not run)
-
-Two hypotheses: (H1) the embedding mostly encodes geographic position / regional context; (H2) label information leaked
-in through AEF's training data (secondary summaries of the AEF paper list GBIF species records and geotagged Wikipedia
-as text sources, alongside Sentinel-1/2, Landsat, GEDI, DEM, ERA5-Land, GRACE; to confirm in arXiv 2507.22291).
-
-Tests for H1 (geography):
-1. *Location-only baselines* on the same splits (location RFF and SatCLIP, now being rerun). AEF minus location-only =
-   what AEF adds beyond position.
-2. *AEF + location* vs location: incremental gain; and AEF residualized on location features.
-3. *Displacement test* (cheap with Earth Engine): use AEF from points moved 30 m, 100 m, 500 m, 2 km, 10 km in a random
-   direction at test time (train on true positions). Scores that survive 2-10 km displacement are regional context,
-   not the site itself; the decay curve shows the spatial scale each task is really using.
-4. *Within-region discrimination*: score only among test sites within the same ~50 km block (or pairs of nearby sites
-   with different labels). Geography cannot separate neighbours; site-level information can.
-5. *How much position is in the embedding*: predict lat/lon from AEF on the spatial hold-out (R², error in km).
-
-Tests for H2 (training-data leakage):
-6. *Map-vs-truth test (NLCD)*: NLCD reference points carry a field/photo-interpreted reference class; the NLCD 2021 map
-   class at the same pixel sometimes disagrees. On the disagreeing points, does AEF predict the map class or the
-   reference class? Predicting the map's errors means it has learned a map product rather than the land cover.
-7. *Bird tasks vs GBIF*: eBird (SatBird) and possibly BBS records flow into GBIF. Compare AEF's gain over location-only
-   on bird occupancy with its gain on tasks whose labels are not in GBIF (BLM AIM, OFO, NPS VMI plots, SnapShot only
-   partly). A much larger gain for GBIF-sourced labels is consistent with leakage (not proof).
-8. *Year test*: AEF embeddings of the survey year vs other years (2017 vs 2024). Static geography gives the same score in
-   every year; real land-cover signal should degrade where the site changed.
-
-Proposed order: 1, 3, 5 (cheap, most informative), then 6, then 2, 4, 7, 8.

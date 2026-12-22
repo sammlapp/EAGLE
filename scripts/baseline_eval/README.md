@@ -99,6 +99,7 @@ documented in its cleaning README.
 |---|---|---|---|---|---|---|
 | AlphaEarth Foundations | satellite-image embedding | the 10 m pixel at the location, from a year of satellite data | 64 | point | `01_extract_aef_ee.py` | `results/alphaearth_center/` |
 | Location (RFF) | location only | where the point is, nothing else | 192 | point | `06_location_baseline.py` | `results/location_rff/` |
+| Location (k-NN) | location only, no training | labels of the 1 or 10 nearest train locations (latitude, longitude, elevation) | 3 | point | `06_location_baseline.py --knn K` | `results/location_knn1/`, `location_knn10/` |
 | SatCLIP L10 / L40 | location embedding | what satellite images typically look like around that position | 256 | point | `08_satclip_probe.py` | `results/satclip_l10/`, `satclip_l40/` |
 | Clay v1.5 on NAIP | aerial-image embedding | 1 m aerial photos of the area | 1024 | disc | `09_fetch_naip_clay.py` | `results/naip_clay/` |
 | ForPT | lidar embedding (pretrained point-cloud model) | 3D structure of the lidar points | 1008 | disc ≤ 100 m | `04_embed_forpt.py` | `results/forpt/` |
@@ -117,6 +118,11 @@ documented in its cleaning README.
   b)`) so a linear model can learn smooth regional patterns. It shows how much of a task can be predicted from where a
   location is, under the same split. What another feature set scores above it is what that feature set adds beyond
   geography.
+- **Location, nearest neighbours (k-NN)** is the same control without a model: a test location gets the labels of its 1 or 10
+  nearest train locations in latitude, longitude and elevation (USGS 3DEP 10 m), each standardized to unit variance on the train
+  rows. It shows how much label information is left around a test location after the spatial hold-out. The summary also gives
+  the distance from test rows to the nearest train row (`nn_km_median`, `nn_km_p90`). R2 with k = 1 is usually negative (the
+  neighbour's noise adds to the error); compare Spearman there. Details: `src/eagle_bench/knn.py`.
 - **SatCLIP** (Klemmer et al. 2023, [microsoft/satclip](https://github.com/microsoft/satclip)) is a *learned location
   embedding*. A network maps latitude/longitude to 256 numbers and was trained so that the vector for a place matches
   the Sentinel-2 satellite images taken there. At use it needs only coordinates, no imagery, so it encodes what places
@@ -161,6 +167,7 @@ returned without error (check `sacct -j <jobid>` too). The header of each file h
 | lidar cookie download | `BENCH=$W WORKERS=64 bash run_lidar_cache.sh --max-hours 7` (tmux) | `$W/als_cache/cookies` | manifest has no pending sites (`read_manifest(...).status.value_counts()`) |
 | cookie coverage QC | `10_cookie_qc.py --cache $W/als_cache --workers 28` | `qc_r50.parquet` | prints flagged counts |
 | AlphaEarth | `01_extract_aef_ee.py --project eagle-lidar` | `$F/alphaearth` | prints per-task counts; rerun extracts nothing |
+| elevation (for the k-NN location baseline) | `17_extract_elevation_ee.py --project eagle-lidar` | `$F/elevation` | prints counts per source; rerun samples nothing |
 | Clay NAIP | `09_fetch_naip_clay.py --out $W/naip_clay --workers 16` (working files) | `$F/naip_clay/<task>.parquet` | prints per-task coverage |
 | ForPT | `sbatch -p gpuA100x4 -t 16:00:00 embed_forpt_delta.sbatch` (task radii by default) | `$F/forpt/r<R>_z` | log `forpt-embed-<job>.out` ends with `done` |
 | lidR stdmetrics | `sbatch lidr_metrics_delta.sbatch` (task radii, 64 workers x batch 2) | `$F/lidr_stdmetrics/r<R>` | log `lidr-metrics-<job>.out` ends with `done`, no `batch ... failed` lines |
@@ -173,7 +180,7 @@ Probe one feature set by name (`02_linear_probe.py --features <name>`): `alphaea
 `lidr_std_terrain`, `lidr_std`. The name sets the results name, the input path under `$F`, the AEF pooling and the
 excluded lidR columns (table in `src/eagle_bench/feature_sets.py`; lidR leaves out `^i|^n$|^area$`, and `lidr_std`
 also `^terrain_|^n_ground$`). SatCLIP: `08_satclip_probe.py --model satclip_l10` (or `_l40`; takes `--light` too). Location:
-`06_location_baseline.py`. The explicit `--points` / `--embeddings` / `--naip-clay` / `--exclude` flags remain for
+`06_location_baseline.py` (`--knn 1`, `--knn 10` for nearest neighbours). The explicit `--points` / `--embeddings` / `--naip-clay` / `--exclude` flags remain for
 experiments.
 
 Add `--with-location` to any of these to measure what the features add beyond location: location alone, the
@@ -199,6 +206,7 @@ Every derived feature set lives in one features directory `$F` (on Delta `$W/fea
 `datasets/raw/features`; the producers (`01_extract_aef_ee.py`, `04_`, `05_`, `09_`) write into it by default.
 
     $F/alphaearth/part_<task>_<n>.parquet     AlphaEarth points (64-d)                 45 MB
+    $F/elevation/part_<n>.parquet             ground elevation per location               5 MB
     $F/naip_clay/<task>.parquet               Clay NAIP, pooled per point (1024-d)      0.7 GB
     $F/forpt/r<R>_z/part_*.parquet            ForPT per lidar radius (1008-d)           0.6 GB
     $F/lidr_stdmetrics/r<R>/part_*.parquet    lidR stdmetrics + terrain per radius     <0.1 GB

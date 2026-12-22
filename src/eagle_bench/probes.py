@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from eagle_als import linear_probe as lp
+from eagle_bench.knn import KNN
 
 LIGHT_L2_DEFAULT = 1e-2  # light probe (02_linear_probe.py --light): fixed l2 of every task except those in
 LIGHT_L2_FILE = Path(__file__).resolve().parents[2] / "scripts/baseline_eval/light_l2.yaml"  # (14_tune_light_l2.py)
@@ -49,9 +50,12 @@ MIN_TEST_CLASS = 5  # multiclass: rows per class in test
 
 
 def _fit(X, Y, kind, kw, **extra):
-    """fit_select (l2 by CV) unless kw["l2"] fixes the penalty: then a single fit (the --light probe)."""
+    """fit_select (l2 by CV) unless kw["l2"] fixes the penalty: then a single fit (the --light probe). With kw["knn"] = k
+    there is no fit: a k-nearest-neighbour predictor with the same interface."""
     kw = dict(kw)
-    l2 = kw.pop("l2", None)
+    l2, k = kw.pop("l2", None), kw.pop("knn", None)
+    if k is not None:
+        return KNN(X, Y, kind, k, **extra)
     if l2 is None:  # both return a fitted probe with .predict / .scores and the chosen .l2
         return lp.fit_select(X, Y, kind, **extra, **kw)
     kw.pop("seed", None)
@@ -59,11 +63,12 @@ def _fit(X, Y, kind, kw, **extra):
 
 
 def evaluate(task, X, n_jobs=-1, seed=0, min_count=None, device="auto", col_weight=None, rows=None, return_test=False,
-             l2=None):
+             l2=None, knn=None):
     """n_jobs: CPU threads for torch (-1 = leave torch's default). col_weight: per-column weights after
     standardization (eagle_als.linear_probe.block_weights). rows: optional bool mask; only these rows (and with a
     finite X) are used. return_test: also return the scored test rows and their predictions (for evaluate_gain).
-    l2: fixed penalty, one fit and no CV (quick "light" probe); None = choose it by 3-fold CV (25 fits)."""
+    l2: fixed penalty, one fit and no CV (quick "light" probe); None = choose it by 3-fold CV (25 fits).
+    knn: predict from the k nearest train rows instead of a linear probe (eagle_bench.knn; col_weight, l2 unused)."""
     import torch
 
     if n_jobs and n_jobs > 0:
@@ -72,7 +77,7 @@ def evaluate(task, X, n_jobs=-1, seed=0, min_count=None, device="auto", col_weig
     ok = np.isfinite(X).all(1) & (True if rows is None else np.asarray(rows, bool))
     tr, te = ok & ~task.df["is_test"].to_numpy(), ok & task.df["is_test"].to_numpy()
     fn = dict(multiclass=_multiclass, multilabel=_multilabel, regression=_regression)[task.kind]
-    summary, per, test = fn(task, X, tr, te, dict(seed=seed, device=device, col_weight=col_weight, l2=l2), min_count)
+    summary, per, test = fn(task, X, tr, te, dict(seed=seed, device=device, col_weight=col_weight, l2=l2, knn=knn), min_count)
     summary.update(task=task.name, min_count=min_count, kind=task.kind, n_train=int(tr.sum()), n_test=int(te.sum()),
                    n_no_embedding=int((~ok).sum()), n_dim=X.shape[1])
     per.insert(0, "task", task.name)

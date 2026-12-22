@@ -28,7 +28,7 @@ GAIN_COLS = dict(location="score_base", features="score_x", both="score_both", g
                  p="p_gain_le0", loc_adds="b_adds", loc_lo="b_adds_lo", loc_hi="b_adds_hi", n_train="n_train",
                  n_test="n_test", cells="n_test_cells", n_no_embedding="n_no_embedding", metric="metric")
 MODEL_ORDER = ["alphaearth_center", "naip_clay", "forpt", "lidr_std_terrain", "lidr_std", "satclip_l10", "satclip_l40",
-               "location_rff"]
+               "location_rff", "location_knn10", "location_knn1"]
 
 
 def clean(x, nd=4):

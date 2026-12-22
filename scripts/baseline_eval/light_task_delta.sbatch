@@ -36,11 +36,15 @@ for l in l10 l40; do   # no +location: SatCLIP is itself a function of the coord
 done
 echo "[light_task] == location alone"
 run $E/06_location_baseline.py --light --tasks "$@" --model location_rff__tmp --n-jobs "$SLURM_CPUS_PER_TASK"
+for k in 1 10; do   # nearest neighbours in lat, lon, elevation (new locations: 17_extract_elevation_ee.py first)
+  run $E/06_location_baseline.py --light --tasks "$@" --knn $k --model location_knn${k}__tmp
+done
 # splice only after every probe succeeded
 for m in alphaearth_center naip_clay forpt lidr_std_terrain lidr_std; do
   run $E/16_splice_task_results.py --light --no-summary --src ${m}__tmp --dst $m
   run $E/16_splice_task_results.py --light --no-summary --src ${m}__tmp+loc --dst ${m}+loc
 done
 for l in l10 l40; do run $E/16_splice_task_results.py --light --no-summary --src satclip_${l}__tmp --dst satclip_$l; done
+for k in 1 10; do run $E/16_splice_task_results.py --light --no-summary --src location_knn${k}__tmp --dst location_knn$k; done
 run $E/16_splice_task_results.py --light --src location_rff__tmp --dst location_rff
 echo "[light_task] $(date) done"

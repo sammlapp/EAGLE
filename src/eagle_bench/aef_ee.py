@@ -25,22 +25,30 @@ YEARS = list(range(2017, 2026))
 EE_BANDS = [f"A{i:02d}" for i in range(N_DIM)]
 
 
-def _sample_batch(batch, year, retries=5):
-    """Centre-pixel embeddings for one batch of points from the `year` mosaic: DataFrame key + EE bands."""
+def sample_regions(batch, img, bands, label, retries=5):
+    """Pixel values of Earth Engine image `img` at one batch of points (key, lat, lon), read at 10 m: DataFrame key +
+    `bands`. Points on a masked pixel are missing. Transient errors are retried; `label` names the request in messages."""
     import ee
 
     fc = ee.FeatureCollection([ee.Feature(ee.Geometry.Point([r.lon, r.lat]), {"key": r.key})
                                for r in batch.itertuples()])
-    img = ee.ImageCollection(COLLECTION).filterDate(f"{year}-01-01", f"{year + 1}-01-01").mosaic()
     for attempt in range(retries):
         try:
             res = img.sampleRegions(collection=fc, scale=10, geometries=False).getInfo()
             rows = [f["properties"] for f in res["features"]]
-            return pd.DataFrame(rows, columns=["key"] + EE_BANDS)
+            return pd.DataFrame(rows, columns=["key"] + list(bands))
         except Exception as e:  # quota / transient errors: back off and retry
-            print(f"[aef_ee] year {year} batch of {len(batch)} attempt {attempt + 1} failed: {e}", flush=True)
+            print(f"[ee] {label}: batch of {len(batch)} attempt {attempt + 1} failed: {e}", flush=True)
             time.sleep(10 * (attempt + 1))
-    raise RuntimeError(f"Earth Engine sampling failed for a batch of {len(batch)} points, year {year}")
+    raise RuntimeError(f"Earth Engine sampling failed for a batch of {len(batch)} points, {label}")
+
+
+def _sample_batch(batch, year):
+    """Centre-pixel embeddings for one batch of points from the `year` mosaic: DataFrame key + EE bands."""
+    import ee
+
+    img = ee.ImageCollection(COLLECTION).filterDate(f"{year}-01-01", f"{year + 1}-01-01").mosaic()
+    return sample_regions(batch, img, EE_BANDS, f"year {year}")
 
 
 def sample_points(points, batch_size=1000, workers=8):
