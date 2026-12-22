@@ -15,6 +15,7 @@ Writes datasets/NEON_vst_eval/:
   figures/                 01 map of the split, 02 target distributions
 """
 import argparse
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -26,6 +27,9 @@ import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from eagle_als.footprint import grid_rotation  # noqa: E402
+
 HERE = Path(__file__).parent
 DERIVED = ROOT / "datasets/raw/neon_vst/derived"
 OUT = ROOT / "datasets/NEON_vst_eval"
@@ -40,6 +44,16 @@ LIDAR = ["lidar_fallback", "product_name_AWS", "collection_year_AWS", "year_diff
 
 def unit(col):
     return next(v for k, v in UNITS.items() if col.endswith(k))
+
+
+def plot_rotation(d):
+    """Angle (degrees) of each unit's sides against the UTM grid of its cookie. Plots are taken to follow the grid of NEON's
+    recorded utmZone; the cookie uses the zone of its longitude, which differs only near a zone edge (site BLAN)."""
+    out = pd.Series(0.0, index=d.index)
+    for z, g in d.groupby("utmZone"):
+        zone, north = int(str(z)[:-1]), str(z).endswith("N")
+        out[g.index] = grid_rotation(g.lat, g.lon, f"EPSG:{(32600 if north else 32700) + zone}").round(3)
+    return out + 0.0
 
 
 def site_split(d, share, seed=0):
@@ -69,7 +83,8 @@ def main(test_share=0.25):
     test = site_split(d, test_share)
     d["test_split"] = d.siteID.isin(test)
     d = d.sort_values("unit_id").reset_index(drop=True)
-    d = d[["unit_id", "lat", "lon", "year"] + targets + ["test_split"] + META + LIDAR]
+    d["rotation_deg"] = plot_rotation(d)
+    d = d[["unit_id", "lat", "lon", "year"] + targets + ["test_split"] + META + LIDAR + ["rotation_deg"]]
     d.to_parquet(OUT / "neon_vst_eval.parquet", index=False)
 
     ue = pd.read_parquet(DERIVED / "unit_event_paired.parquet", columns=["lat", "lon", "easting"])

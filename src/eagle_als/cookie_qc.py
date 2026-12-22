@@ -2,7 +2,7 @@
 
 A site can lie inside a 3DEP tile's footprint polygon but outside the point cloud (collection edges: the footprint is
 coarser than the data), so its cookie holds points on one side only, or none within the analysis disc. Such
-cookies give misleading features. For each cookie this computes, for the disc of `radius` m (noise classes dropped):
+cookies give misleading features. For each cookie this computes, for one footprint (eagle_als.footprint; noise classes dropped):
 
     n_disc          points in the disc
     expected_min    3DEP minimum aggregate nominal pulse density of the tile's quality level x disc area
@@ -19,6 +19,7 @@ decide per task whether to drop flagged cookies (they are flagged, not removed).
 import numpy as np
 
 from .fetch import DROP_CLASSES
+from .footprint import area, inside, reach
 
 QL_MIN_DENSITY = {"QL 0": 8.0, "QL 1": 8.0, "QL 2": 2.0, "QL 3": 0.5}  # 3DEP Lidar Base Specification, pulses/m2
 UNKNOWN_QL_DENSITY = 0.5
@@ -26,23 +27,24 @@ LOW_RATIO = 0.5
 CELL = 5.0
 
 
-def disc_qc(cookie, ql, radius=50.0):
-    """QC record (dict) of one cookie's analysis disc; `ql` is the tile's quality level ("QL 2", NaN, ...)."""
+def footprint_qc(cookie, ql, footprint="r50"):
+    """QC record (dict) of one cookie's footprint; `ql` is the tile's quality level ("QL 2", NaN, ...)."""
     xyz = cookie["xyz"]
-    keep = (xyz[:, 0] ** 2 + xyz[:, 1] ** 2) <= radius**2
+    keep = inside(xyz[:, 0], xyz[:, 1], footprint)
     if "classification" in cookie:
         keep &= ~np.isin(cookie["classification"], DROP_CLASSES)
     xy = xyz[keep, :2]
     density = QL_MIN_DENSITY.get(ql, UNKNOWN_QL_DENSITY)
-    expected = density * np.pi * radius**2
-    # 5 m cells whose centre lies in the disc, and how many of them hold a point
-    c = np.arange(-radius + CELL / 2, radius, CELL)
+    expected = density * area(footprint)
+    # 5 m cells whose centre lies in the footprint, and how many of them hold a point
+    half = np.ceil(reach(footprint) / CELL) * CELL
+    c = np.arange(-half + CELL / 2, half, CELL)
     gx, gy = np.meshgrid(c, c)
-    inside = gx**2 + gy**2 <= radius**2
-    occupied = np.zeros_like(inside)
+    cells = inside(gx, gy, footprint)
+    occupied = np.zeros_like(cells)
     if len(xy):
-        ij = np.clip(((xy + radius) // CELL).astype(int), 0, len(c) - 1)
+        ij = np.clip(((xy + half) // CELL).astype(int), 0, len(c) - 1)
         occupied[ij[:, 1], ij[:, 0]] = True
     return dict(n_disc=int(len(xy)), ql=ql if isinstance(ql, str) else None, expected_min=float(expected),
-                density_ratio=float(len(xy) / expected), cell_coverage=float((occupied & inside).sum() / inside.sum()),
+                density_ratio=float(len(xy) / expected), cell_coverage=float((occupied & cells).sum() / cells.sum()),
                 low_points=bool(len(xy) / expected < LOW_RATIO))

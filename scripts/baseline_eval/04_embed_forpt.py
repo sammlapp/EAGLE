@@ -1,16 +1,16 @@
 """Embed every cached benchmark cookie with the frozen ForPT backbone (GPU; resumable).
 
     python scripts/baseline_eval/04_embed_forpt.py                            # each row's analysis radius, capped at 100 m (default)
-    python scripts/baseline_eval/04_embed_forpt.py --radii 100                # only the sites needing 100 m
-    python scripts/baseline_eval/04_embed_forpt.py --radius-m 50 --out <dir>  # one disc for EVERY site (experiments only:
+    python scripts/baseline_eval/04_embed_forpt.py --only r100               # only the sites needing 100 m
+    python scripts/baseline_eval/04_embed_forpt.py --footprint r50 --out <dir>  # one disc for EVERY site (experiments only:
                                                                               # it mixes into r50_z otherwise)
-    python scripts/baseline_eval/04_embed_forpt.py --height hag --radius-m 50   # variant: height above ground
+    python scripts/baseline_eval/04_embed_forpt.py --height hag --footprint r50   # variant: height above ground
     python scripts/baseline_eval/04_embed_forpt.py --limit 200                  # quick trial
 
 Reads cookies from <cache>/cookies (eagle_als.cache layout, built from 03_lidar_sites.py's table) and writes
-<out>/r<radius>_<height>/part_*.parquet (one directory per radius; `--radius-m task` fills r15, r30, r50, r100 with
-the sites used at that radius, eagle_bench.tasks.lidar_site_radii; a table with plots of
-several sizes, registry `radius_col`, is spread over several of them): als_site_id, n_input (points after crop + 5 cm grid), f0000..f1007.
+<out>/<footprint>_<height>/part_*.parquet (one directory per plot size: r30_z = 30 m radius discs, s20_z = 20 m
+squares; `--footprint task` fills them with the sites used at that size, eagle_bench.tasks.lidar_site_footprints; a table
+with plots of several sizes is spread over several of them): als_site_id, footprint, n_input (points after crop + 5 cm grid), f0000..f1007.
 Cookies already in a shard are skipped. Cookies are packed into forward passes of up to --point-budget points
 (the per-pass overhead dominates on small clouds). See eagle_bench/forpt.py for the preprocessing.
 """
@@ -23,14 +23,16 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from eagle_als.cache import cookie_path, read_manifest  # noqa: E402
 from eagle_als.fetch import load_cookie  # noqa: E402
+from eagle_als.footprint import folder  # noqa: E402
 from eagle_bench import forpt  # noqa: E402
-from eagle_bench.feature_sets import features_dir  # noqa: E402
-from eagle_bench.tasks import lidar_site_radii  # noqa: E402
+from eagle_bench.feature_sets import features_dir, shard_footprints  # noqa: E402
+from eagle_bench.tasks import lidar_site_footprints  # noqa: E402
 
 BENCH = Path("/home/jovyan/data-store/data/iplant/home/shared/esiil/als/benchmarking")
 
@@ -40,9 +42,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=str(BENCH / "als_cache"))
     ap.add_argument("--out", default=str(features_dir() / "forpt"))  # eagle_bench.feature_sets
-    ap.add_argument("--radius-m", default="task", help="'task' (each row's analysis radius, capped; default) or a disc radius "
-                    "in m for every site (experiments only: use a separate --out)")
-    ap.add_argument("--radii", default=None, help="with --radius-m task: only these radii (comma list)")
+    ap.add_argument("--footprint", default="task", help="'task' (each row's own footprint, capped to the cookie; default) or "
+                    "one footprint for every site, e.g. r50 (experiments only: use a separate --out)")
+    ap.add_argument("--only", default=None, help="with --footprint task: only these folders, e.g. s20,r22.9")
     ap.add_argument("--height", default="z", choices=["z", "hag"])
     ap.add_argument("--max-points", type=int, default=400_000, help="thin denser crops before the grid")
     ap.add_argument("--point-budget", type=int, default=200_000, help="points per forward pass")
@@ -53,35 +55,39 @@ def main():
     a = ap.parse_args()
 
     sites = pd.read_parquet(Path(a.cache) / "sites.parquet")
-    if a.radius_m == "task":
-        pairs = lidar_site_radii()  # DataFrame (als_site_id, radius_m): every cookie/radius pair the tasks need
-        if a.radii:
-            pairs = pairs[pairs.radius_m.isin([float(r) for r in a.radii.split(",")])]
+    if a.footprint == "task":
+        pairs = lidar_site_footprints()  # DataFrame (als_site_id, footprint, folder): every pair the tasks need
+        if a.only:
+            pairs = pairs[pairs.folder.isin(a.only.split(","))]
     else:
-        pairs = pd.DataFrame({"als_site_id": sites["als_site_id"], "radius_m": float(a.radius_m)})
+        pairs = pd.DataFrame({"als_site_id": sites["als_site_id"], "footprint": a.footprint, "folder": folder(a.footprint)})
     # cached = status "ok" in the cache manifest (stat-ing 86k files on the iRODS mount takes many minutes)
     # read_manifest -> one row per fetched site (site_id, status ok / empty / error, ...)
     cached = set(read_manifest(a.cache).query("status == 'ok'")["site_id"].astype(str))
     model = None
-    for radius, grp in pairs.groupby("radius_m"):
-        out = Path(a.out) / f"r{radius:g}_{a.height}"
+    for name, grp in pairs.groupby("folder"):
+        out = Path(a.out) / f"{name}_{a.height}"
         out.mkdir(parents=True, exist_ok=True)
         done = set()
         for f in out.glob("part_*.parquet"):
-            done |= set(pd.read_parquet(f, columns=["als_site_id"])["als_site_id"])
-        todo = [s for s in grp["als_site_id"] if s not in done and s in cached]
+            has = pq.read_schema(f).names  # shards before 2026-12-21 have no footprint column (discs)
+            t = pd.read_parquet(f, columns=[c for c in ("als_site_id", "footprint") if c in has])
+            done |= set(zip(t["als_site_id"], shard_footprints(t, out)))
+        fp_of = dict(zip(grp["als_site_id"], grp["footprint"]))
+        todo = [s for s, k in fp_of.items() if (s, k) not in done and s in cached]
         if a.limit:
             todo = todo[: a.limit]
-        print(f"[forpt] r={radius:g} m: {len(grp)} sites, {len(done)} embedded, {len(todo)} cached cookies to embed "
+        print(f"[forpt] {name}: {len(grp)} sites, {len(done)} embedded, {len(todo)} cached cookies to embed "
               f"-> {out}", flush=True)
         if todo:
             if model is None:
                 model = forpt.load_backbone(a.weights, device="cuda")  # frozen LitePT-S teacher, eval mode
-            embed(a, model, radius, todo, out)
+            embed(a, model, fp_of, todo, out)
 
 
-def embed(a, model, radius, todo, out):
-    """Embed the cookies `todo` at disc `radius` and append them to `out` in shards of --shard-size cookies.
+def embed(a, model, fp_of, todo, out):
+    """Embed the cookies `todo` on their footprints (`fp_of`: site -> footprint) and append them to `out`
+    in shards of --shard-size cookies.
 
     Cookies are read and preprocessed on --io-workers threads while the GPU runs, and packed into forward passes of
     at most --point-budget points.
@@ -93,7 +99,7 @@ def embed(a, model, radius, todo, out):
         try:
             # load_cookie -> (arrays dict: xyz, hag, classification, ...; metadata dict); only the arrays are used
             cookie = load_cookie(cookie_path(a.cache, sid))[0]
-            return sid, forpt.preprocess(cookie, radius, a.height, a.max_points)
+            return sid, forpt.preprocess(cookie, fp_of[sid], a.height, a.max_points)
         except Exception as e:  # unreadable cookie or empty crop: skipped, reported
             print(f"[forpt] {sid}: {type(e).__name__}: {e}", flush=True)
             return sid, None
@@ -126,6 +132,7 @@ def embed(a, model, radius, todo, out):
             X = np.concatenate(feats).astype(np.float32)
             df = pd.DataFrame(X, columns=[f"f{i:04d}" for i in range(X.shape[1])])
             df.insert(0, "n_input", sizes)
+            df.insert(0, "footprint", [fp_of[s] for s in ids])
             df.insert(0, "als_site_id", ids)
             df.to_parquet(out / f"part_{shard_i:05d}.parquet", index=False)
             shard_i += 1

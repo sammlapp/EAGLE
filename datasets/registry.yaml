@@ -24,6 +24,11 @@
 #   notes       anything a user of the table must know
 #   radius      radius of the area around each point to be analyzed for the benchmark task (meters, default 50); for
 #               plot surveys, the plot radius (BLM AIM: 22.9 m = the 75 ft NRI plot)
+#   shape       circle (default) or square: the area the labels describe. Lidar and NAIP features are cropped / pooled on it
+#               (eagle_als.footprint), so labels and footprint must cover the same area; tasks of one table share it
+#   side, side_col   for shape square, instead of radius / radius_col: full side length (meters)
+#   rotation_col     for shape square, optional: column with the angle of the square's sides (degrees, counter-clockwise from
+#               UTM grid east); without it the sides follow the UTM grid of the cookie
 #   radius_col  optional: column with each row's own radius (meters; protocol name radius_m), for surveys whose plots differ
 #               in size. Lidar and NAIP features are then cropped / pooled per row. Rounded to 0.1 m (features are stored
 #               per radius); null rows use `radius`, which must be set if there are any
@@ -36,8 +41,10 @@ nlcd:
   split: {col: test_split, test: true}
   source_crs: "EPSG:5070 (Albers, WGS84 datum), read from AA2021F.prj"
   crs_status: verified
-  notes: use balanced_subset == True for the benchmark task
-  radius: 15
+  notes: use balanced_subset == True for the benchmark task; the label describes one 30 m pixel of the Albers grid, so the square is turned
+  shape: square
+  side: 30
+  rotation_col: rotation_deg
 
 lfrdb:
   path: datasets/LFRDB_eval/lfrdb_eval.parquet
@@ -168,7 +175,9 @@ neon_vst:
   source_crs: "WGS84 lat/lon (plot centroids, geodeticDatum WGS84) and UTM easting/northing for the subplot centres, from vst_perplotperyear"
   crs_status: verified
   notes: one 20 x 20 m unit per row (plot, or measured subplot of a 40 x 40 m tower plot), the survey event closest to 3DEP (data_cleaning/neon_vst); split = whole NEON sites; targets chosen in data_cleaning/neon_vst/targets.yaml; NEON provisional data included (2024-2026 events)
-  radius: 11.3
+  shape: square
+  side: 20
+  rotation_col: rotation_deg
 
 pnw_cms:
   path: datasets/PNW_CMS_eval/pnw_cms_eval.parquet

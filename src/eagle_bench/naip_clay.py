@@ -1,4 +1,4 @@
-"""Clay v1.5 NAIP embeddings (Source Cooperative `clay/clay-v1-5-naip-2`) averaged over a disc around a point.
+"""Clay v1.5 NAIP embeddings (Source Cooperative `clay/clay-v1-5-naip-2`) averaged over the plot footprint around a point.
 
 Source: https://source.coop/clay/clay-v1-5-naip-2 (Development Seed for Clay; embeddings CC-BY 4.0). Every NAIP
 quarter-quad image 2010-2021 is cut into non-overlapping 256 x 256 px chips (256 m at 1 m GSD, ~154 m at 60 cm) and
@@ -8,13 +8,13 @@ each chip has one 1024-d Clay v1.5 class embedding. One parquet per image: `geom
     index = load_index(cache)                                   # every file, with the 3.75' cell it covers
     pairs = plan(points, index)                                 # which (point, file) to read
     bounds, emb = read_chips(key)                               # one file's chips (downloaded, not stored)
-    [(n, sum), ...] = chip_sums(bounds, emb, cell, lat, lon, radii)   # per radius: samples matched, embedding sum
+    [(n, sum), ...] = chip_sums(bounds, emb, cell, lat, lon, footprints)   # per footprint: samples matched, embedding sum
 
 The driver (scripts/baseline_eval/09_fetch_naip_clay.py) checkpoints these sums and divides sum / n per point.
 
 No chip is kept: only per-(point, file) weighted sums (resume checkpoints) and the final per-point means.
 
-How a disc is averaged: the disc is sampled on a regular grid (spacing radius/12, 4-40 m); each sample takes the
+How a footprint (disc or square, eagle_als.footprint) is averaged: it is sampled on a regular grid (4-40 m); each sample takes the
 chip that contains it, in the file for the quarter-quad cell the sample falls in (so the padding that NAIP images
 have beyond their quad is not double counted) and the NAIP year nearest to the point's target year that the cell
 has. The embedding is the sample-weighted mean of the chips (about area weighting). Radius 0 = the chip under the
@@ -31,6 +31,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from eagle_als import footprint
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = REPO_ROOT / "datasets/raw/naip_clay"  # gitignored
@@ -166,24 +168,29 @@ class CellFiles:
 _OFFSETS = {}
 
 
-def disc_offsets(radius):
-    """(n, 2) east/north offsets in metres of the samples that stand for a disc (one at 0 for radius 0)."""
-    r = float(radius)
-    if r not in _OFFSETS:
-        if r <= 0:
-            _OFFSETS[r] = np.zeros((1, 2))
+def offsets(key):
+    """(n, 2) east/north offsets in metres of the samples that stand for a footprint (one at 0 for r0). Grid spacing:
+    radius / 12 for a disc, side / 24 for a square (its grid turned with it), within 4-40 m."""
+    if key not in _OFFSETS:
+        shape, size, rotation = footprint.parse(key)
+        half = size if shape == "circle" else size / 2
+        if half <= 0:
+            _OFFSETS[key] = np.zeros((1, 2))
         else:
-            s = min(max(r / 12.0, 4.0), 40.0)
-            g = np.arange(-int(r // s), int(r // s) + 1) * s
-            dx, dy = np.meshgrid(g, g)
-            m = dx ** 2 + dy ** 2 <= r * r + 1e-6
-            _OFFSETS[r] = np.stack([dx[m], dy[m]], 1)
-    return _OFFSETS[r]
+            s = min(max(half / 12.0, 4.0), 40.0)
+            g = np.arange(-int(half // s), int(half // s) + 1) * s
+            dx, dy = (v.ravel() for v in np.meshgrid(g, g))
+            if shape == "circle":
+                m = footprint.inside(dx, dy, key)
+                dx, dy = dx[m], dy[m]
+            c, n = math.cos(math.radians(rotation)), math.sin(math.radians(rotation))
+            _OFFSETS[key] = np.stack([c * dx - n * dy, n * dx + c * dy], 1)
+    return _OFFSETS[key]
 
 
-def samples(lat, lon, radius):
-    """Sample positions (lat, lon arrays) of the disc around a point."""
-    o = disc_offsets(radius)
+def samples(lat, lon, key):
+    """Sample positions (lat, lon arrays) of the footprint around a point."""
+    o = offsets(key)
     return lat + o[:, 1] / M_LAT, lon + o[:, 0] / (M_LON * math.cos(math.radians(lat)))
 
 
@@ -193,7 +200,7 @@ def samples(lat, lon, radius):
 def plan(points, index, cells=None):
     """(point row, file) pairs: for each point, the file of every cell that its largest disc touches.
 
-    `points` needs `lat`, `lon`, `emb_year` (target NAIP year) and `rmax` (largest radius needed, metres).
+    `points` needs `lat`, `lon`, `emb_year` (target NAIP year) and `rmax` (farthest reach of its footprints, metres).
     Returns a DataFrame with `pt` (row in `points`), `file_id`, `year`, `iy`, `ix`.
     """
     cells = cells or CellFiles(index)
@@ -229,8 +236,8 @@ def read_chips(key):
     return bounds, emb
 
 
-def chip_sums(bounds, emb, cell, lat, lon, radii):
-    """Per radius: (matched samples, weighted sum of chip embeddings) for the samples that fall in `cell` and in a chip."""
+def chip_sums(bounds, emb, cell, lat, lon, footprints):
+    """Per footprint: (matched samples, weighted sum of chip embeddings) for the samples that fall in `cell` and in a chip."""
     from scipy.spatial import cKDTree
 
     iy, ix = cell
@@ -240,8 +247,8 @@ def chip_sums(bounds, emb, cell, lat, lon, radii):
     hw, hh = (bounds[:, 2] - bounds[:, 0]) / 2 * kx, (bounds[:, 3] - bounds[:, 1]) / 2 * ky
     tree = cKDTree(np.stack([cx, cy], 1))
     res = []
-    for r in radii:
-        slat, slon = samples(lat, lon, r)
+    for key in footprints:
+        slat, slon = samples(lat, lon, key)
         own = (slat >= iy * CELL) & (slat < (iy + 1) * CELL) & (slon >= ix * CELL) & (slon < (ix + 1) * CELL)
         n, tot = 0, np.zeros(emb.shape[1], np.float32)
         if own.any():
@@ -259,6 +266,6 @@ def chip_sums(bounds, emb, cell, lat, lon, radii):
     return res
 
 
-def n_samples(radius):
-    """Number of disc samples at `radius` (the denominator of the coverage fraction)."""
-    return len(disc_offsets(radius))
+def n_samples(key):
+    """Number of samples of a footprint (the denominator of the coverage fraction)."""
+    return len(offsets(key))

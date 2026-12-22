@@ -8,8 +8,8 @@ A task is a table of labeled locations with a fixed train/test split and one or 
 
 `Task.df` has one row per labeled location with `lat`, `lon`, `year` (survey year), `emb_year` (year of
 annual imagery to use: `year` clipped to the range given by `clip_years`, default 2017-2025 for
-AlphaEarth), `is_test`, `radius_m` (analysis disc radius of the row: the plot's own where the registry entry has a
-`radius_col`, else the table's one radius) and, where the lidar match exists, `als_site_id`. `Task.y` is aligned to `df`.
+AlphaEarth), `is_test`, `footprint` (shape, size and angle of the row's plot as a string, e.g. "r11.3" or "s20":
+`eagle_als.footprint`, from the registry) and, where the lidar match exists, `als_site_id`. `Task.y` is aligned to `df`.
 
 Every split is the one stored with the dataset (spatial hold-out); nothing here re-splits.
 Paths, column names and the split rule come from datasets/registry.yaml (`eagle_als.registry`); a loader only
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from eagle_als import registry
+from eagle_als import footprint, registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASETS = REPO_ROOT / "datasets"
@@ -39,7 +39,7 @@ class Task:
 
     name: str
     kind: str  # multiclass | multilabel | regression
-    df: pd.DataFrame  # lat, lon, year, emb_year, is_test, radius_m, als_site_id (if known)
+    df: pd.DataFrame  # lat, lon, year, emb_year, is_test, footprint, als_site_id (if known)
     y: pd.DataFrame
     description: str = ""
     meta: dict = field(default_factory=dict)
@@ -81,14 +81,14 @@ def load_task(name, clip_years=(2017, 2025)):
 
 
 def _frame(df, lat, lon, year, is_test, als="als_site_id", extra=()):
-    """Standard location frame (lat, lon, year, is_test, radius_m[, als_site_id, extra...]) from the named columns of `df`
-    (`radius_m` is added by `_table`)."""
+    """Standard location frame (lat, lon, year, is_test, footprint[, als_site_id, extra...]) from the named columns of `df`
+    (`footprint` is added by `_table`)."""
     out = pd.DataFrame({
         "lat": df[lat].to_numpy(float),
         "lon": df[lon].to_numpy(float),
         "year": df[year].to_numpy(float),
         "is_test": np.asarray(is_test, dtype=bool),
-        "radius_m": df["radius_m"].to_numpy(float),
+        "footprint": df["footprint"].to_numpy(object),
     })
     if als in df:
         out["als_site_id"] = df[als].to_numpy()
@@ -98,11 +98,11 @@ def _frame(df, lat, lon, year, is_test, als="als_site_id", extra=()):
 
 
 def _table(name, query=None):
-    """Registry table `name` with its row filter applied: (df, spec, is_test aligned to df). `df` gets a `radius_m`
-    column, the analysis disc radius of each row (registry.row_radii)."""
+    """Registry table `name` with its row filter applied: (df, spec, is_test aligned to df). `df` gets a
+    `footprint` column, the plot footprint of each row (registry.row_footprints)."""
     spec = registry.get(name)
     df = registry.read(name)
-    df = df.assign(radius_m=registry.row_radii(df, name))
+    df = df.assign(footprint=registry.row_footprints(df, name))
     if query is not None:
         df = df.query(query)
     return df, spec, registry.is_test(df, spec)
@@ -210,7 +210,7 @@ def _butterflies():
     df = df[df["count"] > 0]
     sites = df.groupby("EAGLE_site_index").agg(
         lat=(spec["lat"], "first"), lon=(spec["lon"], "first"), year=(spec["year"], "mean"),
-        test_split=("test_split", "first"), als_site_id=(spec["als_id"], "first"), radius_m=("radius_m", "first"))
+        test_split=("test_split", "first"), als_site_id=(spec["als_id"], "first"), footprint=("footprint", "first"))
     y = pd.crosstab(df["EAGLE_site_index"], df["Reported species name"]).reindex(sites.index).gt(0).astype(int)
     sites = sites.reset_index(drop=True)
     return Task("butterflies_occurrence", "multilabel", _frame(sites, "lat", "lon", "year", sites["test_split"]),
@@ -268,7 +268,7 @@ task("ofo_trees")(lambda: _regression("ofo_trees", "ofo_trees", "Open Forest Obs
 
 
 # targets are chosen in data_cleaning/neon_vst/targets.yaml (-> datasets/NEON_vst_eval/targets.csv); one 20 x 20 m unit
-# (11.3 m disc) per row, split by NEON site
+# (square footprint) per row, split by NEON site
 task("neon_vst")(lambda: _regression("neon_vst", "neon_vst", "NEON vegetation structure, 20 x 20 m units: basal area, "
                                      "tree size, density and inequality, small stems, heights"))
 
@@ -279,24 +279,30 @@ task("pnw_cms")(lambda: _regression("pnw_cms", "pnw_cms", "PNW CMS forest invent
                                     "basal area, conifer share, tree size and density, measured heights"))
 
 
-# Lidar features use each row's disc radius capped at the cached cookie's radius (decision 2026-11-12: 100 m for this
-# evaluation run; BBS 150 m and SatBird 300 m are capped, see benchmarking_working_doc.md).
-LIDAR_MAX_RADIUS = 100.0
+# Lidar features use each row's footprint, shrunk to fit the cached cookie (decision 2026-11-12: 100 m for this evaluation
+# run; BBS 150 m and SatBird 300 m are capped, see benchmarking_working_doc.md).
 
 
-def lidar_radii(df, cap=LIDAR_MAX_RADIUS):
-    """Disc radius (m) of the lidar features of each row of `df` (a Task.df or a `_table` frame): `radius_m`, capped."""
-    return df["radius_m"].clip(upper=cap)
+def lidar_footprints(df):
+    """Footprint of the lidar features of each row of `df` (a Task.df or a `_table` frame): `footprint`, capped to the
+    cookie (discs at r100, squares at s141.4)."""
+    return df["footprint"].map({k: footprint.cap(k) for k in df["footprint"].unique()})
 
 
-def lidar_site_radii(cap=LIDAR_MAX_RADIUS):
-    """DataFrame (als_site_id, radius_m): every (cookie, disc radius) pair the benchmark needs. A site used with
-    different radii (by several tables, or by plots of different size in one table) appears once per radius."""
+def lidar_site_footprints():
+    """DataFrame (als_site_id, footprint, folder): every (cookie, footprint) pair the benchmark needs. A site used with
+    different footprints (by several tables, or by plots of different size) appears once per footprint; two angles of the
+    same square size on one cookie would overwrite each other in the feature directory, so they raise."""
     parts = []
     for name in registry.load_registry():
         df, spec, _ = _table(name)
         if spec["als_id"] not in df:
             continue
-        d = pd.DataFrame({"als_site_id": df[spec["als_id"]], "radius_m": lidar_radii(df, cap)}).dropna(subset="als_site_id")
+        d = pd.DataFrame({"als_site_id": df[spec["als_id"]], "footprint": lidar_footprints(df)}).dropna(subset="als_site_id")
         parts.append(d.astype({"als_site_id": str}).drop_duplicates())
-    return pd.concat(parts, ignore_index=True).drop_duplicates()
+    pairs = pd.concat(parts, ignore_index=True).drop_duplicates()
+    pairs["folder"] = pairs["footprint"].map(footprint.folder)
+    clash = pairs.duplicated(["als_site_id", "folder"])
+    if clash.any():
+        raise ValueError(f"{int(clash.sum())} cookies need two angles of the same square, e.g. {pairs[clash].iloc[0].to_dict()}")
+    return pairs

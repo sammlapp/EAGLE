@@ -38,12 +38,12 @@ filled with the train median), and rows of a
 task are matched on `task.df.als_site_id` (rows without a cookie count as n_no_embedding):
 
     python scripts/baseline_eval/02_linear_probe.py --embeddings $BENCH/embeddings/forpt/r50_z --model forpt_r50_z
-    python scripts/baseline_eval/02_linear_probe.py --embeddings '$BENCH/embeddings/forpt/r{radius}_z' --model forpt
-        ("{radius}" = each row's lidar radius: its analysis radius capped at 100 m, eagle_bench.tasks.lidar_radii;
-         a table with a registry `radius_col` has one per plot, so its rows come from several r<R> dirs)
+    python scripts/baseline_eval/02_linear_probe.py --embeddings '$BENCH/embeddings/forpt/{footprint}_z' --model forpt
+        ("{footprint}" = folder of each row's plot footprint, r<radius> or s<side>, capped to the 100 m cookie:
+         eagle_bench.tasks.lidar_footprints; plots of several sizes come from several folders)
 
-Clay v1.5 NAIP embeddings, disc-averaged per point at the row's analysis radius (from 09_fetch_naip_clay.py; rows are
-matched on point and radius): `--features naip_clay` (or `--naip-clay <dir of <task>.parquet>`).
+Clay v1.5 NAIP embeddings, averaged per point over the row's footprint (from 09_fetch_naip_clay.py; rows are
+matched on point and footprint): `--features naip_clay` (or `--naip-clay <dir of <task>.parquet>`).
 
 What a feature set adds beyond location (--with-location)
 ---------------------------------------------------------
@@ -91,7 +91,7 @@ so a gain beyond location means the features predict differences within a region
 location, so a gain of SatCLIP over location only compares two location encodings; --with-location is meant for
 features measured at the site (imagery, lidar).
 
-    python scripts/baseline_eval/02_linear_probe.py --embeddings '$W/features/lidr_stdmetrics/r{radius}' \
+    python scripts/baseline_eval/02_linear_probe.py --embeddings '$W/features/lidr_stdmetrics/{footprint}' \
         --exclude "^i|^n$|^area$" --model lidr_std_terrain --with-location        # -> results/lidr_std_terrain+loc/
 """
 
@@ -104,8 +104,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from eagle_als import footprint  # noqa: E402
 from eagle_bench import aef, feature_sets, location, probes  # noqa: E402
-from eagle_bench.tasks import TASKS, lidar_radii, load_task  # noqa: E402
+from eagle_bench.tasks import TASKS, lidar_footprints, load_task  # noqa: E402
 
 HEADLINE = dict(multiclass=["bal_acc", "macro_f1", "acc", "chance", "n_classes"],
                 multilabel=["mean_auroc", "mean_ap", "mean_prevalence", "n_species"],
@@ -174,10 +175,10 @@ def main():
         for pooling, min_count in [(p, m) for p in a.pooling for m in scenarios]:
             if a.embeddings:
                 ids = task.df["als_site_id"] if "als_site_id" in task.df else pd.Series(index=task.df.index, dtype=object)
-                # "{radius}" in the path = each row's lidar disc radius (its analysis radius capped at 100 m)
-                radii = lidar_radii(task.df)
-                pooling = f"cookie_r{feature_sets.radius_label(radii)}m" if "{radius}" in a.embeddings else "cookie"
-                X = feature_sets.cookie_matrix(ids, radii, a.embeddings, a.exclude, emb_cache)  # NaN = no features
+                # "{footprint}" in the path = folder of each row's footprint (capped to the 100 m cookie)
+                fps = lidar_footprints(task.df)
+                pooling = f"cookie_{footprint.label(fps)}m" if "{footprint}" in a.embeddings else "cookie"
+                X = feature_sets.cookie_matrix(ids, fps, a.embeddings, a.exclude, emb_cache)  # NaN = no features
                 X = feature_sets.impute_train_median(X, ~task.df["is_test"].to_numpy())
             elif a.naip_clay:
                 nd = Path(a.naip_clay)
@@ -185,9 +186,9 @@ def main():
                 f = nd / f"{name}.parquet"
                 if not f.exists():  # a relabelled version of another task: its points are in that task's table
                     f = nd / f"{task.meta.get('features_of', name)}.parquet"
-                # -> (n_rows, 1024) embeddings pooled over each row's own disc, and the radius each row used
-                X, used = feature_sets.naip_matrix(pd.read_parquet(f), aef.point_key(task.df), task.df["radius_m"])
-                pooling = f"naip_r{feature_sets.radius_label(used)}m"
+                # -> (n_rows, 1024) embeddings pooled over each row's own footprint, and the footprint each row used
+                X, used = feature_sets.naip_matrix(pd.read_parquet(f), aef.point_key(task.df), task.df["footprint"])
+                pooling = f"naip_{footprint.label(used)}m"
             else:
                 X = aef.matrix_for(task.df, points, pooling)  # (n_rows, 64), NaN where no embedding
             if a.with_location:

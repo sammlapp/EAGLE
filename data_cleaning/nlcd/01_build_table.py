@@ -22,6 +22,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from eagle_als.footprint import grid_rotation  # noqa: E402
 from eagle_als.sites import add_site_ids  # noqa: E402
 from eagle_als.splits import spatial_split  # noqa: E402
 
@@ -133,6 +134,7 @@ def main():
     m["forest_class"] = forest_class(m.nlcd_code)
     m["label_source"] = "NLCD2021_AA_reference"
     m = add_site_ids(m, "lat", "lon")
+    m["rotation_deg"] = grid_rotation(m.lat, m.lon, "EPSG:5070")  # pixel sides vs the UTM grid of the cookie
     # spatial split (eagle_als.splits: 0.25 degree blocks, ~50% test, stable)
     m["test_split"] = spatial_split(m)[0].to_numpy()
     m["balanced_subset"] = balanced_subset(m)
@@ -141,7 +143,7 @@ def main():
         "alt_nlcd_code", "alt_nlcd_class", "lat", "lon", "year", "label_year",
         "label_image_year", "label_conf", "stable_2016_2021", "label_source",
         "product_name_AWS", "collection_year_AWS", "year_diff_AWS", "als_site_id",
-        "test_split", "balanced_subset",
+        "test_split", "balanced_subset", "rotation_deg",
     ]
     m = m[cols].sort_values(["nlcd_code", "point_id"]).reset_index(drop=True)
     OUT.mkdir(exist_ok=True)

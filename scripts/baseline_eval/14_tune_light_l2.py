@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from eagle_als import linear_probe as lp  # noqa: E402
 from eagle_bench import aef, feature_sets, location, probes  # noqa: E402
-from eagle_bench.tasks import lidar_radii, load_task  # noqa: E402
+from eagle_bench.tasks import lidar_footprints, load_task  # noqa: E402
 
 DEFAULT_SETS = ["alphaearth_center", "naip_clay", "forpt", "lidr_std_terrain", "lidr_std"]
 
@@ -43,8 +43,8 @@ def features(name, task, fdir):
         if not f.exists():  # a relabelled version of another task (nlcd_level1 -> nlcd)
             f = f.with_name(f"{task.meta.get('features_of', task.name)}.parquet")
         tab = pd.read_parquet(f)
-        return feature_sets.naip_matrix(tab, aef.point_key(tn.df), tn.df["radius_m"])[0]
-    X = feature_sets.cookie_matrix(task.df["als_site_id"], lidar_radii(task.df), spec["path"], spec.get("exclude"))
+        return feature_sets.naip_matrix(tab, aef.point_key(tn.df), tn.df["footprint"])[0]
+    X = feature_sets.cookie_matrix(task.df["als_site_id"], lidar_footprints(task.df), spec["path"], spec.get("exclude"))
     return feature_sets.impute_train_median(X, ~task.df["is_test"].to_numpy())
 
 

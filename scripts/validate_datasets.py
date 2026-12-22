@@ -4,7 +4,7 @@
     pixi run python scripts/validate_datasets.py lfrdb nlcd
 
 Per table: file and columns present, coordinates (range, region, swapped lat/lon), CRS status recorded in the
-registry, null ids, split column (both sides present, test share), lidar columns (year gap <= 3, cookie id), analysis radius.
+registry, null ids, split column (both sides present, test share), lidar columns (year gap <= 3, cookie id), plot footprint.
 """
 
 import sys
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from eagle_als import crs, registry  # noqa: E402
+from eagle_als import crs, footprint, registry  # noqa: E402
 
 
 def check(name):
@@ -48,13 +48,13 @@ def check(name):
         if col not in df and not (col == "year_diff_AWS" and "year_diff_AWS_max" in df):
             warn.append(f"no {col} column")
     try:
-        r = registry.row_radii(df, name)
-        info["radius_m"] = f"{r.min():g}" if r.nunique() == 1 else f"{r.min():g}-{r.max():g} ({r.nunique()} sizes)"
-        if spec.get("radius_col") and df[spec["radius_col"]].isna().any():
-            warn.append(f"{int(df[spec['radius_col']].isna().sum())} rows without {spec['radius_col']}: "
-                        f"use the table radius {spec['radius']:g} m")
+        fp = registry.row_footprints(df, name)
+        info["footprint"] = footprint.label(fp)
+        spec_size = spec.get("radius_col") or spec.get("side_col")
+        if spec_size and df[spec_size].isna().any():
+            warn.append(f"{int(df[spec_size].isna().sum())} rows without {spec_size}: use the table's one size")
     except (KeyError, ValueError) as e:
-        warn.append(f"radius: {e}")
+        warn.append(f"footprint: {e}")
     gap = df.get("year_diff_AWS", df.get("year_diff_AWS_max"))
     if gap is not None and (gap.max() > 3):
         warn.append(f"year_diff_AWS up to {int(gap.max())} (protocol: <= 3; document if intended)")

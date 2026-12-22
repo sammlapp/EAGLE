@@ -5,8 +5,7 @@
     df = registry.read("lfrdb")              # the table
     is_test = registry.is_test(df, spec)     # bool Series, whatever the table's split column looks like
     registry.eval_sites()                    # [(path, lat_col, lon_col), ...] for pre-training exclusion
-    registry.task_radius("vegbench_group")   # analysis disc radius (m) of a benchmark task's table
-    registry.row_radii(df, "pnw_cms")        # analysis disc radius (m) of each row (per plot where the table has it)
+    registry.row_footprints(df, "pnw_cms")   # footprint of each row, e.g. "r11.3" or "s20" (eagle_als.footprint)
     registry.targets("blm_aim")              # regression target columns (from the CSV the entry's `targets` names)
 """
 
@@ -15,12 +14,12 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from eagle_als import footprint
 from eagle_als.sites import read_table
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = REPO_ROOT / "datasets/registry.yaml"
 DEFAULT_RADIUS = 50.0  # metres, for tables without a `radius` (documented in registry.yaml)
-RADIUS_DECIMALS = 1  # per-row radii are rounded to 0.1 m: features are stored per radius (r12.7/), so radii are keys
 
 
 def load_registry():
@@ -29,7 +28,7 @@ def load_registry():
 
 
 def get(name):
-    """Spec dict of table `name` (path, lat, lon, year, split, radius, ...); `als_id` defaults to "als_site_id"."""
+    """Spec dict of table `name` (path, lat, lon, year, split, radius / side, ...); `als_id` defaults to "als_site_id"."""
     reg = load_registry()
     if name not in reg:
         raise KeyError(f"{name!r} is not in datasets/registry.yaml (known: {', '.join(reg)})")
@@ -82,36 +81,46 @@ def table_of_task(task):
     return table
 
 
-def table_radius(table, default=DEFAULT_RADIUS):
-    """Analysis disc radius (m) of a registry table; `default` if it has none. Tables with a `radius_col` have one radius
-    per row (row_radii); for them this is only the fallback."""
-    r = load_registry()[table].get("radius")
-    return float(default if r is None else r)
+def has_footprint(spec):
+    """Whether a registry entry gives its plot size (else its rows fall back to a disc of DEFAULT_RADIUS)."""
+    return any(k in spec for k in ("radius", "radius_col", "side", "side_col"))
 
 
-def row_radii(df, table, default=DEFAULT_RADIUS):
-    """Analysis disc radius (m) of every row of `df` (rows of registry table `table`), as a float Series.
+def row_footprints(df, table, default=DEFAULT_RADIUS):
+    """Footprint string (eagle_als.footprint) of every row of `df` (rows of registry table `table`), as a Series.
 
-    If the registry entry has a `radius_col`, that column rounded to RADIUS_DECIMALS, with the entry's `radius` where it
-    is null; else the table's one radius. Raises on a missing column, a radius <= 0, or nulls without a `radius` to fall
-    back on (a plot survey's missing plot size should not silently become the 50 m default).
+    `shape: circle` (default) reads `radius` / `radius_col`, `shape: square` reads `side` / `side_col` and `rotation_col`.
+    A size column is used per row, with the table's one size where it is null. Raises on keys that do not belong to the
+    shape, a missing column, a size <= 0, a null rotation, a square without a size, or null sizes without a table size to
+    fall back on (a plot survey's missing plot size should not silently become the 50 m default).
     """
     spec = load_registry()[table]
-    col = spec.get("radius_col")
-    if col is None:
-        return pd.Series(table_radius(table, default), index=df.index, dtype=float)
-    if col not in df:
-        raise KeyError(f"{table}: radius_col {col!r} is not a column of the table")
-    r = df[col].astype(float).round(RADIUS_DECIMALS)
-    if r.isna().any():
-        if spec.get("radius") is None:
-            raise ValueError(f"{table}: {int(r.isna().sum())} rows without {col!r} and no `radius` to use for them")
-        r = r.fillna(float(spec["radius"]))
-    if (r <= 0).any():
-        raise ValueError(f"{table}: {int((r <= 0).sum())} rows with {col!r} <= 0")
-    return r
-
-
-def task_radius(task, default=DEFAULT_RADIUS):
-    """Analysis disc radius (m) of a benchmark task (the radius of its table, see table_of_task)."""
-    return table_radius(table_of_task(task), default)
+    shape = spec.get("shape", "circle")
+    if shape not in ("circle", "square"):
+        raise ValueError(f"{table}: shape must be circle or square, got {shape!r}")
+    key = {"circle": "radius", "square": "side"}[shape]
+    wrong = {"circle": ("side", "side_col", "rotation_col"), "square": ("radius", "radius_col")}[shape]
+    if any(k in spec for k in wrong):
+        raise ValueError(f"{table}: {[k for k in wrong if k in spec]} do not apply to shape {shape}")
+    for c in (spec.get(f"{key}_col"), spec.get("rotation_col")):
+        if c is not None and c not in df:
+            raise KeyError(f"{table}: {c!r} is not a column of the table")
+    one = spec.get(key)
+    if one is None and shape == "circle" and "radius_col" not in spec:
+        one = default
+    if f"{key}_col" in spec:
+        size = df[spec[f"{key}_col"]].astype(float)
+        if one is not None:
+            size = size.fillna(float(one))
+    elif one is not None:
+        size = pd.Series(float(one), index=df.index)
+    else:
+        raise ValueError(f"{table}: shape square needs `side` or `side_col`")
+    if size.isna().any():
+        raise ValueError(f"{table}: {int(size.isna().sum())} rows without a {key} and no table {key} to use for them")
+    if (size.round(footprint.DECIMALS) <= 0).any():
+        raise ValueError(f"{table}: rows with {key} <= 0")
+    rotation = df[spec["rotation_col"]].astype(float) if "rotation_col" in spec else pd.Series(0.0, index=df.index)
+    if rotation.isna().any():
+        raise ValueError(f"{table}: {int(rotation.isna().sum())} rows without {spec['rotation_col']!r}")
+    return pd.Series([footprint.make(shape, s, a) for s, a in zip(size, rotation)], index=df.index, dtype=object)

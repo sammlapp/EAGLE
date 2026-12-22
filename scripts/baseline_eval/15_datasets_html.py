@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from eagle_als import registry
-from eagle_bench.feature_sets import radius_label
+from eagle_als import footprint, registry
 from eagle_bench.tasks import DATASETS, REPO_ROOT, TASKS, load_task
 
 OUT = DATASETS / "overview.html"
@@ -187,7 +187,7 @@ def build(task_names):
                  "n_lidar": int(t.df["als_site_id"].notna().sum()) if has_als else None,
                  "frac_year_clipped": clean(t.meta.get("frac_year_clipped")), **tg}
         d = by_table.setdefault(table, {"frames": [], "tasks": []})
-        d["frames"].append(t.df[["lat", "lon", "year", "is_test", "radius_m"]])
+        d["frames"].append(t.df[["lat", "lon", "year", "is_test", "footprint"]])
         d["tasks"].append(entry)
 
     datasets = []
@@ -200,8 +200,8 @@ def build(task_names):
         yrs = df["year"].dropna()
         datasets.append({
             "table": table, "title": TABLE_TITLES.get(table, table), "heading": heading, "readme": readme,
-            "path": spec["path"], "radius": radius_label(df["radius_m"]),
-            "radius_set": "radius" in spec or "radius_col" in spec, "crs": spec.get("source_crs"), "crs_status": spec.get("crs_status"),
+            "path": spec["path"], "footprint": footprint.label(df["footprint"], text=True),
+            "footprint_set": registry.has_footprint(spec), "crs": spec.get("source_crs"), "crs_status": spec.get("crs_status"),
             "split": spec.get("split"), "notes": spec.get("notes"), "figures": figures(folder),
             "years": year_counts(df), "year_range": [clean(yrs.min()), clean(yrs.max())] if len(yrs) else None,
             "map": map_points(df, tr), "tasks": d["tasks"],
@@ -352,11 +352,11 @@ function nTargets(t) { return (t.classes || t.species || t.targets || []).length
 // overview table
 (function () {
   let h = `<thead><tr><th class="l">dataset / task</th><th class="l">kind</th><th>train</th><th>test</th><th>test share</th>
-    <th>lidar matched</th><th>targets</th><th>radius (m)</th><th>years</th></tr></thead><tbody>`;
+    <th>lidar matched</th><th>targets</th><th>plot footprint</th><th>years</th></tr></thead><tbody>`;
   for (const d of D.datasets) {
     const yr = d.year_range ? (d.year_range[0] === d.year_range[1] ? d.year_range[0] : d.year_range.join("–")) : "–";
     h += `<tr class="ds"><td colspan="7"><a href="#${d.table}">${esc(d.title)}</a> <span class="muted" style="font-weight:400">${esc(d.table)}</span></td>
-      <td class="num">${d.radius}${d.radius_set ? "" : "*"}</td><td class="num">${yr}</td></tr>`;
+      <td class="num">${d.footprint}${d.footprint_set ? "" : "*"}</td><td class="num">${yr}</td></tr>`;
     for (const t of d.tasks) {
       const n = t.n_train + t.n_test;
       h += `<tr class="tk"><td><a href="#${d.table}--${t.name}">${esc(t.name)}</a></td><td class="l"><span class="kind">${t.kind}</span></td>
@@ -475,7 +475,7 @@ function regBlock(host, t) {
       ${d.heading ? `<div class="muted">${esc(d.heading)}</div>` : ""}
       <div class="facts">
         <span><span class="k">sites</span><b class="num">${fmt(d.map.n_sites)}</b></span>
-        <span><span class="k">radius</span><b>${d.radius} m</b>${d.radius_set ? "" : " <span class='muted'>(default, not set in registry)</span>"}</span>
+        <span><span class="k">footprint</span><b>${d.footprint}</b>${d.footprint_set ? "" : " <span class='muted'>(default, not set in registry)</span>"}</span>
         <span><span class="k">years</span><b>${d.year_range ? d.year_range.join("–") : "–"}</b></span>
         <span><span class="k">split</span>${split}</span>
         <span><span class="k">CRS</span>${esc(d.crs_status || "")}</span>

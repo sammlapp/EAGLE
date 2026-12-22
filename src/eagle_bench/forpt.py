@@ -13,7 +13,7 @@ and its classifier's pooling (`DefaultClassifierLinearProbeCat`): the features o
 the input points and concatenated (36 + 72 + 144 + 252 + 504 = 1008 dims), then averaged over the points.
 
 EAGLE-specific choices (parameters, so they can be compared):
-    radius_m   crop of the 100 m cookie around the site (default 50 m: the central disc the EAGLE probes use)
+    footprint  crop of the 100 m cookie (eagle_als.footprint; default r50: the central disc the EAGLE probes use)
     height     "z" (ForPT: elevation minus the lowest point) or "hag" (height above ground from the cookie)
     max_points random thinning before the grid (bounds GPU memory on very dense tiles)
 
@@ -25,6 +25,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
+from eagle_als.footprint import inside
 
 FORPT_URL = "https://huggingface.co/prs-eth/ForPT/resolve/main/00_ssl_pretrain/pretrain-forpt/model/epoch_30.pth"
 WEIGHTS = Path("/home/jovyan/data-store/data/iplant/home/shared/esiil/als/benchmarking/forpt_weights/epoch_30.pth")
@@ -46,14 +48,14 @@ def load_backbone(weights=WEIGHTS, device="cuda"):
     return model.to(device).eval()
 
 
-def preprocess(cookie, radius_m=50.0, height="z", max_points=None, seed=0):
+def preprocess(cookie, footprint="r50", height="z", max_points=None, seed=0):
     """(coord float32 [N, 3]) ready for the backbone: crop, optional thinning, centre shift, 5 cm grid sample."""
     xyz = cookie["xyz"].astype(np.float64).copy()
     if height == "hag":
         xyz[:, 2] = cookie["hag"]
     elif height != "z":
         raise ValueError(f"height must be 'z' or 'hag', got {height!r}")
-    keep = ((xyz[:, 0] ** 2 + xyz[:, 1] ** 2) <= radius_m**2)
+    keep = inside(xyz[:, 0], xyz[:, 1], footprint)
     if "classification" in cookie:  # noise 7 / 18 survive the cache's PDAL filter (it ORs its ranges)
         keep &= ~np.isin(cookie["classification"], (7, 18))
     xyz = xyz[keep]

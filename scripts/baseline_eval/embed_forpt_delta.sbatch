@@ -2,8 +2,8 @@
 # ForPT embeddings of the cached eval cookies (04_embed_forpt.py) on one NCSA Delta A100. Arguments go to the script;
 # it is resumable (cookies already in a shard are skipped), so a time-out just needs a resubmit.
 #   sbatch scripts/baseline_eval/embed_forpt_delta.sbatch --limit 1500 --shard-size 100           # speed test
-#   sbatch -p gpuA100x4 -t 04:00:00 scripts/baseline_eval/embed_forpt_delta.sbatch --radius-m task --radii 15,30,50
-#   sbatch -p gpuA100x4 -t 16:00:00 scripts/baseline_eval/embed_forpt_delta.sbatch --radius-m task --radii 100
+#   sbatch -p gpuA100x4 -t 04:00:00 scripts/baseline_eval/embed_forpt_delta.sbatch --footprint task --only r15,r30,r50
+#   sbatch -p gpuA100x4 -t 16:00:00 scripts/baseline_eval/embed_forpt_delta.sbatch --footprint task --only r100
 # GPU utilisation is sampled every 10 s into the job log (lines starting with "#gpu") to show whether the GPU or the
 # CPU-side preprocessing limits the rate. Env: envs/litept-gpu (see its pixi.toml). AGENTS.md: ask before > 30 GPU-h.
 #SBATCH --job-name=forpt-embed
@@ -19,7 +19,7 @@
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
 source scripts/slurm/job_log.sh "Compute ForPT embeddings of the cached eval cookies" "$@"
-job_log_keep '^\[forpt\] (r=|[0-9]+/[0-9]+ embedded)' 6
+job_log_keep '^\[forpt\] ([rs][0-9.]+:|[0-9]+/[0-9]+ embedded)' 6
 W=/work/hdd/bjud/sammlapp/benchmarking
 job_log_output "$W/features/forpt"
 echo "[forpt_delta] $(date) $(hostname) job $SLURM_JOB_ID: $*"
